@@ -1,18 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import {
-  RiBuilding2Line,
-  RiCheckLine,
-  RiGlobalLine,
-  RiLockPasswordLine,
-  RiMailLine,
-} from "@remixicon/react";
-import { Button } from "@/components/base/buttons/button";
+import { RiCheckLine } from "@remixicon/react";
 import { LinkButton } from "@/components/base/buttons/link-button";
-import { Input } from "@/components/base/input/input";
-import { RenovaLogo } from "@/components/brand/renova-logo";
+import { InstitutionLoginForm } from "@/components/auth/institution-login-form";
+import { InstitutionRegisterForm } from "@/components/auth/institution-register-form";
 
 export type InstitutionAuthMode = "login" | "register";
 
@@ -24,18 +17,12 @@ export function InstitutionAuthForm({ mode }: InstitutionAuthFormProps) {
   const [submitted, setSubmitted] = useState(false);
   const isRegister = mode === "register";
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSubmitted(true);
-  };
-
   return (
     <div className="flex w-full max-w-md flex-col border-none rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-xs sm:p-8">
-
       <div className="flex flex-col gap-1.5">
         <h1 className="text-title-2-medium text-text-primary">
           {isRegister
-            ? "Registrar institución ambiental"
+            ? "Registrar fundación o institución"
             : "Acceso para instituciones"}
         </h1>
         <p className="text-body-regular text-text-secondary">
@@ -64,58 +51,10 @@ export function InstitutionAuthForm({ mode }: InstitutionAuthFormProps) {
             Volver al inicio
           </LinkButton>
         </div>
+      ) : isRegister ? (
+        <InstitutionRegisterForm onSuccess={() => setSubmitted(true)} />
       ) : (
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-          {isRegister ? (
-            <>
-              <Input
-                name="institutionName"
-                label="Nombre de la institución"
-                placeholder="Ej. Fundación Caribe Vivo"
-                leadingIcon={RiBuilding2Line}
-                autoComplete="organization"
-                isRequired
-              />
-              <Input
-                name="website"
-                label="Sitio web o registro oficial"
-                type="url"
-                placeholder="https://institucion.org"
-                leadingIcon={RiGlobalLine}
-                isRequired
-              />
-            </>
-          ) : null}
-
-          <Input
-            name="email"
-            label="Correo institucional"
-            type="email"
-            placeholder="contacto@institucion.org"
-            leadingIcon={RiMailLine}
-            autoComplete="email"
-            isRequired
-          />
-
-          <Input
-            name="password"
-            label="Contraseña"
-            type="password"
-            placeholder="••••••••"
-            leadingIcon={RiLockPasswordLine}
-            autoComplete={isRegister ? "new-password" : "current-password"}
-            hint={
-              isRegister
-                ? "Solo instituciones ambientales aprobadas por Renova pueden publicar campañas."
-                : undefined
-            }
-            isRequired
-          />
-
-          <Button type="submit" variant="primary" className="w-full">
-            {isRegister ? "Enviar a revisión de Renova" : "Iniciar sesión"}
-          </Button>
-        </form>
+        <InstitutionLoginForm onSuccess={() => setSubmitted(true)} />
       )}
 
       <p className="mt-6 text-center text-body-regular text-text-secondary">
