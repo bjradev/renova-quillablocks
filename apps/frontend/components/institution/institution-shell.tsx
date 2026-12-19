@@ -73,7 +73,9 @@ export function InstitutionShell({ children }: { children: ReactNode }) {
             />
             <p className="truncate text-body-medium text-text-primary">{account.name}</p>
           </header>
-          <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">{children}</main>
+          <main className="flex min-w-0 flex-1 flex-col p-4 sm:p-6">
+            <div className="flex w-full flex-1 flex-col">{children}</div>
+          </main>
         </div>
     </div>
   );
