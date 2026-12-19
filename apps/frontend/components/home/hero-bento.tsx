@@ -14,7 +14,7 @@ import { Button, ButtonLink } from "@/components/base/buttons/button";
 import { Chip } from "@/components/base/badges/chip";
 import { StatusDot } from "@/components/base/badges/status-dot";
 import { RenovaLogo } from "@/components/brand/renova-logo";
-import { PLATFORM_IMPACT_METRICS } from "@/lib/campaigns";
+import { PLATFORM_IMPACT_METRICS } from "@/lib/campaign-seed";
 
 const DONOR_AVATARS = [
   { initials: "M", color: "lime" as const },

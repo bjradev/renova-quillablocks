@@ -1,26 +1,36 @@
 "use client";
 
+import { RiAddLine } from "@remixicon/react";
+import { ButtonLink } from "@/components/base/buttons/button";
 import { InstitutionCampaignList } from "@/components/institution/institution-campaign-list";
 import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
-import { getInstitutionCampaigns } from "@/lib/institution-campaigns";
+import { useInstitutionCampaigns } from "@/hooks/use-campaign-store";
 
 export function InstitutionCampaigns() {
   const { account } = useInstitutionSession();
+  const campaigns = useInstitutionCampaigns(account?.id ?? "");
   if (!account) return null;
 
   const approved = account.status === "approved";
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-title-1-medium text-text-primary">Campañas</h1>
-        <p className="text-body-regular text-text-secondary">
-          Carga y seguimiento de campañas ambientales.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-title-1-medium text-text-primary">Campañas</h1>
+          <p className="text-body-regular text-text-secondary">
+            Carga y seguimiento de campañas ambientales.
+          </p>
+        </div>
+        {approved ? (
+          <ButtonLink href="/panel/campanas/nueva" leadingIcon={RiAddLine} className="w-fit">
+            Nueva campaña
+          </ButtonLink>
+        ) : null}
       </div>
       {approved ? (
-        <InstitutionCampaignList campaigns={getInstitutionCampaigns(account.id)} />
+        <InstitutionCampaignList campaigns={campaigns} />
       ) : (
         <InstitutionLockedNotice
           title="Campañas bloqueadas"

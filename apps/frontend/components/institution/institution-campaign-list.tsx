@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Chip } from "@/components/base/badges/chip";
 import { ProgressBar } from "@/components/base/progress/progress";
 import {
@@ -11,15 +12,17 @@ import {
   TableRow,
 } from "@/components/base/table/table";
 import {
-  formatCurrencyUsd,
+  CAMPAIGN_STATUS_LABEL,
+  campaignStatusColor,
+  formatCurrencyCop,
   getFundingPercentage,
+  type Campaign,
 } from "@/lib/campaigns";
-import type { InstitutionCampaign } from "@/lib/institution-campaigns";
 
 export function InstitutionCampaignList({
   campaigns,
 }: {
-  campaigns: InstitutionCampaign[];
+  campaigns: Campaign[];
 }) {
   if (campaigns.length === 0) {
     return (
@@ -36,39 +39,41 @@ export function InstitutionCampaignList({
       <ul className="flex flex-col gap-3 md:hidden">
         {campaigns.map((campaign) => {
           const progress = getFundingPercentage(
-            campaign.raisedUsd,
-            campaign.goalUsd,
+            campaign.raisedCop,
+            campaign.goalCop,
           );
 
           return (
-            <li
-              key={campaign.id}
-              className="flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-4"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <p className="text-body-medium text-text-primary">
-                    {campaign.title}
-                  </p>
-                  <p className="text-caption-1-medium text-text-secondary">
-                    {campaign.location}
-                  </p>
+            <li key={campaign.id}>
+              <Link
+                href={`/panel/campanas/${campaign.id}`}
+                className="flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-4"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <p className="text-body-medium text-text-primary">
+                      {campaign.title}
+                    </p>
+                    <p className="text-caption-1-medium text-text-secondary">
+                      {campaign.location}
+                    </p>
+                  </div>
+                  <Chip variant="caption" color={campaignStatusColor(campaign.status)}>
+                    {CAMPAIGN_STATUS_LABEL[campaign.status]}
+                  </Chip>
                 </div>
-                <Chip variant="caption" color="lime">
-                  Activa
-                </Chip>
-              </div>
-              <ProgressBar
-                value={progress}
-                maxValue={100}
-                size="sm"
-                aria-label={`${progress}% de la meta`}
-              />
-              <p className="text-caption-1-medium text-text-secondary tabular-nums">
-                {formatCurrencyUsd(campaign.raisedUsd)} de{" "}
-                {formatCurrencyUsd(campaign.goalUsd)} · {campaign.donorsCount}{" "}
-                donantes · {progress}%
-              </p>
+                <ProgressBar
+                  value={progress}
+                  maxValue={100}
+                  size="sm"
+                  aria-label={`${progress}% de la meta`}
+                />
+                <p className="text-caption-1-medium text-text-secondary tabular-nums">
+                  {formatCurrencyCop(campaign.raisedCop)} de{" "}
+                  {formatCurrencyCop(campaign.goalCop)} · {campaign.donorsCount}{" "}
+                  donantes · {progress}%
+                </p>
+              </Link>
             </li>
           );
         })}
@@ -88,28 +93,31 @@ export function InstitutionCampaignList({
           <TableBody>
             {campaigns.map((campaign) => {
               const progress = getFundingPercentage(
-                campaign.raisedUsd,
-                campaign.goalUsd,
+                campaign.raisedCop,
+                campaign.goalCop,
               );
 
               return (
                 <TableRow id={campaign.id} key={campaign.id}>
                   <TableCell id={`${campaign.id}-campaign`}>
-                    <div className="flex min-w-0 flex-col gap-0.5">
+                    <Link
+                      href={`/panel/campanas/${campaign.id}`}
+                      className="flex min-w-0 flex-col gap-0.5"
+                    >
                       <span className="text-body-medium text-text-primary">
                         {campaign.title}
                       </span>
                       <span className="text-caption-1-medium text-text-secondary">
                         {campaign.location}
                       </span>
-                    </div>
+                    </Link>
                   </TableCell>
                   <TableCell id={`${campaign.id}-raised`}>
                     <span className="text-body-medium text-text-primary tabular-nums">
-                      {formatCurrencyUsd(campaign.raisedUsd)}
+                      {formatCurrencyCop(campaign.raisedCop)}
                     </span>
                     <span className="block text-caption-1-medium text-text-secondary tabular-nums">
-                      de {formatCurrencyUsd(campaign.goalUsd)}
+                      de {formatCurrencyCop(campaign.goalCop)}
                     </span>
                   </TableCell>
                   <TableCell id={`${campaign.id}-donors`}>
@@ -131,8 +139,11 @@ export function InstitutionCampaignList({
                     </div>
                   </TableCell>
                   <TableCell id={`${campaign.id}-status`}>
-                    <Chip variant="caption" color="lime">
-                      Activa
+                    <Chip
+                      variant="caption"
+                      color={campaignStatusColor(campaign.status)}
+                    >
+                      {CAMPAIGN_STATUS_LABEL[campaign.status]}
                     </Chip>
                   </TableCell>
                 </TableRow>

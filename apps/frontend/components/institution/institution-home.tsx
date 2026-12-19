@@ -11,24 +11,23 @@ import { InstitutionCampaignList } from "@/components/institution/institution-ca
 import { InstitutionOnboarding } from "@/components/institution/institution-onboarding";
 import { InstitutionWelcomeBanner } from "@/components/institution/institution-welcome-banner";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
-import { formatCurrencyUsd } from "@/lib/campaigns";
-import {
-  getInstitutionCampaigns,
-  summarizeInstitutionCampaigns,
-} from "@/lib/institution-campaigns";
+import { useInstitutionCampaigns } from "@/hooks/use-campaign-store";
+import { formatCurrencyCop } from "@/lib/campaigns";
+import { summarizeInstitutionCampaigns } from "@/lib/institution-campaigns";
 
 export function InstitutionHome() {
   const { account } = useInstitutionSession();
+  const institutionCampaigns = useInstitutionCampaigns(account?.id ?? "");
   if (!account) return null;
 
   const approved = account.status === "approved";
-  const campaigns = approved ? getInstitutionCampaigns(account.id) : [];
+  const campaigns = approved ? institutionCampaigns : [];
   const summary = summarizeInstitutionCampaigns(campaigns);
   const stats: Stat[] = [
     {
       icon: RiFundsLine,
       label: "Recaudado",
-      value: formatCurrencyUsd(summary.raisedUsd),
+      value: formatCurrencyCop(summary.raisedCop),
       delta: "",
       deltaColor: "neutral",
     },

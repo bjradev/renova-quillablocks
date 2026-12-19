@@ -11,10 +11,11 @@ import {
   SegmentedControlItem,
 } from "@/components/base/segmented-control/segmented-control";
 import { CampaignBentoGrid } from "@/components/home/campaign-bento-grid";
+import { usePublicCampaigns } from "@/hooks/use-campaign-store";
+import { INITIAL_CAMPAIGNS } from "@/lib/campaign-seed";
+import { fetchCampaigns } from "@/lib/campaign-store";
 import {
-  fetchCampaigns,
   getFundingPercentage,
-  INITIAL_CAMPAIGNS,
   type Campaign,
   type CampaignSortOption,
 } from "@/lib/campaigns";
@@ -43,6 +44,7 @@ export interface CampaignsSectionProps {
 export function CampaignsSection({ onSelectCampaign }: CampaignsSectionProps) {
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState<CampaignSortOption>("featured");
+  const liveCampaigns = usePublicCampaigns();
 
   const { data, isPending, isFetching, refetch } = useQuery({
     queryKey: ["campaigns"],
@@ -52,7 +54,7 @@ export function CampaignsSection({ onSelectCampaign }: CampaignsSectionProps) {
   const isLoading = isPending || isFetching;
 
   const filteredCampaigns = useMemo(() => {
-    const source = data ?? [];
+    const source = data ? liveCampaigns : [];
     const normalized = query.trim().toLowerCase();
 
     const matched = normalized
@@ -71,13 +73,13 @@ export function CampaignsSection({ onSelectCampaign }: CampaignsSectionProps) {
     if (sortBy === "near-goal") {
       return matched.sort(
         (a, b) =>
-          getFundingPercentage(b.raisedUsd, b.goalUsd) -
-          getFundingPercentage(a.raisedUsd, a.goalUsd),
+          getFundingPercentage(b.raisedCop, b.goalCop) -
+          getFundingPercentage(a.raisedCop, a.goalCop),
       );
     }
 
     return matched.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
-  }, [data, query, sortBy]);
+  }, [data, liveCampaigns, query, sortBy]);
 
   return (
     <section id="campanas" aria-labelledby="campaigns-heading" className="flex flex-col gap-5">

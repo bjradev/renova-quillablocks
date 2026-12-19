@@ -10,7 +10,7 @@ import { Avatar } from "@/components/base/avatar/avatar";
 import { Chip } from "@/components/base/badges/chip";
 import { ProgressBar } from "@/components/base/progress/progress";
 import {
-  formatCurrencyUsd,
+  formatCurrencyCop,
   getFundingPercentage,
   type Campaign,
 } from "@/lib/campaigns";
@@ -27,7 +27,7 @@ export function CampaignCard({
   featured = false,
   onSelect,
 }: CampaignCardProps) {
-  const percentage = getFundingPercentage(campaign.raisedUsd, campaign.goalUsd);
+  const percentage = getFundingPercentage(campaign.raisedCop, campaign.goalCop);
 
   return (
     <article
@@ -112,9 +112,9 @@ export function CampaignCard({
         <div className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-2">
             <span className="min-w-0 text-body-semibold text-text-primary tabular-nums">
-              {formatCurrencyUsd(campaign.raisedUsd)}
+              {formatCurrencyCop(campaign.raisedCop)}
               <span className="ms-1.5 text-caption-1-regular text-text-secondary">
-                de {formatCurrencyUsd(campaign.goalUsd)}
+                de {formatCurrencyCop(campaign.goalCop)}
               </span>
             </span>
             <span className="shrink-0 text-caption-1-semibold text-accent-600 tabular-nums">

@@ -1,4 +1,5 @@
 import {
+  RiCopperCoinLine,
   RiFileCopyLine,
   RiGraduationCapLine,
   RiHomeLine,
@@ -21,6 +22,12 @@ export const INSTITUTION_NAV_ITEMS: DashboardNavItem[] = [
     href: "/panel/campanas",
   },
   {
+    key: "puntos",
+    label: "Puntos",
+    icon: RiCopperCoinLine,
+    href: "/panel/puntos",
+  },
+  {
     key: "plantillas",
     label: "Plantillas",
     icon: RiFileCopyLine,
@@ -31,6 +38,7 @@ export const INSTITUTION_NAV_ITEMS: DashboardNavItem[] = [
 export function getInstitutionNavKey(pathname: string) {
   if (pathname.startsWith("/panel/fortalecimiento")) return "fortalecimiento";
   if (pathname.startsWith("/panel/campanas")) return "campanas";
+  if (pathname.startsWith("/panel/puntos")) return "puntos";
   if (pathname.startsWith("/panel/plantillas")) return "plantillas";
   return "inicio";
 }
