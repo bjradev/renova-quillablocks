@@ -2,19 +2,26 @@
 
 import { useState } from "react";
 import { Button } from "@/components/base/buttons/button";
-import { Chip } from "@/components/base/badges/chip";
 import {
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
 } from "@/components/base/modal/modal";
+import { Notification } from "@/components/base/notification/notification";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@/components/base/segmented-control/segmented-control";
+import { InstitutionAffiliateProductCard } from "@/components/institution/institution-affiliate-product-card";
 import {
   AFFILIATE_PRODUCTS,
   formatPoints,
   type AffiliateProduct,
 } from "@/lib/institution-points";
 import { redeemAffiliateProduct } from "@/lib/points-store";
+
+type StoreFilter = "all" | "affordable";
 
 export function InstitutionAffiliateStore({
   institutionId,
@@ -23,13 +30,22 @@ export function InstitutionAffiliateStore({
   institutionId: string;
   balance: number;
 }) {
+  const [filter, setFilter] = useState<StoreFilter>("all");
   const [selected, setSelected] = useState<AffiliateProduct | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  const products = AFFILIATE_PRODUCTS.filter(
+    (product) => filter === "all" || balance >= product.pointsCost,
+  );
 
   function confirmRedeem() {
     if (!selected) return;
     try {
       redeemAffiliateProduct(institutionId, selected.id);
+      setSuccess(
+        `Canjeaste ${selected.name} con ${selected.partner}. El aliado recibe el pedido.`,
+      );
       setError(null);
       setSelected(null);
     } catch (cause) {
@@ -40,46 +56,52 @@ export function InstitutionAffiliateStore({
   }
 
   return (
-    <>
-      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {AFFILIATE_PRODUCTS.map((product) => {
-          const canRedeem = balance >= product.pointsCost;
-          return (
-            <li
+    <div className="flex flex-col gap-4">
+      {success ? (
+        <Notification
+          status="success"
+          title="Canje confirmado"
+          description={success}
+          closeLabel="Cerrar aviso"
+          onDismiss={() => setSuccess(null)}
+        />
+      ) : null}
+
+      <div className="flex justify-end">
+        <SegmentedControl
+          aria-label="Filtrar productos"
+          selectedKeys={[filter]}
+          onSelectionChange={(keys) => {
+            const next = Array.from(keys)[0] as StoreFilter | undefined;
+            if (next) setFilter(next);
+          }}
+        >
+          <SegmentedControlItem id="all">Todos</SegmentedControlItem>
+          <SegmentedControlItem id="affordable">Puedo canjear</SegmentedControlItem>
+        </SegmentedControl>
+      </div>
+
+      {products.length === 0 ? (
+        <section className="rounded-3xl border border-border-button-default bg-background-primary-default p-5">
+          <p className="text-body-regular text-text-secondary">
+            Aún no hay productos que puedas canjear con tu saldo actual.
+          </p>
+        </section>
+      ) : (
+        <ul className="overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default">
+          {products.map((product) => (
+            <InstitutionAffiliateProductCard
               key={product.id}
-              className="flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-col gap-1">
-                  <h3 className="text-headline-semibold text-text-primary">
-                    {product.name}
-                  </h3>
-                  <p className="text-caption-1-medium text-text-secondary">
-                    {product.partner}
-                  </p>
-                </div>
-                <Chip variant="caption" color="soft">
-                  {formatPoints(product.pointsCost)}
-                </Chip>
-              </div>
-              <p className="text-body-regular text-text-secondary">
-                {product.description}
-              </p>
-              <Button
-                className="w-fit"
-                variant={canRedeem ? "primary" : "secondary"}
-                disabled={!canRedeem}
-                onClick={() => {
-                  setError(null);
-                  setSelected(product);
-                }}
-              >
-                {canRedeem ? "Canjear" : "Puntos insuficientes"}
-              </Button>
-            </li>
-          );
-        })}
-      </ul>
+              product={product}
+              balance={balance}
+              onRedeem={(next) => {
+                setError(null);
+                setSelected(next);
+              }}
+            />
+          ))}
+        </ul>
+      )}
 
       {selected ? (
         <Modal isOpen onOpenChange={(open) => !open && setSelected(null)}>
@@ -93,11 +115,17 @@ export function InstitutionAffiliateStore({
               <ModalBody className="flex flex-col gap-2">
                 <p>{selected.description}</p>
                 <p className="tabular-nums">
+                  Saldo actual: {formatPoints(balance)}
+                </p>
+                <p className="tabular-nums">
                   Saldo después del canje:{" "}
                   {formatPoints(balance - selected.pointsCost)}
                 </p>
                 {error ? (
-                  <p className="text-body-regular text-text-error-primary" role="alert">
+                  <p
+                    className="text-body-regular text-text-error-primary"
+                    role="alert"
+                  >
                     {error}
                   </p>
                 ) : null}
@@ -112,6 +140,6 @@ export function InstitutionAffiliateStore({
           )}
         </Modal>
       ) : null}
-    </>
+    </div>
   );
 }

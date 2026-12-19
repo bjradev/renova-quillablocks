@@ -5,6 +5,7 @@ import { Button, ButtonLink } from "@/components/base/buttons/button";
 import { Chip } from "@/components/base/badges/chip";
 import { ProgressBar } from "@/components/base/progress/progress";
 import { CampaignPlan } from "@/components/campaigns/campaign-plan";
+import { InstitutionCampaignPointsChip } from "@/components/institution/institution-campaign-points-chip";
 import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import { useCampaign } from "@/hooks/use-campaign-store";
@@ -69,9 +70,12 @@ export function InstitutionCampaignDetail({ campaignId }: { campaignId: string }
           <h1 className="text-title-1-medium text-text-primary">{campaign.title}</h1>
           <p className="text-body-regular text-text-secondary">{campaign.location}</p>
         </div>
-        <Chip variant="caption" color={campaignStatusColor(campaign.status)}>
-          {CAMPAIGN_STATUS_LABEL[campaign.status]}
-        </Chip>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <InstitutionCampaignPointsChip raisedCop={campaign.raisedCop} />
+          <Chip variant="caption" color={campaignStatusColor(campaign.status)}>
+            {CAMPAIGN_STATUS_LABEL[campaign.status]}
+          </Chip>
+        </div>
       </div>
 
       <section className="flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5">

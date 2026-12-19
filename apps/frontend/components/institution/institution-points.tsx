@@ -1,24 +1,20 @@
 "use client";
 
-import {
-  RiCopperCoinLine,
-  RiExchangeLine,
-  RiHandCoinLine,
-} from "@remixicon/react";
+import { RiCopperCoinLine, RiHandCoinLine } from "@remixicon/react";
 import { StatCards, type Stat } from "@/components/application/dashboard/stat-cards";
+import { Tab, TabList, TabPanel, Tabs } from "@/components/base/tabs/tabs";
 import { InstitutionAffiliateStore } from "@/components/institution/institution-affiliate-store";
 import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
-import { InstitutionPointsEarnings } from "@/components/institution/institution-points-earnings";
 import { InstitutionPointsHistory } from "@/components/institution/institution-points-history";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import { useInstitutionCampaigns } from "@/hooks/use-campaign-store";
 import { useInstitutionRedemptions } from "@/hooks/use-points-store";
+import { formatCurrencyCop } from "@/lib/campaigns";
 import {
   COP_PER_POINT,
   formatPoints,
   summarizeInstitutionPoints,
 } from "@/lib/institution-points";
-import { formatCurrencyCop } from "@/lib/campaigns";
 
 export function InstitutionPoints() {
   const { account } = useInstitutionSession();
@@ -27,29 +23,24 @@ export function InstitutionPoints() {
   if (!account) return null;
 
   const approved = account.status === "approved";
+  const visibleCampaigns = approved ? campaigns : [];
+  const visibleRedemptions = approved ? redemptions : [];
   const summary = summarizeInstitutionPoints(
-    approved ? campaigns : [],
-    approved ? redemptions : [],
+    visibleCampaigns,
+    visibleRedemptions,
   );
   const stats: Stat[] = [
     {
       icon: RiCopperCoinLine,
-      label: "Disponibles",
+      label: "Saldo disponible",
       value: formatPoints(summary.balance),
       delta: "",
       deltaColor: "neutral",
     },
     {
       icon: RiHandCoinLine,
-      label: "Generados",
+      label: "Ganados en campañas",
       value: formatPoints(summary.earned),
-      delta: "",
-      deltaColor: "neutral",
-    },
-    {
-      icon: RiExchangeLine,
-      label: "Canjeados",
-      value: formatPoints(summary.spent),
       delta: "",
       deltaColor: "neutral",
     },
@@ -58,38 +49,40 @@ export function InstitutionPoints() {
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-title-1-medium text-text-primary">Puntos</h1>
+        <h1 className="text-title-1-medium text-text-primary">Tienda de puntos</h1>
         <p className="text-body-regular text-text-secondary">
           Cada {formatCurrencyCop(COP_PER_POINT)} recaudados en tus campañas
-          suman 1 punto para canjear en la tienda de afiliados.
+          suman 1 punto para canjear con aliados de Renova.
         </p>
       </div>
 
       {approved ? (
         <>
-          <StatCards stats={stats} />
+          <div className="flex flex-col gap-2">
+            <StatCards stats={stats} columns={2} />
+            <p className="text-caption-1-medium text-text-secondary tabular-nums">
+              {formatPoints(summary.earned)} ganados − {formatPoints(summary.spent)}{" "}
+              canjeados = {formatPoints(summary.balance)} de saldo.
+            </p>
+          </div>
 
-          <section className="flex flex-col gap-3">
-            <h2 className="text-title-2-medium text-text-primary">
-              Puntos por campaña
-            </h2>
-            <InstitutionPointsEarnings campaigns={campaigns} />
-          </section>
-
-          <section className="flex flex-col gap-3">
-            <h2 className="text-title-2-medium text-text-primary">
-              Tienda de afiliados
-            </h2>
-            <InstitutionAffiliateStore
-              institutionId={account.id}
-              balance={summary.balance}
-            />
-          </section>
-
-          <section className="flex flex-col gap-3">
-            <h2 className="text-title-2-medium text-text-primary">Canjes</h2>
-            <InstitutionPointsHistory redemptions={redemptions} />
-          </section>
+          <Tabs defaultSelectedKey="store">
+            <TabList aria-label="Tienda de puntos">
+              <Tab id="store">Tienda</Tab>
+              <Tab id="history" count={visibleRedemptions.length}>
+                Canjes
+              </Tab>
+            </TabList>
+            <TabPanel id="store">
+              <InstitutionAffiliateStore
+                institutionId={account.id}
+                balance={summary.balance}
+              />
+            </TabPanel>
+            <TabPanel id="history">
+              <InstitutionPointsHistory redemptions={visibleRedemptions} />
+            </TabPanel>
+          </Tabs>
         </>
       ) : (
         <InstitutionLockedNotice

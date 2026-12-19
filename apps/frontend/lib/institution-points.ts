@@ -3,13 +3,22 @@ import type { Campaign } from "@/lib/campaigns";
 /** 1 punto por cada $1.000 COP recaudados en campañas. */
 export const COP_PER_POINT = 1_000;
 
+export type AffiliateCategory = "trazabilidad" | "campo" | "formacion";
+
 export interface AffiliateProduct {
   id: string;
   name: string;
   partner: string;
   description: string;
   pointsCost: number;
+  category: AffiliateCategory;
 }
+
+export const AFFILIATE_CATEGORY_LABEL: Record<AffiliateCategory, string> = {
+  trazabilidad: "Trazabilidad",
+  campo: "Campo",
+  formacion: "Formación",
+};
 
 export interface PointsRedemption {
   id: string;
@@ -28,6 +37,7 @@ export const AFFILIATE_PRODUCTS: AffiliateProduct[] = [
     partner: "Aliado Trazo",
     description: "Informe de evidencias y uso de fondos para rendir cuentas.",
     pointsCost: 8_000,
+    category: "trazabilidad",
   },
   {
     id: "kit-monitoreo",
@@ -35,6 +45,7 @@ export const AFFILIATE_PRODUCTS: AffiliateProduct[] = [
     partner: "Aliado Campo Vivo",
     description: "GPS, fichas y sensores básicos para brigadas de restauración.",
     pointsCost: 15_000,
+    category: "campo",
   },
   {
     id: "mentoria-marketing",
@@ -42,6 +53,7 @@ export const AFFILIATE_PRODUCTS: AffiliateProduct[] = [
     partner: "Aliado Aula Renova",
     description: "Sesión para presentar la causa y convocar más donantes.",
     pointsCost: 18_000,
+    category: "formacion",
   },
   {
     id: "taller-formulacion",
@@ -49,6 +61,7 @@ export const AFFILIATE_PRODUCTS: AffiliateProduct[] = [
     partner: "Aliado Aula Renova",
     description: "Acompañamiento para meta, presupuesto e hitos de pago.",
     pointsCost: 20_000,
+    category: "formacion",
   },
   {
     id: "pack-plantulas",
@@ -56,6 +69,7 @@ export const AFFILIATE_PRODUCTS: AffiliateProduct[] = [
     partner: "Aliado Semilla",
     description: "Lote de plántulas para vivero o jornada de siembra.",
     pointsCost: 25_000,
+    category: "campo",
   },
   {
     id: "camaras-trampa",
@@ -63,6 +77,7 @@ export const AFFILIATE_PRODUCTS: AffiliateProduct[] = [
     partner: "Aliado Campo Vivo",
     description: "Dos cámaras para seguimiento de fauna en el área de la campaña.",
     pointsCost: 40_000,
+    category: "campo",
   },
 ];
 

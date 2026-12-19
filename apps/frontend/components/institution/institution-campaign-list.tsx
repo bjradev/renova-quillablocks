@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Chip } from "@/components/base/badges/chip";
 import { ProgressBar } from "@/components/base/progress/progress";
+import { InstitutionCampaignPointsChip } from "@/components/institution/institution-campaign-points-chip";
 import {
   Table,
   TableBody,
@@ -58,9 +59,12 @@ export function InstitutionCampaignList({
                       {campaign.location}
                     </p>
                   </div>
-                  <Chip variant="caption" color={campaignStatusColor(campaign.status)}>
-                    {CAMPAIGN_STATUS_LABEL[campaign.status]}
-                  </Chip>
+                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    <Chip variant="caption" color={campaignStatusColor(campaign.status)}>
+                      {CAMPAIGN_STATUS_LABEL[campaign.status]}
+                    </Chip>
+                    <InstitutionCampaignPointsChip raisedCop={campaign.raisedCop} />
+                  </div>
                 </div>
                 <ProgressBar
                   value={progress}
@@ -88,6 +92,7 @@ export function InstitutionCampaignList({
             <TableColumn id="col-raised">Recaudado</TableColumn>
             <TableColumn id="col-donors">Donantes</TableColumn>
             <TableColumn id="col-progress">Avance</TableColumn>
+            <TableColumn id="col-points">Puntos</TableColumn>
             <TableColumn id="col-status">Estado</TableColumn>
           </TableHeader>
           <TableBody>
@@ -137,6 +142,9 @@ export function InstitutionCampaignList({
                         {progress}% · {campaign.daysLeft} días
                       </span>
                     </div>
+                  </TableCell>
+                  <TableCell id={`${campaign.id}-points`}>
+                    <InstitutionCampaignPointsChip raisedCop={campaign.raisedCop} />
                   </TableCell>
                   <TableCell id={`${campaign.id}-status`}>
                     <Chip
