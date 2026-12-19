@@ -20,11 +20,7 @@ export function InstitutionCampaigns() {
         </p>
       </div>
       {approved ? (
-        <InstitutionCampaignList
-          campaigns={getInstitutionCampaigns(account.id)}
-          institutionName={account.name}
-          verified
-        />
+        <InstitutionCampaignList campaigns={getInstitutionCampaigns(account.id)} />
       ) : (
         <InstitutionLockedNotice
           title="Campañas bloqueadas"

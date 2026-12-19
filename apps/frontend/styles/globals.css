@@ -30,6 +30,26 @@
   mix-blend-mode: normal;
 }
 
+@keyframes banner-ken {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.animate-banner-ken {
+  animation: banner-ken 18s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-banner-ken {
+    animation: none;
+  }
+}
+
 @keyframes ai-chat-text-shimmer {
   from {
     background-position: 200% center;
