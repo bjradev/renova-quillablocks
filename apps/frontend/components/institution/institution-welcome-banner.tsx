@@ -14,12 +14,12 @@ export function InstitutionWelcomeBanner() {
   return (
     <section className="relative isolate min-h-52 overflow-hidden rounded-3xl sm:min-h-60">
       <Image
-        src="/hero-panel.jpg"
+        src="/hero-panel1.jpg"
         alt=""
         fill
         priority
         sizes="(max-width: 1024px) 100vw, calc(100vw - 280px)"
-        className="object-cover object-[center_30%] animate-banner-ken"
+        className="object-cover object-center animate-banner-ken"
       />
       <div className="absolute inset-0 bg-linear-to-r from-black/75 via-black/50 to-black/20" />
 

@@ -9,6 +9,7 @@ import {
   getInstitutionNavKey,
   INSTITUTION_NAV_ITEMS,
 } from "@/components/institution/institution-nav";
+import { InstitutionCalendarPanel } from "@/components/institution/institution-calendar-panel";
 import { InstitutionSeal } from "@/components/institution/institution-seal";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 
@@ -81,6 +82,12 @@ export function InstitutionShell({ children }: { children: ReactNode }) {
             <div className="flex w-full flex-1 flex-col">{children}</div>
           </main>
         </div>
+
+        <aside className="sticky top-0 hidden h-screen w-[360px] shrink-0 p-3 lg:block">
+          <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-border-button-white bg-background-secondary-default shadow-sidebar">
+            <InstitutionCalendarPanel />
+          </div>
+        </aside>
     </div>
   );
 }
