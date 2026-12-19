@@ -9,6 +9,7 @@ import {
   getInstitutionNavKey,
   INSTITUTION_NAV_ITEMS,
 } from "@/components/institution/institution-nav";
+import { InstitutionSeal } from "@/components/institution/institution-seal";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 
 export function InstitutionShell({ children }: { children: ReactNode }) {
@@ -71,7 +72,10 @@ export function InstitutionShell({ children }: { children: ReactNode }) {
               aria-label="Abrir menú"
               onClick={() => setMobileOpenPath(pathname)}
             />
-            <p className="truncate text-body-medium text-text-primary">{account.name}</p>
+            <p className="flex min-w-0 items-center gap-1 text-body-medium text-text-primary">
+              <span className="truncate">{account.name}</span>
+              {account.status === "approved" ? <InstitutionSeal /> : null}
+            </p>
           </header>
           <main className="flex min-w-0 flex-1 flex-col p-4 sm:p-6">
             <div className="flex w-full flex-1 flex-col">{children}</div>

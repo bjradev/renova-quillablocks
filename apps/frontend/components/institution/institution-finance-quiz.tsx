@@ -83,8 +83,13 @@ export function InstitutionFinanceQuiz({
 }: InstitutionFinanceQuizProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [failed, setFailed] = useState(false);
-
   const allAnswered = QUESTIONS.every((question) => answers[question.id]);
+
+  function close() {
+    onOpenChange(false);
+    setAnswers({});
+    setFailed(false);
+  }
 
   function handleSubmit() {
     const passed = QUESTIONS.every(
@@ -95,51 +100,68 @@ export function InstitutionFinanceQuiz({
       return;
     }
     onPassed();
-    onOpenChange(false);
-    setAnswers({});
-    setFailed(false);
+    close();
   }
 
   return (
-    <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
+    <Modal
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) close();
+      }}
+    >
       <ModalHeader
         title="Evaluación de finanzas y fondos"
-        description="Renova necesita confirmar que tu equipo sabe administrar donaciones antes de aprobar la institución."
+        description="Tres preguntas. Hay que acertarlas todas para seguir con el fortalecimiento."
       />
-      <ModalBody className="flex flex-col gap-5">
-        {QUESTIONS.map((question, index) => (
-          <div key={question.id} className="flex flex-col gap-2">
-            <p className="text-body-medium text-text-primary">
-              {index + 1}. {question.prompt}
-            </p>
-            <RadioGroup
-              aria-label={question.prompt}
-              value={answers[question.id] ?? ""}
-              onChange={(value) => {
-                setFailed(false);
-                setAnswers((current) => ({ ...current, [question.id]: value }));
-              }}
+      <ModalBody>
+        <form
+          id="finance-quiz"
+          className="flex flex-col gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleSubmit();
+          }}
+        >
+          {QUESTIONS.map((question, index) => (
+            <fieldset
+              key={question.id}
+              className="flex flex-col gap-3 rounded-2xl border border-border-button-default p-4"
             >
-              {question.options.map((option) => (
-                <Radio key={option.value} value={option.value}>
-                  {option.title}
-                </Radio>
-              ))}
-            </RadioGroup>
-          </div>
-        ))}
-        {failed ? (
-          <p className="text-body-regular text-text-secondary">
-            Revisa las respuestas. La aprobación exige acertar las tres preguntas
-            sobre manejo de fondos.
-          </p>
-        ) : null}
+              <legend className="px-1 text-body-medium text-text-primary">
+                {index + 1}. {question.prompt}
+              </legend>
+              <RadioGroup
+                aria-label={question.prompt}
+                name={question.id}
+                isRequired
+                value={answers[question.id] ?? ""}
+                onChange={(value) => {
+                  setFailed(false);
+                  setAnswers((current) => ({ ...current, [question.id]: value }));
+                }}
+              >
+                {question.options.map((option) => (
+                  <Radio key={option.value} value={option.value}>
+                    {option.title}
+                  </Radio>
+                ))}
+              </RadioGroup>
+            </fieldset>
+          ))}
+          {failed ? (
+            <p className="text-body-regular text-text-secondary" role="alert">
+              Revisa las respuestas. La aprobación exige acertar las tres
+              preguntas sobre manejo de fondos.
+            </p>
+          ) : null}
+        </form>
       </ModalBody>
       <ModalFooter>
-        <Button variant="secondary" onClick={() => onOpenChange(false)}>
+        <Button variant="secondary" onClick={close}>
           Cancelar
         </Button>
-        <Button disabled={!allAnswered} onClick={handleSubmit}>
+        <Button type="submit" form="finance-quiz" disabled={!allAnswered}>
           Enviar evaluación
         </Button>
       </ModalFooter>

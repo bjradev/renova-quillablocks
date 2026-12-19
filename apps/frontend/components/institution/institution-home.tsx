@@ -1,90 +1,96 @@
 "use client";
 
-import { RiArrowRightLine } from "@remixicon/react";
+import {
+  RiFundsLine,
+  RiGroupLine,
+  RiMegaphoneLine,
+  RiPieChartLine,
+} from "@remixicon/react";
 import { ButtonLink } from "@/components/base/buttons/button";
+import { StatCards, type Stat } from "@/components/application/dashboard/stat-cards";
+import { InstitutionCampaignList } from "@/components/institution/institution-campaign-list";
 import { InstitutionOnboarding } from "@/components/institution/institution-onboarding";
-import { InstitutionProfileCard } from "@/components/institution/institution-profile-card";
+import { InstitutionSeal } from "@/components/institution/institution-seal";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
-
-const APPROVED_SHORTCUTS = [
-  {
-    href: "/panel/campanas",
-    title: "Campañas",
-    description: "Carga y da seguimiento a tus campañas ambientales.",
-  },
-  {
-    href: "/panel/plantillas",
-    title: "Plantillas",
-    description: "Parte de estructuras de meta, presupuesto e hitos de pago.",
-  },
-  {
-    href: "/panel/fortalecimiento",
-    title: "Fortalecimiento",
-    description: "Consulta los módulos de marketing, proyectos y contabilidad.",
-  },
-] as const;
+import { formatCurrencyUsd } from "@/lib/campaigns";
+import {
+  getInstitutionCampaigns,
+  summarizeInstitutionCampaigns,
+} from "@/lib/institution-campaigns";
 
 export function InstitutionHome() {
   const { account } = useInstitutionSession();
   if (!account) return null;
 
   const approved = account.status === "approved";
+  const campaigns = approved ? getInstitutionCampaigns(account.id) : [];
+  const summary = summarizeInstitutionCampaigns(campaigns);
+  const stats: Stat[] = [
+    {
+      icon: RiFundsLine,
+      label: "Recaudado",
+      value: formatCurrencyUsd(summary.raisedUsd),
+      delta: "—",
+      deltaColor: "neutral",
+    },
+    {
+      icon: RiGroupLine,
+      label: "Donantes",
+      value: summary.donorsCount.toLocaleString("es-CO"),
+      delta: "—",
+      deltaColor: "neutral",
+    },
+    {
+      icon: RiMegaphoneLine,
+      label: "Campañas",
+      value: String(summary.campaignCount),
+      delta: "—",
+      deltaColor: "neutral",
+    },
+    {
+      icon: RiPieChartLine,
+      label: "Avance de la meta",
+      value: `${summary.progress}%`,
+      delta: "—",
+      deltaColor: "neutral",
+    },
+  ];
 
   return (
     <div className="flex w-full flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h1 className="text-title-1-medium text-text-primary">Inicio</h1>
-        <p className="text-body-regular text-text-secondary">
-          {approved
-            ? "Tu institución ya puede operar campañas con Sello Renova."
-            : "Completa la aprobación para habilitar campañas y plantillas."}
+        <p className="flex flex-wrap items-center gap-1.5 text-body-regular text-text-secondary">
+          <span>{account.name}</span>
+          {approved ? <InstitutionSeal /> : null}
+          <span>· {account.city}</span>
         </p>
       </header>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-        {approved ? (
-          <section className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1">
-              <h2 className="text-title-2-medium text-text-primary">
-                Siguiente paso
-              </h2>
-              <p className="text-body-regular text-text-secondary">
-                Entra a la sección que necesitas para operar tu cuenta.
-              </p>
-            </div>
-            <ul className="grid gap-3 md:grid-cols-3">
-              {APPROVED_SHORTCUTS.map((item) => (
-                <li
-                  key={item.href}
-                  className="flex flex-col justify-between gap-4 rounded-3xl border border-border-button-default bg-background-primary-default p-5"
-                >
-                  <div className="flex flex-col gap-1">
-                    <h3 className="text-headline-semibold text-text-primary">
-                      {item.title}
-                    </h3>
-                    <p className="text-body-regular text-text-secondary">
-                      {item.description}
-                    </p>
-                  </div>
-                  <ButtonLink
-                    href={item.href}
-                    variant="secondary"
-                    size="small"
-                    trailingIcon={RiArrowRightLine}
-                    className="w-fit"
-                  >
-                    Abrir
-                  </ButtonLink>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : (
-          <InstitutionOnboarding />
-        )}
+      {approved ? null : <InstitutionOnboarding />}
 
-        <InstitutionProfileCard />
-      </div>
+      <StatCards stats={stats} />
+
+      <section className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-title-2-medium text-text-primary">Campañas</h2>
+            <p className="text-body-regular text-text-secondary">
+              Recaudación, donantes y avance de cada campaña publicada.
+            </p>
+          </div>
+          {approved ? (
+            <ButtonLink href="/panel/campanas" variant="secondary" size="small">
+              Ver campañas
+            </ButtonLink>
+          ) : null}
+        </div>
+        <InstitutionCampaignList
+          campaigns={campaigns}
+          institutionName={account.name}
+          verified={approved}
+        />
+      </section>
     </div>
   );
 }

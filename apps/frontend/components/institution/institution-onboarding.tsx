@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { RiArrowRightLine, RiCheckLine } from "@remixicon/react";
 import { Button, ButtonLink } from "@/components/base/buttons/button";
-import { Chip } from "@/components/base/badges/chip";
 import { InstitutionFinanceQuiz } from "@/components/institution/institution-finance-quiz";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import {
@@ -22,64 +21,98 @@ export function InstitutionOnboarding() {
 
   const currentStep = getCurrentOnboardingStep(account.status, session.progress);
   const percent = getOnboardingPercent(account.status, session.progress);
+  const current = ONBOARDING_STEPS.find((step) => step.id === currentStep);
 
   return (
-    <section className="flex flex-col gap-5 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-xs sm:p-6">
-      <div className="flex flex-col gap-1.5">
-        <h2 className="text-title-2-medium text-text-primary">
-          Completa la aprobación
-        </h2>
-        <p className="text-body-regular text-text-secondary">
-          Renova necesita confirmar que tu equipo sabe gestionar fondos, terminar
-          el fortalecimiento y pasar la revisión del Sello Renova.
+    <section className="flex flex-col gap-5 rounded-3xl border border-border-button-default bg-background-primary-default p-5 sm:p-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex max-w-2xl flex-col gap-1">
+          <h2 className="text-title-2-medium text-text-primary">
+            Guía para el Sello Renova
+          </h2>
+          <p className="text-body-regular text-text-secondary">
+            Completa estos pasos para publicar campañas con Sello Renova.
+          </p>
+        </div>
+        <p className="text-caption-1-semibold text-text-primary tabular-nums">
+          {percent}% completado
         </p>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-caption-1-medium text-text-secondary">Progreso</p>
-          <p className="text-caption-1-semibold text-text-primary tabular-nums">
-            {percent}%
-          </p>
-        </div>
-        <div className="flex gap-1" aria-hidden>
-          {ONBOARDING_STEPS.map((step) => (
-            <span
-              key={step.id}
-              className={cx(
-                "h-1.5 flex-1 rounded-full",
-                isStepComplete(step.id, account.status, session.progress)
-                  ? "bg-accent-600"
-                  : "bg-background-tertiary-default",
-              )}
-            />
-          ))}
-        </div>
+      <div className="flex gap-1" aria-hidden>
+        {ONBOARDING_STEPS.map((step) => (
+          <span
+            key={step.id}
+            className={cx(
+              "h-1.5 flex-1 rounded-full",
+              isStepComplete(step.id, account.status, session.progress)
+                ? "bg-accent-600"
+                : "bg-background-tertiary-default",
+            )}
+          />
+        ))}
       </div>
 
-      <ol className="flex flex-col gap-2">
+      {current ? (
+        <div className="flex flex-col gap-4 rounded-2xl bg-background-secondary-default p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="text-caption-1-semibold text-text-secondary">
+              Paso actual
+            </p>
+            <h3 className="text-headline-semibold text-text-primary">
+              {current.title}
+            </h3>
+            <p className="text-body-regular text-text-secondary">
+              {current.description}
+            </p>
+          </div>
+          {current.id === "finance" ? (
+            <Button
+              trailingIcon={RiArrowRightLine}
+              className="w-fit shrink-0"
+              onClick={() => setQuizOpen(true)}
+            >
+              Evaluar
+            </Button>
+          ) : null}
+          {current.id === "strengthening" ||
+          (current.id === "seal" && !session.progress.sealSubmitted) ? (
+            <ButtonLink
+              href="/panel/fortalecimiento"
+              trailingIcon={RiArrowRightLine}
+              className="w-fit shrink-0"
+            >
+              {current.id === "seal" ? "Enviar a revisión" : "Continuar"}
+            </ButtonLink>
+          ) : null}
+          {current.id === "seal" && session.progress.sealSubmitted ? (
+            <p className="text-body-medium text-text-secondary">En revisión</p>
+          ) : null}
+        </div>
+      ) : null}
+
+      <ol className="grid gap-2 sm:grid-cols-2">
         {ONBOARDING_STEPS.map((step, index) => {
           const complete = isStepComplete(
             step.id,
             account.status,
             session.progress,
           );
-          const current = currentStep === step.id;
+          const active = currentStep === step.id;
 
           return (
             <li
               key={step.id}
-              className={cx(
-                "flex items-start gap-3 rounded-2xl p-3",
-                current && "bg-background-secondary-default",
-              )}
+              className="flex items-center gap-3 rounded-2xl px-1 py-1"
             >
               <span
                 className={cx(
-                  "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full text-caption-1-semibold",
+                  "flex size-7 shrink-0 items-center justify-center rounded-full text-caption-1-semibold",
                   complete
-                    ? "bg-accent-600 text-white"
-                    : "bg-background-tertiary-default text-text-secondary",
+                    ? "bg-accent-600 text-text-white"
+                    : active
+                      ? "bg-background-tertiary-default text-text-primary"
+                      : "bg-background-tertiary-default text-text-tertiary",
                 )}
               >
                 {complete ? (
@@ -88,58 +121,14 @@ export function InstitutionOnboarding() {
                   index + 1
                 )}
               </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <h3
-                      className={cx(
-                        "text-body-medium text-text-primary",
-                        complete && "text-text-tertiary line-through",
-                      )}
-                    >
-                      {step.title}
-                    </h3>
-                    <p className="text-body-regular text-text-secondary">
-                      {step.description}
-                    </p>
-                  </div>
-                  {current && step.id === "finance" ? (
-                    <Button
-                      size="small"
-                      trailingIcon={RiArrowRightLine}
-                      className="w-fit shrink-0"
-                      onClick={() => setQuizOpen(true)}
-                    >
-                      Evaluar
-                    </Button>
-                  ) : null}
-                  {current && step.id === "strengthening" ? (
-                    <ButtonLink
-                      href="/panel/fortalecimiento"
-                      size="small"
-                      trailingIcon={RiArrowRightLine}
-                      className="w-fit shrink-0"
-                    >
-                      Continuar
-                    </ButtonLink>
-                  ) : null}
-                  {current && step.id === "seal" && session.progress.sealSubmitted ? (
-                    <Chip variant="caption" color="yellow" className="w-fit shrink-0">
-                      En revisión
-                    </Chip>
-                  ) : null}
-                  {current && step.id === "seal" && !session.progress.sealSubmitted ? (
-                    <ButtonLink
-                      href="/panel/fortalecimiento"
-                      size="small"
-                      trailingIcon={RiArrowRightLine}
-                      className="w-fit shrink-0"
-                    >
-                      Enviar
-                    </ButtonLink>
-                  ) : null}
-                </div>
-              </div>
+              <span
+                className={cx(
+                  "text-body-medium",
+                  complete || active ? "text-text-primary" : "text-text-tertiary",
+                )}
+              >
+                {step.title}
+              </span>
             </li>
           );
         })}

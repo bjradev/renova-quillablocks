@@ -5,7 +5,7 @@ import { useTemplateCopy, useTemplateLanguageSelector } from "@/components/found
 import { useDirection } from "@/components/foundations/direction/direction";
 import Link from "next/link";
 import { useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
-import { RiBankLine, RiLogoutBoxRLine, RiPaletteLine } from "@remixicon/react";
+import { RiLogoutBoxRLine, RiPaletteLine } from "@remixicon/react";
 import {
   Button as AriaButton,
   Dialog as AriaDialog,
@@ -16,6 +16,7 @@ import { ThemeToggle } from "@/components/application/theme/theme-toggle";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Counter } from "@/components/base/badges/counter";
 import { ChevronDownSmall, ChevronUpDownSmall } from "@/components/foundations/icons/chevrons";
+import { InstitutionSeal } from "@/components/institution/institution-seal";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import { cx } from "@/utils/cx";
 import { useRouter } from "next/navigation";
@@ -60,10 +61,6 @@ type MenuGroup = {
 };
 
 const GROUPS: MenuGroup[] = [
-  {
-    id: "workspace",
-    items: [{ icon: RiBankLine, label: "Ver perfil", href: "/panel" }],
-  },
   {
     id: "personal",
     label: "Cuenta",
@@ -195,8 +192,9 @@ export function DashboardTeamMenu({
         >
           <Avatar size="md" color="lime" initials={institutionInitials} />
           <Collapsible collapsed={collapsed}>
-            <span className="flex items-center gap-0.5">
-              <span className="text-body-medium whitespace-nowrap text-text-primary">{institutionName}</span>
+            <span className="flex min-w-0 items-center gap-0.5">
+              <span className="truncate text-body-medium text-text-primary">{institutionName}</span>
+              {account?.status === "approved" ? <InstitutionSeal className="size-3.5" /> : null}
               <ChevronUpDownSmall className="size-4 shrink-0 text-foreground-icon-tertiary" />
             </span>
           </Collapsible>
@@ -221,7 +219,10 @@ export function DashboardTeamMenu({
           <Avatar size="md" color="lime" initials={institutionInitials} />
           <Collapsible collapsed={collapsed}>
             <span className="flex min-w-0 flex-col items-start justify-center">
-              <span className="text-body-medium whitespace-nowrap text-text-primary">{institutionName}</span>
+              <span className="flex min-w-0 items-center gap-1">
+                <span className="truncate text-body-medium text-text-primary">{institutionName}</span>
+                {account?.status === "approved" ? <InstitutionSeal className="size-3.5" /> : null}
+              </span>
               <span className="text-body-regular whitespace-nowrap text-text-secondary">{institutionEmail}</span>
             </span>
           </Collapsible>
@@ -251,7 +252,10 @@ export function DashboardTeamMenu({
           <div className="flex w-full items-center gap-2 px-2 pt-1">
             <Avatar size="md" color="lime" initials={institutionInitials} />
             <div className="flex min-w-0 flex-col items-start justify-center">
-              <span className="text-body-medium whitespace-nowrap text-text-primary">{institutionName}</span>
+              <span className="flex min-w-0 items-center gap-1">
+                <span className="truncate text-body-medium text-text-primary">{institutionName}</span>
+                {account?.status === "approved" ? <InstitutionSeal className="size-3.5" /> : null}
+              </span>
               <span className="text-body-regular whitespace-nowrap text-text-secondary">{institutionEmail}</span>
             </div>
           </div>

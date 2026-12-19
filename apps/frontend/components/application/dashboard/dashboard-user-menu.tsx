@@ -5,7 +5,7 @@ import { useTemplateCopy, useTemplateLanguageSelector } from "@/components/found
 import { useDirection } from "@/components/foundations/direction/direction";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { RiLogoutBoxRLine, RiUserSmileLine } from "@remixicon/react";
+import { RiLogoutBoxRLine } from "@remixicon/react";
 import {
   Button as AriaButton,
   Dialog as AriaDialog,
@@ -14,6 +14,7 @@ import {
 } from "react-aria-components";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { ChevronUpDownSmall } from "@/components/foundations/icons/chevrons";
+import { InstitutionSeal } from "@/components/institution/institution-seal";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import { cx } from "@/utils/cx";
 
@@ -43,8 +44,11 @@ export function AccountMenuContent({ onSelect }: { onSelect: () => void }) {
         <span className="px-2 text-body-medium text-text-secondary">Institución</span>
         <div className="flex w-full items-center gap-2 rounded-2lg px-2 py-1.5">
           <Avatar size="xs" color="lime" initials={account?.initials ?? "IN"} />
-          <span className="truncate text-body-medium text-text-primary">
-            {account?.name ?? "Institución"}
+          <span className="flex min-w-0 items-center gap-1">
+            <span className="truncate text-body-medium text-text-primary">
+              {account?.name ?? "Institución"}
+            </span>
+            {account?.status === "approved" ? <InstitutionSeal className="size-3.5" /> : null}
           </span>
         </div>
       </div>
@@ -52,17 +56,6 @@ export function AccountMenuContent({ onSelect }: { onSelect: () => void }) {
       <div className="-mx-1 my-1 h-px bg-border-button-default" />
 
       <div className="flex w-full flex-col gap-1 p-0.5">
-        <AriaButton
-          type="button"
-          onPress={() => {
-            onSelect();
-            router.push("/panel");
-          }}
-          className="flex w-full cursor-pointer items-center gap-2 rounded-2lg px-2 py-1.5 text-start outline-none transition-colors hover:bg-background-primary-hover focus-visible:bg-background-primary-hover"
-        >
-          <RiUserSmileLine className="size-5 shrink-0 text-foreground-icon-secondary" aria-hidden />
-          <span className="truncate text-body-medium text-text-primary">Ver perfil</span>
-        </AriaButton>
         <AriaButton
           type="button"
           onPress={() => {
@@ -129,8 +122,9 @@ export function DashboardUserMenu({
           className={avatarClassName}
         />
         <Collapsible collapsed={collapsed}>
-          <span className="flex items-center gap-0.5">
-            <span className="text-body-medium whitespace-nowrap text-text-primary">{name}</span>
+          <span className="flex min-w-0 items-center gap-0.5">
+            <span className="truncate text-body-medium text-text-primary">{name}</span>
+            {account?.status === "approved" ? <InstitutionSeal className="size-3.5" /> : null}
             <ChevronUpDownSmall className="size-4 shrink-0 text-foreground-icon-tertiary" />
           </span>
         </Collapsible>
