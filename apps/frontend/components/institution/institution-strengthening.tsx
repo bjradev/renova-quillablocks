@@ -1,0 +1,89 @@
+"use client";
+
+import { Button } from "@/components/base/buttons/button";
+import { Chip } from "@/components/base/badges/chip";
+import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
+import { useInstitutionSession } from "@/components/institution/institution-session-provider";
+
+const STRENGTHENING_MODULES = [
+  {
+    title: "Marketing digital",
+    description: "Cómo presentar la causa y convocar donantes con claridad.",
+  },
+  {
+    title: "Formulación de proyectos",
+    description: "Meta, presupuesto, entregables e hitos de pago.",
+  },
+  {
+    title: "Contabilidad",
+    description: "Registro de ingresos, gastos y soportes de cada movimiento.",
+  },
+] as const;
+
+export function InstitutionStrengthening() {
+  const { account, session, updateProgress } = useInstitutionSession();
+  if (!account || !session) return null;
+
+  const financeReady = session.progress.financePassed;
+  const completed = session.progress.strengtheningCompleted;
+
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-title-1-medium text-text-primary">Fortalecimiento</h1>
+        <p className="text-body-regular text-text-secondary">
+          Módulos de Renova para preparar a la institución antes de pedir fondos.
+        </p>
+      </div>
+
+      {!financeReady ? (
+        <InstitutionLockedNotice
+          title="Primero completa la evaluación de fondos"
+          description="El fortalecimiento se abre cuando demuestras conocimientos de finanzas y gestión de donaciones."
+          href="/panel"
+          action="Ir al onboarding"
+        />
+      ) : (
+        <>
+          <ul className="flex flex-col gap-3">
+            {STRENGTHENING_MODULES.map((module) => (
+              <li
+                key={module.title}
+                className="rounded-3xl border border-border-button-default bg-background-primary-default p-5"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-col gap-1">
+                    <h2 className="text-headline-semibold text-text-primary">
+                      {module.title}
+                    </h2>
+                    <p className="text-body-regular text-text-secondary">
+                      {module.description}
+                    </p>
+                  </div>
+                  <Chip variant="caption" color={completed ? "lime" : "soft"}>
+                    {completed ? "Completado" : "Pendiente"}
+                  </Chip>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {!completed ? (
+            <Button
+              className="w-fit"
+              onClick={() => updateProgress({ strengtheningCompleted: true })}
+            >
+              Marcar módulos como completados
+            </Button>
+          ) : account.status !== "approved" && !session.progress.sealSubmitted ? (
+            <Button
+              className="w-fit"
+              onClick={() => updateProgress({ sealSubmitted: true })}
+            >
+              Enviar a revisión del Sello Renova
+            </Button>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}

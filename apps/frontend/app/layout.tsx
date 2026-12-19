@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import QueryProvider from "./query-provider";
+import { InstitutionSessionProvider } from "@/components/institution/institution-session-provider";
 import "@/bones/registry";
 import "@/styles/globals.css";
 
@@ -21,7 +22,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={inter.variable}>
       <body>
-        <QueryProvider>{children}</QueryProvider>
+        <QueryProvider>
+          <InstitutionSessionProvider>{children}</InstitutionSessionProvider>
+        </QueryProvider>
       </body>
     </html>
   );

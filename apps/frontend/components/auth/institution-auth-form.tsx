@@ -44,7 +44,7 @@ export function InstitutionAuthForm({ mode }: InstitutionAuthFormProps) {
             <p className="text-body-regular text-text-secondary">
               {isRegister
                 ? "Tu institución quedó en cola de verificación. El equipo de Renova validará tu cuenta para habilitar la carga de campañas."
-                : "Cuando el backend de autenticación esté conectado, entrarás directo al panel de campañas."}
+                : null}
             </p>
           </div>
           <LinkButton href="/" variant="secondary" size="small">
@@ -54,7 +54,7 @@ export function InstitutionAuthForm({ mode }: InstitutionAuthFormProps) {
       ) : isRegister ? (
         <InstitutionRegisterForm onSuccess={() => setSubmitted(true)} />
       ) : (
-        <InstitutionLoginForm onSuccess={() => setSubmitted(true)} />
+        <InstitutionLoginForm />
       )}
 
       <p className="mt-6 text-center text-body-regular text-text-secondary">

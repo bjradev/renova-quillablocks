@@ -1,0 +1,36 @@
+import {
+  RiFileCopyLine,
+  RiGraduationCapLine,
+  RiHomeLine,
+  RiMegaphoneLine,
+} from "@remixicon/react";
+import type { DashboardNavItem } from "@/components/application/dashboard/dashboard-sidebar";
+
+export const INSTITUTION_NAV_ITEMS: DashboardNavItem[] = [
+  { key: "inicio", label: "Inicio", icon: RiHomeLine, href: "/panel" },
+  {
+    key: "fortalecimiento",
+    label: "Fortalecimiento",
+    icon: RiGraduationCapLine,
+    href: "/panel/fortalecimiento",
+  },
+  {
+    key: "campanas",
+    label: "Campañas",
+    icon: RiMegaphoneLine,
+    href: "/panel/campanas",
+  },
+  {
+    key: "plantillas",
+    label: "Plantillas",
+    icon: RiFileCopyLine,
+    href: "/panel/plantillas",
+  },
+];
+
+export function getInstitutionNavKey(pathname: string) {
+  if (pathname.startsWith("/panel/fortalecimiento")) return "fortalecimiento";
+  if (pathname.startsWith("/panel/campanas")) return "campanas";
+  if (pathname.startsWith("/panel/plantillas")) return "plantillas";
+  return "inicio";
+}
