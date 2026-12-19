@@ -1,5 +1,3 @@
-"use client";
-
 import {
   RiBuilding2Line,
   RiCheckDoubleLine,
@@ -7,15 +5,11 @@ import {
   RiShieldCheckLine,
 } from "@remixicon/react";
 import { RenovaLogo } from "@/components/brand/renova-logo";
-import { Button } from "@/components/base/buttons/button";
+import { ButtonLink } from "@/components/base/buttons/button";
 import { Chip } from "@/components/base/badges/chip";
 import { StatusDot } from "@/components/base/badges/status-dot";
 
-export interface InstitutionsHeroBentoProps {
-  onOpenAuth: (mode: "login" | "register") => void;
-}
-
-export function InstitutionsHeroBento({ onOpenAuth }: InstitutionsHeroBentoProps) {
+export function InstitutionsHeroBento() {
   return (
     <section aria-labelledby="institutions-hero-heading" className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
       <div className="flex flex-col justify-between gap-6 rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-card sm:p-8 lg:col-span-8">
@@ -46,20 +40,12 @@ export function InstitutionsHeroBento({ onOpenAuth }: InstitutionsHeroBentoProps
         </div>
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          <Button
-            variant="primary"
-            leadingIcon={RiBuilding2Line}
-            onClick={() => onOpenAuth("register")}
-          >
+          <ButtonLink href="/registro" variant="primary" leadingIcon={RiBuilding2Line}>
             Postular mi institución
-          </Button>
-          <Button
-            variant="secondary"
-            leadingIcon={RiLoginBoxLine}
-            onClick={() => onOpenAuth("login")}
-          >
+          </ButtonLink>
+          <ButtonLink href="/iniciar-sesion" variant="secondary" leadingIcon={RiLoginBoxLine}>
             Ya tengo cuenta
-          </Button>
+          </ButtonLink>
         </div>
       </div>
 

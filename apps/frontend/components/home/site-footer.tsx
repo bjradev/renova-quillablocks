@@ -1,21 +1,15 @@
-"use client";
-
 import Link from "next/link";
 import { RenovaLogo } from "@/components/brand/renova-logo";
 import { Divider } from "@/components/base/divider/divider";
 import { LinkButton } from "@/components/base/buttons/link-button";
 import { cx } from "@/utils/cx";
 
-export interface SiteFooterProps {
-  onOpenAuth: (mode: "login" | "register") => void;
-}
-
 const footerLinkClass = cx(
   "text-body-medium text-text-secondary underline-offset-3 transition-colors duration-150 hover:underline active:text-text-primary",
   "rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
 );
 
-export function SiteFooter({ onOpenAuth }: SiteFooterProps) {
+export function SiteFooter() {
   return (
     <footer className="border-t border-separator-border bg-background-primary-default">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
@@ -43,18 +37,10 @@ export function SiteFooter({ onOpenAuth }: SiteFooterProps) {
             <Link href="/instituciones" className={footerLinkClass}>
               Cómo obtener el Sello Renova
             </Link>
-            <LinkButton
-              variant="secondary"
-              size="small"
-              onClick={() => onOpenAuth("register")}
-            >
+            <LinkButton href="/registro" variant="secondary" size="small">
               Postular institución
             </LinkButton>
-            <LinkButton
-              variant="secondary"
-              size="small"
-              onClick={() => onOpenAuth("login")}
-            >
+            <LinkButton href="/iniciar-sesion" variant="secondary" size="small">
               Iniciar sesión
             </LinkButton>
           </div>

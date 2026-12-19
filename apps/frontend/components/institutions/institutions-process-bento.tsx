@@ -1,5 +1,3 @@
-"use client";
-
 import {
   RiArrowRightLine,
   RiCheckboxCircleLine,
@@ -7,7 +5,7 @@ import {
   RiShieldCheckLine,
   RiUploadCloud2Line,
 } from "@remixicon/react";
-import { Button } from "@/components/base/buttons/button";
+import { ButtonLink } from "@/components/base/buttons/button";
 import { Chip } from "@/components/base/badges/chip";
 
 const PROCESS_STEPS = [
@@ -59,13 +57,7 @@ const REQUIREMENTS = [
   "Presentar proyectos con impacto ecológico medible y ubicación clara.",
 ] as const;
 
-export interface InstitutionsProcessBentoProps {
-  onOpenAuth: (mode: "login" | "register") => void;
-}
-
-export function InstitutionsProcessBento({
-  onOpenAuth,
-}: InstitutionsProcessBentoProps) {
+export function InstitutionsProcessBento() {
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
       <section aria-labelledby="process-heading" className="flex flex-col gap-4 sm:gap-5">
@@ -170,21 +162,17 @@ export function InstitutionsProcessBento({
           </div>
 
           <div className="flex flex-col gap-2.5 sm:flex-row lg:flex-col">
-            <Button
+            <ButtonLink
+              href="/registro"
               variant="primary"
               trailingIcon={RiArrowRightLine}
-              onClick={() => onOpenAuth("register")}
               className="w-full"
             >
               Crear cuenta de institución
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => onOpenAuth("login")}
-              className="w-full"
-            >
+            </ButtonLink>
+            <ButtonLink href="/iniciar-sesion" variant="secondary" className="w-full">
               Iniciar sesión en mi cuenta
-            </Button>
+            </ButtonLink>
           </div>
         </div>
       </section>

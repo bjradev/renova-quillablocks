@@ -4,16 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { RiBuilding2Line, RiLoginBoxLine } from "@remixicon/react";
 import { RenovaLogo } from "@/components/brand/renova-logo";
-import { Button } from "@/components/base/buttons/button";
+import { ButtonLink } from "@/components/base/buttons/button";
 import { ThemeToggle } from "@/components/application/theme/theme-toggle";
 import { cx } from "@/utils/cx";
 
-export interface SiteHeaderProps {
-  onOpenAuth: (mode: "login" | "register") => void;
-}
-
-export function SiteHeader({ onOpenAuth }: SiteHeaderProps) {
+export function SiteHeader() {
   const pathname = usePathname();
+  const isHomePage = pathname === "/";
   const isInstitutionsPage = pathname === "/instituciones";
 
   return (
@@ -37,7 +34,7 @@ export function SiteHeader({ onOpenAuth }: SiteHeaderProps) {
               className={cx(
                 "rounded-2lg px-3 py-1.5 text-body-medium transition-colors duration-150",
                 "outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-                !isInstitutionsPage
+                isHomePage
                   ? "bg-background-secondary-default text-text-primary"
                   : "text-text-secondary hover:bg-background-secondary-default hover:text-text-primary",
               )}
@@ -72,34 +69,34 @@ export function SiteHeader({ onOpenAuth }: SiteHeaderProps) {
 
           <ThemeToggle appearance="segmented" size="small" />
 
-          <Button
+          <ButtonLink
+            href="/iniciar-sesion"
             variant="secondary"
             size="small"
             leadingIcon={RiLoginBoxLine}
-            onClick={() => onOpenAuth("login")}
             className="hidden sm:inline-flex"
           >
             Iniciar sesión
-          </Button>
-          <Button
+          </ButtonLink>
+          <ButtonLink
+            href="/iniciar-sesion"
             variant="secondary"
             size="small"
             iconOnly
             leadingIcon={RiLoginBoxLine}
             aria-label="Iniciar sesión de institución"
-            onClick={() => onOpenAuth("login")}
             className="sm:hidden"
           />
 
-          <Button
+          <ButtonLink
+            href="/registro"
             variant="primary"
             size="small"
             leadingIcon={RiBuilding2Line}
-            onClick={() => onOpenAuth("register")}
           >
             <span className="hidden sm:inline">Registrar institución</span>
             <span className="sm:hidden">Postular</span>
-          </Button>
+          </ButtonLink>
         </div>
       </div>
     </header>
