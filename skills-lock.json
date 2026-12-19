@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "boardui": {
+      "commit": "8190cb4318307e7c3ed193e2a6bc6c18fcc73517",
+      "computedHash": "e5159b67014d38588e4d0507d4c46eb0836c4b3ac875b8b78dce13863b09f59b",
+      "skillPath": "plugins/boardui/skills/boardui/SKILL.md",
+      "source": "BoardUI/boardui",
+      "sourceType": "github"
+    },
+    "trustless-work-dev": {
+      "commit": "061efb33ed1b0097edd75e5b4fef3c5c8f7c3e39",
+      "computedHash": "24c73d3fcd8ac9e1322e298c589d45bcb7e0852221d5c33b55208549ed1eee12",
+      "skillPath": "trustless-work-dev/SKILL.md",
+      "source": "Trustless-Work/trustlesswork-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

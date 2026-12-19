@@ -1,0 +1,8 @@
+
+[mcp_servers.stellar-raven]
+command = "npx"
+args = ["-y", "mcp-remote", "https://raven.stellar.org/mcp"]
+
+[mcp_servers.stellar-docs]
+command = "npx"
+args = ["-y", "mcp-remote", "https://developers.stellar.org/mcp"]
