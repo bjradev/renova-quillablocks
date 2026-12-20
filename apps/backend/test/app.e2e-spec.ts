@@ -63,6 +63,7 @@ const institution = {
 describe('API (e2e)', () => {
   let app: INestApplication<App>;
   const rpc = vi.fn();
+  const insert = vi.fn();
   const pollar = vi.fn();
 
   const post = (path: string, token = 'token') =>
@@ -102,7 +103,7 @@ describe('API (e2e)', () => {
     const { setupApp } = await import('../src/setup.js');
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(DATABASE)
-      .useValue({ rpc })
+      .useValue({ rpc, from: () => ({ insert }) })
       .compile();
     app = module.createNestApplication();
     app.useLogger(false);
@@ -331,6 +332,184 @@ describe('API (e2e)', () => {
       signer: address,
       amount: 5,
     });
+  });
+
+  it('cierra el panel a quien no es del equipo de Renova', async () => {
+    const get = (path: string) =>
+      request(app.getHttpServer())
+        .get(path)
+        .set('Authorization', 'Bearer token');
+    await get('/admin/overview').expect(403);
+    await get(`/admin/institutions/${ID}`).expect(403);
+    await put(`/admin/institutions/${ID}/seal`)
+      .send({ active: true })
+      .expect(403);
+    await put(`/admin/institutions/${ID}/suspension`)
+      .send({ suspended: false })
+      .expect(403);
+    await post(`/admin/campaigns/${ID}/donations`)
+      .send({ amountCop: 20000 })
+      .expect(403);
+    await get('/admin/seals').expect(403);
+    await get('/admin/campaigns').expect(403);
+    await get('/admin/evidence').expect(403);
+    await post(`/admin/seals/${ID}/review`)
+      .send({ decision: 'approved' })
+      .expect(403);
+    await post(`/admin/campaigns/${ID}/review`)
+      .send({ decision: 'rejected', reason: 'Motivo', details: 'Detalle' })
+      .expect(403);
+    await put(`/admin/evidence/files/${ID}/visibility`)
+      .send({ isPublic: true })
+      .expect(403);
+    await post(`/admin/evidence/${ID}/changes`)
+      .send({ notes: 'Falta la factura' })
+      .expect(403);
+    await post(`/admin/evidence/${ID}/payment`).expect(403);
+    expect(rpc.mock.calls.every(([name]) => /session/.test(name))).toBe(true);
+  });
+
+  it.each([
+    ['approve', '/escrow/multi-release/approve-milestone', 'approver'],
+    [
+      'release',
+      '/escrow/multi-release/release-milestone-funds',
+      'releaseSigner',
+    ],
+  ])('prepara la firma de %s', async (kind, path, role) => {
+    const signer = StrKey.encodeEd25519PublicKey(Buffer.alloc(32, 2));
+    const unsignedTransaction = new TransactionBuilder(
+      new Account(signer, '1'),
+      { fee: '100', networkPassphrase: Networks.TESTNET },
+    )
+      .addOperation(Operation.bumpSequence({ bumpTo: '2' }))
+      .setTimeout(0)
+      .build()
+      .toXDR();
+    const verified = pollar.getMockImplementation()!;
+    pollar.mockImplementation((url: string) =>
+      String(url).includes('trustlesswork')
+        ? Promise.resolve(
+            new Response(JSON.stringify({ unsignedTransaction }), {
+              status: 201,
+            }),
+          )
+        : (verified() as Promise<Response>),
+    );
+    const payment = {
+      kind,
+      escrowId: ID,
+      contractId: 'C1',
+      milestoneId: ID,
+      onchainIndex: 1,
+      signer,
+      pendingTransactionId: null,
+    };
+    rpc.mockImplementation((name: string) =>
+      Promise.resolve({
+        data: /session/.test(name)
+          ? { ...session, isSuperAdmin: true }
+          : name === 'get_milestone_payment'
+            ? payment
+            : ID,
+        error: null,
+      }),
+    );
+
+    insert.mockReturnValue({
+      select: () => ({
+        single: () => Promise.resolve({ data: { id: ID }, error: null }),
+      }),
+    });
+
+    const response = await post(`/admin/evidence/${ID}/payment`).expect(201);
+    expect(insert).toHaveBeenCalledWith(
+      expect.objectContaining({ kind, milestone_id: ID, requested_by: ID }),
+    );
+    expect(response.body.unsignedXdr).toBe(unsignedTransaction);
+    const call = pollar.mock.calls.find(([url]) => String(url).endsWith(path))!;
+    expect(JSON.parse((call[1] as { body: string }).body)).toEqual({
+      contractId: 'C1',
+      milestoneIndex: '1',
+      [role]: signer,
+    });
+  });
+
+  it('muestra el perfil de una organización sin pedir sesión', async () => {
+    const server = request(app.getHttpServer());
+    rpc.mockResolvedValue({ data: { slug: 'org' }, error: null });
+    await server.get('/institutions/org').expect(200);
+    rpc.mockResolvedValue({ data: null, error: null });
+    await server.get('/institutions/no-existe').expect(404);
+    rpc.mockResolvedValue({ data: [], error: null });
+    await server.get('/renova/donations').expect(200);
+    expect(pollar).not.toHaveBeenCalled();
+  });
+
+  it('pide un motivo para retirar el sello o suspender', async () => {
+    rpc.mockImplementation((name: string) =>
+      Promise.resolve({
+        data: /session/.test(name) ? { ...session, isSuperAdmin: true } : null,
+        error: null,
+      }),
+    );
+    const seal = `/admin/institutions/${ID}/seal`;
+    await put(seal).send({ active: false }).expect(400);
+    await put(seal).send({ active: false, reason: ' ' }).expect(400);
+    await put(seal).send({ active: false, reason: 'Motivo' }).expect(204);
+    await put(`/admin/institutions/${ID}/suspension`)
+      .send({ suspended: true })
+      .expect(400);
+    expect(rpc).toHaveBeenCalledWith('set_institution_seal', {
+      p_reviewer_id: ID,
+      p_institution_id: ID,
+      p_active: false,
+      p_reason: 'Motivo',
+    });
+  });
+
+  it('no publica en Instagram sin la cuenta conectada ni el permiso', async () => {
+    rpc.mockImplementation((name: string) =>
+      Promise.resolve({
+        data: /session/.test(name) ? withInstitution : null,
+        error: null,
+      }),
+    );
+    const health = await request(app.getHttpServer())
+      .get('/social/instagram/health')
+      .set('Authorization', 'Bearer token')
+      .expect(200);
+    expect(health.body).toMatchObject({ connected: false });
+    const posts = `/institution/campaigns/${ID}/social-posts`;
+    const body = { fileIds: [ID], caption: 'Lo logramos', consent: true };
+    await post(posts)
+      .send({ ...body, consent: false })
+      .expect(400);
+    await post(posts)
+      .send({ ...body, fileIds: [] })
+      .expect(400);
+    await post(posts).send(body).expect(503);
+    expect(rpc).not.toHaveBeenCalledWith(
+      'create_social_post',
+      expect.anything(),
+    );
+  });
+
+  it('valida los datos del certificado', async () => {
+    const send = (body: object) =>
+      post(`/donations/${ID}/certificate`).send(body);
+    const holder = {
+      holderName: 'Luz Díaz',
+      documentType: 'CC',
+      documentNumber: '1045678901',
+    };
+    await send({ ...holder, documentNumber: '1' }).expect(400);
+    await send({ ...holder, documentType: 'TI' }).expect(400);
+    await send(holder).expect(204);
+    expect(rpc).toHaveBeenCalledWith(
+      'issue_donation_certificate',
+      expect.objectContaining({ p_donation_id: ID, p_name: 'Luz Díaz' }),
+    );
   });
 
   it('explica por qué no se puede donar', async () => {

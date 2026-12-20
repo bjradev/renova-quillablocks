@@ -660,6 +660,7 @@ export type Database = {
           donor_id: string;
           escrow_id: string;
           id: string;
+          is_from_renova: boolean;
           transaction_id: string | null;
           wallet_id: string;
         };
@@ -671,6 +672,7 @@ export type Database = {
           donor_id: string;
           escrow_id: string;
           id?: string;
+          is_from_renova?: boolean;
           transaction_id?: string | null;
           wallet_id: string;
         };
@@ -681,6 +683,7 @@ export type Database = {
           donor_id?: string;
           escrow_id?: string;
           id?: string;
+          is_from_renova?: boolean;
           transaction_id?: string | null;
           wallet_id?: string;
         };
@@ -985,6 +988,8 @@ export type Database = {
           phone_country: string;
           phone_number: string;
           slug: string;
+          suspended_at: string | null;
+          suspension_reason: string | null;
           tax_id: string | null;
           updated_at: string;
           website: string | null;
@@ -1001,6 +1006,8 @@ export type Database = {
           phone_country: string;
           phone_number: string;
           slug: string;
+          suspended_at?: string | null;
+          suspension_reason?: string | null;
           tax_id?: string | null;
           updated_at?: string;
           website?: string | null;
@@ -1016,6 +1023,8 @@ export type Database = {
           phone_country?: string;
           phone_number?: string;
           slug?: string;
+          suspended_at?: string | null;
+          suspension_reason?: string | null;
           tax_id?: string | null;
           updated_at?: string;
           website?: string | null;
@@ -1604,6 +1613,77 @@ export type Database = {
           },
         ];
       };
+      social_posts: {
+        Row: {
+          campaign_id: string;
+          caption: string;
+          consent_confirmed_at: string;
+          created_at: string;
+          created_by: string | null;
+          error_message: string | null;
+          file_ids: string[];
+          id: string;
+          media_id: string | null;
+          permalink: string | null;
+          platform: string;
+          published_at: string | null;
+          status: Database['public']['Enums']['social_post_status'];
+        };
+        ComputedFields: never;
+        Insert: {
+          campaign_id: string;
+          caption: string;
+          consent_confirmed_at: string;
+          created_at?: string;
+          created_by?: string | null;
+          error_message?: string | null;
+          file_ids: string[];
+          id?: string;
+          media_id?: string | null;
+          permalink?: string | null;
+          platform?: string;
+          published_at?: string | null;
+          status?: Database['public']['Enums']['social_post_status'];
+        };
+        Update: {
+          campaign_id?: string;
+          caption?: string;
+          consent_confirmed_at?: string;
+          created_at?: string;
+          created_by?: string | null;
+          error_message?: string | null;
+          file_ids?: string[];
+          id?: string;
+          media_id?: string | null;
+          permalink?: string | null;
+          platform?: string;
+          published_at?: string | null;
+          status?: Database['public']['Enums']['social_post_status'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'social_posts_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaign_totals';
+            referencedColumns: ['campaign_id'];
+          },
+          {
+            foreignKeyName: 'social_posts_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'social_posts_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       submission_files: {
         Row: {
           file_id: string;
@@ -2046,6 +2126,27 @@ export type Database = {
         };
         Returns: Json;
       };
+      create_renova_donation: {
+        Args: {
+          p_amount_cop: number;
+          p_campaign_id: string;
+          p_network: Database['public']['Enums']['stellar_network'];
+          p_tx_hash?: string;
+          p_user_id: string;
+        };
+        Returns: Json;
+      };
+      create_social_post: {
+        Args: {
+          p_campaign_id: string;
+          p_caption: string;
+          p_consent: boolean;
+          p_file_ids: string[];
+          p_institution_id: string;
+          p_user_id: string;
+        };
+        Returns: Json;
+      };
       delete_campaign_draft: {
         Args: { p_campaign_id: string; p_institution_id: string };
         Returns: undefined;
@@ -2062,6 +2163,20 @@ export type Database = {
         };
         Returns: undefined;
       };
+      finish_social_post: {
+        Args: {
+          p_error: string;
+          p_media_id: string;
+          p_permalink: string;
+          p_post_id: string;
+        };
+        Returns: undefined;
+      };
+      get_admin_institution: {
+        Args: { p_institution_id: string };
+        Returns: Json;
+      };
+      get_admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       get_institution_points: {
         Args: { p_institution_id: string };
         Returns: Json;
@@ -2074,7 +2189,20 @@ export type Database = {
         };
         Returns: Json;
       };
+      get_milestone_payment: {
+        Args: {
+          p_network: Database['public']['Enums']['stellar_network'];
+          p_reviewer_id: string;
+          p_submission_id: string;
+        };
+        Returns: Json;
+      };
       get_platform_stats: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_public_institution: { Args: { p_slug: string }; Returns: Json };
+      get_seal_application_history: {
+        Args: { p_application_id: string; p_limit?: number; p_offset?: number };
+        Returns: Json;
+      };
       get_user_session: {
         Args: {
           p_network: Database['public']['Enums']['stellar_network'];
@@ -2082,6 +2210,18 @@ export type Database = {
         };
         Returns: Json;
       };
+      institution_json: { Args: { p_institution_id: string }; Returns: Json };
+      issue_donation_certificate: {
+        Args: {
+          p_document_number: string;
+          p_document_type: string;
+          p_donation_id: string;
+          p_name: string;
+          p_user_id: string;
+        };
+        Returns: undefined;
+      };
+      list_evidence_queue: { Args: Record<PropertyKey, never>; Returns: Json };
       list_institution_campaigns: {
         Args: { p_institution_id: string };
         Returns: Json;
@@ -2091,8 +2231,20 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: Json;
       };
+      list_renova_donations: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
       list_review_campaigns: {
         Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      list_seal_applications: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      list_social_posts: {
+        Args: { p_campaign_id: string; p_institution_id: string };
         Returns: Json;
       };
       list_user_donations: { Args: { p_user_id: string }; Returns: Json };
@@ -2133,6 +2285,31 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      lock_open_submission: {
+        Args: { p_submission_id: string };
+        Returns: {
+          amount_cop: number | null;
+          amount_usdc: number | null;
+          approve_tx_hash: string | null;
+          approved_at: string | null;
+          campaign_id: string | null;
+          is_funded: boolean | null;
+          last_submission_id: string | null;
+          milestone_id: string | null;
+          onchain_index: number | null;
+          position: number | null;
+          release_tx_hash: string | null;
+          released_at: string | null;
+          status: string | null;
+          title: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'milestone_progress';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       prepare_escrow: {
         Args: {
           p_asset_issuer: string;
@@ -2165,6 +2342,14 @@ export type Database = {
         };
         Returns: string;
       };
+      request_evidence_changes: {
+        Args: {
+          p_notes: string;
+          p_reviewer_id: string;
+          p_submission_id: string;
+        };
+        Returns: undefined;
+      };
       respond_campaign_review: {
         Args: {
           p_campaign_id: string;
@@ -2182,6 +2367,15 @@ export type Database = {
           p_details?: string;
           p_issues?: Json;
           p_reason?: string;
+          p_reviewer_id: string;
+        };
+        Returns: undefined;
+      };
+      review_seal_application: {
+        Args: {
+          p_application_id: string;
+          p_approve: boolean;
+          p_notes: string;
           p_reviewer_id: string;
         };
         Returns: undefined;
@@ -2204,6 +2398,32 @@ export type Database = {
           p_last_name: string;
           p_municipality_code: string;
           p_user_id: string;
+        };
+        Returns: undefined;
+      };
+      set_evidence_visibility: {
+        Args: {
+          p_file_id: string;
+          p_is_public: boolean;
+          p_reviewer_id: string;
+        };
+        Returns: undefined;
+      };
+      set_institution_seal: {
+        Args: {
+          p_active: boolean;
+          p_institution_id: string;
+          p_reason: string;
+          p_reviewer_id: string;
+        };
+        Returns: undefined;
+      };
+      set_institution_suspension: {
+        Args: {
+          p_institution_id: string;
+          p_reason: string;
+          p_reviewer_id: string;
+          p_suspended: boolean;
         };
         Returns: undefined;
       };
@@ -2283,6 +2503,7 @@ export type Database = {
       review_decision:
         'approved' | 'changes_requested' | 'rejected' | 'cancelled';
       review_response_kind: 'appeal' | 'documentation_response';
+      social_post_status: 'publishing' | 'published' | 'failed';
       stellar_network: 'testnet' | 'mainnet';
       submission_status:
         'submitted' | 'approved' | 'changes_requested' | 'rejected';
@@ -2451,6 +2672,7 @@ export const Constants = {
         'cancelled',
       ],
       review_response_kind: ['appeal', 'documentation_response'],
+      social_post_status: ['publishing', 'published', 'failed'],
       stellar_network: ['testnet', 'mainnet'],
       submission_status: [
         'submitted',
