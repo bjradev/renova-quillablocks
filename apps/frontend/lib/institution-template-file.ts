@@ -56,7 +56,7 @@ function buildCsv(template: InstitutionTemplate) {
   const header = template.fields.map(csvCell).join(",");
   const emptyRow = template.fields.map(() => "").join(",");
   return [
-    `# ${template.title} · mockup Renova`,
+    `# ${template.title} · Renova`,
     `# ${template.utility}`,
     header,
     emptyRow,
@@ -121,7 +121,7 @@ function asciiBytes(text: string) {
 
 function buildPdf(template: InstitutionTemplate) {
   const lines = [
-    "Renova · Plantilla mockup",
+    "Renova · Plantilla de Reciclando Sonrisas",
     template.title,
     template.utility,
     "",

@@ -18,8 +18,8 @@ export function SiteFooter() {
           <div className="flex flex-col items-start gap-3 sm:col-span-2">
             <RenovaLogo variant="full" size="lg" />
             <p className="max-w-md text-body-regular text-text-secondary">
-              Plataforma de donaciones enfocada exclusivamente en proyectos de medio
-              ambiente acompañados y verificados con el Sello Renova.
+              Donaciones protegidas para organizaciones comunitarias del Atlántico,
+              acompañadas y verificadas con el Sello Renova.
             </p>
           </div>
 
@@ -36,6 +36,9 @@ export function SiteFooter() {
             </Link>
             <Link href="/#inicio" className={footerLinkClass}>
               Impacto ambiental
+            </Link>
+            <Link href="/renova" className={footerLinkClass}>
+              Aportes de Renova
             </Link>
           </div>
 
