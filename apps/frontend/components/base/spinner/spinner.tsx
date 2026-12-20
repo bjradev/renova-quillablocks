@@ -119,6 +119,11 @@ export function SpinnerGlyph({ size = "md", track = true, className }: Omit<Spin
   );
 }
 
+/** Spinner sized for Button's icon slot, in the button's own text colour. */
+export function ButtonSpinner({ className }: { className?: string }) {
+  return <SpinnerGlyph size="sm" className={cx(className, "text-current")} />;
+}
+
 export function Spinner({ size = "md", track = true, "aria-label": ariaLabel = "Loading", "aria-hidden": ariaHidden, className }: SpinnerProps) {
   if (ariaHidden) return <SpinnerGlyph size={size} track={track} className={className} />;
   return (

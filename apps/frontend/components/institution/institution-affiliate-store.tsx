@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/base/buttons/button";
+import { ButtonSpinner } from "@/components/base/spinner/spinner";
 import {
   Modal,
   ModalBody,
@@ -20,6 +21,7 @@ import {
   type AffiliateProduct,
 } from "@/lib/institution-points";
 import { redeemAffiliateProduct } from "@/lib/points-store";
+import { waitForPaint } from "@/lib/wait-for-paint";
 
 type StoreFilter = "all" | "affordable";
 
@@ -34,14 +36,17 @@ export function InstitutionAffiliateStore({
   const [selected, setSelected] = useState<AffiliateProduct | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
   const products = AFFILIATE_PRODUCTS.filter(
     (product) => filter === "all" || balance >= product.pointsCost,
   );
 
-  function confirmRedeem() {
-    if (!selected) return;
+  async function confirmRedeem() {
+    if (!selected || pending) return;
+    setPending(true);
     try {
+      await waitForPaint();
       redeemAffiliateProduct(institutionId, selected.id);
       setSuccess(
         `Canjeaste ${selected.name} con ${selected.partner}. El aliado recibe el pedido.`,
@@ -52,6 +57,8 @@ export function InstitutionAffiliateStore({
       setError(
         cause instanceof Error ? cause.message : "No se pudo completar el canje.",
       );
+    } finally {
+      setPending(false);
     }
   }
 
@@ -104,7 +111,15 @@ export function InstitutionAffiliateStore({
       )}
 
       {selected ? (
-        <Modal isOpen onOpenChange={(open) => !open && setSelected(null)}>
+        <Modal
+          isOpen
+          onOpenChange={(open) => {
+            if (!open && !pending) {
+              setSelected(null);
+              setError(null);
+            }
+          }}
+        >
           {({ close }) => (
             <>
               <ModalHeader
@@ -131,10 +146,16 @@ export function InstitutionAffiliateStore({
                 ) : null}
               </ModalBody>
               <ModalFooter>
-                <Button variant="secondary" onClick={close}>
+                <Button variant="secondary" disabled={pending} onClick={close}>
                   Cancelar
                 </Button>
-                <Button onClick={confirmRedeem}>Confirmar canje</Button>
+                <Button
+                  leadingIcon={pending ? ButtonSpinner : undefined}
+                  aria-busy={pending || undefined}
+                  onClick={() => void confirmRedeem()}
+                >
+                  {pending ? "Canjeando" : "Confirmar canje"}
+                </Button>
               </ModalFooter>
             </>
           )}

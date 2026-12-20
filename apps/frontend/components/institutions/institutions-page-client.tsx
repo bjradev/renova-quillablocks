@@ -1,19 +1,12 @@
-import { SiteFooter } from "@/components/home/site-footer";
-import { SiteHeader } from "@/components/home/site-header";
 import { InstitutionsHeroBento } from "@/components/institutions/institutions-hero-bento";
 import { InstitutionsProcessBento } from "@/components/institutions/institutions-process-bento";
+import { InstitutionsPageLoading } from "@/components/loading/institutions-page-loading";
 
 export function InstitutionsPageClient() {
   return (
-    <div className="flex min-h-screen flex-col bg-background-full">
-      <SiteHeader />
-
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-6 sm:gap-10 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-        <InstitutionsHeroBento />
-        <InstitutionsProcessBento />
-      </main>
-
-      <SiteFooter />
-    </div>
+    <InstitutionsPageLoading>
+      <InstitutionsHeroBento />
+      <InstitutionsProcessBento />
+    </InstitutionsPageLoading>
   );
 }

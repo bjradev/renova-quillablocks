@@ -15,7 +15,7 @@ export function SiteFooter() {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col items-start gap-3 sm:col-span-2">
-            <RenovaLogo variant="full" size="md" />
+            <RenovaLogo variant="full" size="lg" />
             <p className="max-w-md text-body-regular text-text-secondary">
               Plataforma de donaciones enfocada exclusivamente en proyectos de medio
               ambiente acompañados y verificados con el Sello Renova.

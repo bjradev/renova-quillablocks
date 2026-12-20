@@ -5,6 +5,7 @@ import type {
   ReactNode,
   Ref,
 } from "react";
+import Link from "next/link";
 import { cx, sortCx } from "@/utils/cx";
 import { directionalIconClass } from "@/utils/directional-icon";
 
@@ -212,7 +213,7 @@ export function ButtonLink<P extends ButtonLinkProps>({
   ...props
 }: P & WithAccessibleName<P>) {
   return (
-    <a
+    <Link
       ref={ref}
       className={cx(
         styles.base,
@@ -222,6 +223,7 @@ export function ButtonLink<P extends ButtonLinkProps>({
         className,
       )}
       {...props}
+      href={props.href ?? "#"}
     >
       {Leading ? <Leading className={cx(styles.icon[size], directionalIconClass(Leading))} aria-hidden /> : null}
       {!iconOnly && children !== undefined && children !== null && (
@@ -230,7 +232,7 @@ export function ButtonLink<P extends ButtonLinkProps>({
       {!iconOnly && Trailing ? (
         <Trailing className={cx(styles.icon[size], directionalIconClass(Trailing))} aria-hidden />
       ) : null}
-    </a>
+    </Link>
   );
 }
 

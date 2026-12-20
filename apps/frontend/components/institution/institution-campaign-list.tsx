@@ -1,165 +1,174 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import type { ColumnDef } from "@tanstack/react-table";
+import { InstitutionDataTable } from "@/components/application/data-table/institution-data-table";
 import { Chip } from "@/components/base/badges/chip";
 import { ProgressBar } from "@/components/base/progress/progress";
+import { Select, SelectItem } from "@/components/base/select/select";
 import { InstitutionCampaignPointsChip } from "@/components/institution/institution-campaign-points-chip";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableColumn,
-  TableHeader,
-  TableRow,
-} from "@/components/base/table/table";
 import {
   CAMPAIGN_STATUS_LABEL,
   campaignStatusColor,
   formatCurrencyCop,
   getFundingPercentage,
   type Campaign,
+  type CampaignStatus,
 } from "@/lib/campaigns";
+
+const STATUS_FILTERS: Array<{ id: "all" | CampaignStatus; label: string }> = [
+  { id: "all", label: "Todos los estados" },
+  { id: "active", label: CAMPAIGN_STATUS_LABEL.active },
+  { id: "awaiting_evidence", label: CAMPAIGN_STATUS_LABEL.awaiting_evidence },
+  { id: "completed", label: CAMPAIGN_STATUS_LABEL.completed },
+];
 
 export function InstitutionCampaignList({
   campaigns,
 }: {
   campaigns: Campaign[];
 }) {
-  if (campaigns.length === 0) {
-    return (
-      <section className="rounded-3xl border border-border-button-default bg-background-primary-default p-5">
-        <p className="text-body-regular text-text-secondary">
-          Aún no hay campañas publicadas.
-        </p>
-      </section>
-    );
-  }
+  const [statusFilter, setStatusFilter] = useState<"all" | CampaignStatus>(
+    "all",
+  );
+
+  const data = useMemo(
+    () =>
+      statusFilter === "all"
+        ? campaigns
+        : campaigns.filter((campaign) => campaign.status === statusFilter),
+    [campaigns, statusFilter],
+  );
+
+  const columns = useMemo<ColumnDef<Campaign>[]>(
+    () => [
+      {
+        accessorKey: "title",
+        header: "Campaña",
+        cell: ({ row }) => (
+          <Link
+            href={`/panel/campanas/${row.original.id}`}
+            className="flex min-w-0 flex-col gap-0.5"
+          >
+            <span className="text-body-medium text-text-primary">
+              {row.original.title}
+            </span>
+            <span className="text-caption-1-medium text-text-secondary">
+              {row.original.location}
+            </span>
+          </Link>
+        ),
+      },
+      {
+        accessorKey: "raisedCop",
+        header: "Recaudado",
+        cell: ({ row }) => (
+          <>
+            <span className="text-body-medium text-text-primary tabular-nums">
+              {formatCurrencyCop(row.original.raisedCop)}
+            </span>
+            <span className="block text-caption-1-medium text-text-secondary tabular-nums">
+              de {formatCurrencyCop(row.original.goalCop)}
+            </span>
+          </>
+        ),
+      },
+      {
+        accessorKey: "donorsCount",
+        header: "Donantes",
+        cell: ({ row }) => (
+          <span className="text-body-medium text-text-primary tabular-nums">
+            {row.original.donorsCount}
+          </span>
+        ),
+      },
+      {
+        id: "progress",
+        accessorFn: (campaign) =>
+          getFundingPercentage(campaign.raisedCop, campaign.goalCop),
+        header: "Avance",
+        cell: ({ row }) => {
+          const progress = getFundingPercentage(
+            row.original.raisedCop,
+            row.original.goalCop,
+          );
+          return (
+            <div className="flex min-w-28 flex-col gap-1">
+              <ProgressBar
+                value={progress}
+                maxValue={100}
+                size="sm"
+                aria-label={`${progress}% de la meta`}
+              />
+              <span className="text-caption-1-medium text-text-secondary tabular-nums">
+                {progress}% · {row.original.daysLeft} días
+              </span>
+            </div>
+          );
+        },
+      },
+      {
+        id: "points",
+        accessorFn: (campaign) => campaign.raisedCop,
+        header: "Puntos",
+        cell: ({ row }) => (
+          <InstitutionCampaignPointsChip raisedCop={row.original.raisedCop} />
+        ),
+      },
+      {
+        accessorKey: "status",
+        header: "Estado",
+        cell: ({ row }) => (
+          <Chip
+            variant="caption"
+            color={campaignStatusColor(row.original.status)}
+          >
+            {CAMPAIGN_STATUS_LABEL[row.original.status]}
+          </Chip>
+        ),
+      },
+    ],
+    [],
+  );
 
   return (
-    <>
-      <ul className="flex flex-col gap-3 md:hidden">
-        {campaigns.map((campaign) => {
-          const progress = getFundingPercentage(
-            campaign.raisedCop,
-            campaign.goalCop,
-          );
-
-          return (
-            <li key={campaign.id}>
-              <Link
-                href={`/panel/campanas/${campaign.id}`}
-                className="flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-4"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <p className="text-body-medium text-text-primary">
-                      {campaign.title}
-                    </p>
-                    <p className="text-caption-1-medium text-text-secondary">
-                      {campaign.location}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1.5">
-                    <Chip variant="caption" color={campaignStatusColor(campaign.status)}>
-                      {CAMPAIGN_STATUS_LABEL[campaign.status]}
-                    </Chip>
-                    <InstitutionCampaignPointsChip raisedCop={campaign.raisedCop} />
-                  </div>
-                </div>
-                <ProgressBar
-                  value={progress}
-                  maxValue={100}
-                  size="sm"
-                  aria-label={`${progress}% de la meta`}
-                />
-                <p className="text-caption-1-medium text-text-secondary tabular-nums">
-                  {formatCurrencyCop(campaign.raisedCop)} de{" "}
-                  {formatCurrencyCop(campaign.goalCop)} · {campaign.donorsCount}{" "}
-                  donantes · {progress}%
-                </p>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-
-      <section className="hidden overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default md:block">
-        <Table aria-label="Campañas de la institución" size="sm">
-          <TableHeader>
-            <TableColumn id="col-campaign" isRowHeader>
-              Campaña
-            </TableColumn>
-            <TableColumn id="col-raised">Recaudado</TableColumn>
-            <TableColumn id="col-donors">Donantes</TableColumn>
-            <TableColumn id="col-progress">Avance</TableColumn>
-            <TableColumn id="col-points">Puntos</TableColumn>
-            <TableColumn id="col-status">Estado</TableColumn>
-          </TableHeader>
-          <TableBody>
-            {campaigns.map((campaign) => {
-              const progress = getFundingPercentage(
-                campaign.raisedCop,
-                campaign.goalCop,
-              );
-
-              return (
-                <TableRow id={campaign.id} key={campaign.id}>
-                  <TableCell id={`${campaign.id}-campaign`}>
-                    <Link
-                      href={`/panel/campanas/${campaign.id}`}
-                      className="flex min-w-0 flex-col gap-0.5"
-                    >
-                      <span className="text-body-medium text-text-primary">
-                        {campaign.title}
-                      </span>
-                      <span className="text-caption-1-medium text-text-secondary">
-                        {campaign.location}
-                      </span>
-                    </Link>
-                  </TableCell>
-                  <TableCell id={`${campaign.id}-raised`}>
-                    <span className="text-body-medium text-text-primary tabular-nums">
-                      {formatCurrencyCop(campaign.raisedCop)}
-                    </span>
-                    <span className="block text-caption-1-medium text-text-secondary tabular-nums">
-                      de {formatCurrencyCop(campaign.goalCop)}
-                    </span>
-                  </TableCell>
-                  <TableCell id={`${campaign.id}-donors`}>
-                    <span className="text-body-medium text-text-primary tabular-nums">
-                      {campaign.donorsCount}
-                    </span>
-                  </TableCell>
-                  <TableCell id={`${campaign.id}-progress`}>
-                    <div className="flex min-w-28 flex-col gap-1">
-                      <ProgressBar
-                        value={progress}
-                        maxValue={100}
-                        size="sm"
-                        aria-label={`${progress}% de la meta`}
-                      />
-                      <span className="text-caption-1-medium text-text-secondary tabular-nums">
-                        {progress}% · {campaign.daysLeft} días
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell id={`${campaign.id}-points`}>
-                    <InstitutionCampaignPointsChip raisedCop={campaign.raisedCop} />
-                  </TableCell>
-                  <TableCell id={`${campaign.id}-status`}>
-                    <Chip
-                      variant="caption"
-                      color={campaignStatusColor(campaign.status)}
-                    >
-                      {CAMPAIGN_STATUS_LABEL[campaign.status]}
-                    </Chip>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </section>
-    </>
+    <InstitutionDataTable
+      ariaLabel="Campañas de la institución"
+      data={data}
+      columns={columns}
+      getRowId={(campaign) => campaign.id}
+      resultLabel={(count) =>
+        `${count.toLocaleString("es-CO")} ${count === 1 ? "campaña" : "campañas"}`
+      }
+      searchPlaceholder="Buscar"
+      matchesQuery={(campaign, query) =>
+        campaign.title.toLowerCase().includes(query) ||
+        campaign.location.toLowerCase().includes(query)
+      }
+      emptyMessage={
+        campaigns.length === 0
+          ? "Aún no hay campañas publicadas."
+          : "Ninguna campaña coincide con los filtros."
+      }
+      minWidthClassName="min-w-[880px]"
+      filters={
+        <Select
+          aria-label="Filtrar por estado"
+          className="shrink-0"
+          popoverClassName="min-w-40"
+          selectedKey={statusFilter}
+          onSelectionChange={(key) =>
+            setStatusFilter(String(key) as "all" | CampaignStatus)
+          }
+        >
+          {STATUS_FILTERS.map((filter) => (
+            <SelectItem key={filter.id} id={filter.id} textValue={filter.label}>
+              {filter.label}
+            </SelectItem>
+          ))}
+        </Select>
+      }
+    />
   );
 }

@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "boneyard-js/react";
 import { RiRefreshLine, RiSearchLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
+import { ButtonSpinner } from "@/components/base/spinner/spinner";
 import { SearchField } from "@/components/base/search-field/search-field";
 import {
   SegmentedControl,
@@ -113,10 +114,12 @@ export function CampaignsSection({ onSelectCampaign }: CampaignsSectionProps) {
               variant="secondary"
               size="small"
               iconOnly
-              leadingIcon={RiRefreshLine}
-              aria-label="Recargar campañas"
-              disabled={isLoading}
-              onClick={() => void refetch()}
+              leadingIcon={isLoading ? ButtonSpinner : RiRefreshLine}
+              aria-label={isLoading ? "Recargando campañas" : "Recargar campañas"}
+              aria-busy={isLoading || undefined}
+              onClick={() => {
+                if (!isLoading) void refetch();
+              }}
             />
           </div>
         </div>

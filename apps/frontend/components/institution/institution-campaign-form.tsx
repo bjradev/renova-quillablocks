@@ -4,17 +4,21 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { RiAddLine, RiDeleteBinLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
+import { ButtonSpinner } from "@/components/base/spinner/spinner";
 import { Input } from "@/components/base/input/input";
 import { Textarea } from "@/components/base/textarea/textarea";
 import { InstitutionCampaignMoneyFields } from "@/components/institution/institution-campaign-money-fields";
 import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
+import { PanelCampaignFormLoading } from "@/components/loading/panel-campaign-form-loading";
+import { usePageReady } from "@/hooks/use-page-ready";
 import { createCampaign } from "@/lib/campaign-store";
 import {
   parseCopInput,
   validateCampaignDraft,
   type CampaignDraft,
 } from "@/lib/campaigns";
+import { waitForPaint } from "@/lib/wait-for-paint";
 
 const EMPTY_MONEY = { title: "", amountCop: 0 };
 
@@ -39,20 +43,24 @@ function emptyDraft(): CampaignDraft {
 
 export function InstitutionCampaignForm() {
   const router = useRouter();
-  const { account } = useInstitutionSession();
+  const { ready, account } = useInstitutionSession();
+  const pageReady = usePageReady(ready);
   const [draft, setDraft] = useState<CampaignDraft>(emptyDraft);
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  if (!account) return null;
+  if (!account) return <PanelCampaignFormLoading loading />;
 
   if (account.status !== "approved") {
     return (
-      <InstitutionLockedNotice
-        title="Campañas bloqueadas"
-        description="Cuando Renova apruebe tu institución y otorgue el Sello Renova, podrás publicar campañas."
-        href="/panel"
-        action="Volver a la guía"
-      />
+      <PanelCampaignFormLoading loading={!pageReady}>
+        <InstitutionLockedNotice
+          title="Campañas bloqueadas"
+          description="Cuando Renova apruebe tu institución y otorgue el Sello Renova, podrás publicar campañas."
+          href="/panel"
+          action="Volver a la guía"
+        />
+      </PanelCampaignFormLoading>
     );
   }
 
@@ -63,14 +71,17 @@ export function InstitutionCampaignForm() {
     setError(null);
   }
 
-  function handleSubmit() {
+  async function handleSubmit() {
+    if (pending) return;
     const message = validateCampaignDraft(draft);
     if (message) {
       setError(message);
       return;
     }
 
+    setPending(true);
     try {
+      await waitForPaint();
       const campaign = createCampaign(
         {
           id: institution.id,
@@ -83,16 +94,19 @@ export function InstitutionCampaignForm() {
       );
       router.push(`/panel/campanas/${campaign.id}`);
     } catch (cause) {
+      setPending(false);
       setError(cause instanceof Error ? cause.message : "No se pudo crear la campaña.");
     }
   }
 
   return (
+    <PanelCampaignFormLoading loading={!pageReady}>
     <form
+      noValidate
       className="flex w-full flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
-        handleSubmit();
+        void handleSubmit();
       }}
     >
       <div className="flex flex-col gap-1">
@@ -221,15 +235,23 @@ export function InstitutionCampaignForm() {
       ) : null}
 
       <div className="flex flex-wrap gap-3">
-        <Button type="submit">Publicar campaña</Button>
+        <Button
+          type="submit"
+          leadingIcon={pending ? ButtonSpinner : undefined}
+          aria-busy={pending || undefined}
+        >
+          {pending ? "Publicando campaña" : "Publicar campaña"}
+        </Button>
         <Button
           type="button"
           variant="secondary"
+          disabled={pending}
           onClick={() => router.push("/panel/campanas")}
         >
           Cancelar
         </Button>
       </div>
     </form>
+    </PanelCampaignFormLoading>
   );
 }

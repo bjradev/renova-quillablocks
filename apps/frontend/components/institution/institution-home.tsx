@@ -1,71 +1,173 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import {
-  RiFundsLine,
+  RiCloseLine,
+  RiExternalLinkLine,
   RiGroupLine,
-  RiMegaphoneLine,
-  RiPieChartLine,
+  RiWallet3Line,
 } from "@remixicon/react";
 import { StatCards, type Stat } from "@/components/application/dashboard/stat-cards";
+import { Button, ButtonLink } from "@/components/base/buttons/button";
+import { Tab, TabList, TabPanel, Tabs } from "@/components/base/tabs/tabs";
+import { CopAmount } from "@/components/institution/cop-amount";
 import { InstitutionCampaignList } from "@/components/institution/institution-campaign-list";
+import { InstitutionCampaignProgress } from "@/components/institution/institution-campaign-progress";
 import { InstitutionOnboarding } from "@/components/institution/institution-onboarding";
+import { InstitutionWalletMovementsTable } from "@/components/institution/institution-wallet-movements-table";
 import { InstitutionWelcomeBanner } from "@/components/institution/institution-welcome-banner";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
-import { useInstitutionCampaigns } from "@/hooks/use-campaign-store";
-import { formatCurrencyCop } from "@/lib/campaigns";
+import { PanelHomeLoading } from "@/components/loading/panel-home-loading";
+import {
+  useCampaignStoreReady,
+  useInstitutionCampaigns,
+} from "@/hooks/use-campaign-store";
+import { usePageReady } from "@/hooks/use-page-ready";
 import { summarizeInstitutionCampaigns } from "@/lib/institution-campaigns";
+import { listInstitutionWalletMovements } from "@/lib/institution-wallet";
 
 export function InstitutionHome() {
-  const { account } = useInstitutionSession();
+  const { ready, account } = useInstitutionSession();
+  const storeReady = useCampaignStoreReady();
+  const pageReady = usePageReady(ready && storeReady);
   const institutionCampaigns = useInstitutionCampaigns(account?.id ?? "");
-  if (!account) return null;
+  const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(
+    null,
+  );
 
-  const approved = account.status === "approved";
-  const campaigns = approved ? institutionCampaigns : [];
-  const summary = summarizeInstitutionCampaigns(campaigns);
+  const approved = account?.status === "approved";
+  const campaigns = useMemo(
+    () => (approved ? institutionCampaigns : []),
+    [approved, institutionCampaigns],
+  );
+
+  const activeCampaignId = useMemo(
+    () =>
+      selectedCampaignId && campaigns.some((c) => c.id === selectedCampaignId)
+        ? selectedCampaignId
+        : null,
+    [campaigns, selectedCampaignId],
+  );
+
+  const selectedCampaign = useMemo(
+    () => campaigns.find((c) => c.id === activeCampaignId) ?? null,
+    [activeCampaignId, campaigns],
+  );
+
+  const visibleCampaigns = useMemo(
+    () => (selectedCampaign ? [selectedCampaign] : campaigns),
+    [campaigns, selectedCampaign],
+  );
+
+  const summary = useMemo(
+    () => summarizeInstitutionCampaigns(visibleCampaigns),
+    [visibleCampaigns],
+  );
+
+  const movements = useMemo(
+    () => listInstitutionWalletMovements(Boolean(approved), visibleCampaigns),
+    [approved, visibleCampaigns],
+  );
+
+  if (!account) return <PanelHomeLoading loading />;
+
+  const toggleCampaign = (id: string) => {
+    setSelectedCampaignId((prev) => (prev === id ? null : id));
+  };
+
   const stats: Stat[] = [
     {
-      icon: RiFundsLine,
-      label: "Recaudado",
-      value: formatCurrencyCop(summary.raisedCop),
-      delta: "",
-      deltaColor: "neutral",
+      icon: RiWallet3Line,
+      label: selectedCampaign ? "Recaudo de campaña" : "Recaudo total",
+      value: <CopAmount amount={summary.raisedCop} />,
+      delta: `${summary.progress}% meta`,
+      deltaColor: summary.progress > 0 ? "lime" : "neutral",
     },
     {
       icon: RiGroupLine,
-      label: "Donantes",
+      label: "Comunidad donante",
       value: summary.donorsCount.toLocaleString("es-CO"),
-      delta: "",
-      deltaColor: "neutral",
-    },
-    {
-      icon: RiMegaphoneLine,
-      label: "Campañas",
-      value: String(summary.campaignCount),
-      delta: "",
-      deltaColor: "neutral",
-    },
-    {
-      icon: RiPieChartLine,
-      label: "Avance de la meta",
-      value: `${summary.progress}%`,
-      delta: "",
+      delta: selectedCampaign
+        ? `${selectedCampaign.daysLeft} días`
+        : `${summary.campaignCount} ${summary.campaignCount === 1 ? "campaña" : "campañas"}`,
       deltaColor: "neutral",
     },
   ];
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      <InstitutionWelcomeBanner />
+    <PanelHomeLoading loading={!pageReady}>
+      <div className="flex w-full flex-col gap-6">
+        <InstitutionWelcomeBanner />
 
-      {approved ? null : <InstitutionOnboarding />}
+        {approved ? null : <InstitutionOnboarding />}
 
-      <StatCards stats={stats} />
+        {selectedCampaign ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-background-secondary-default px-4 py-3">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <p className="text-caption-1-semibold text-text-secondary">
+                Vista enfocada en campaña
+              </p>
+              <p className="truncate text-body-medium text-text-primary">
+                {selectedCampaign.title}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <ButtonLink
+                href={`/panel/campanas/${selectedCampaign.id}`}
+                variant="ghost"
+                size="small"
+                trailingIcon={RiExternalLinkLine}
+              >
+                Abrir campaña
+              </ButtonLink>
+              <Button
+                variant="secondary"
+                size="small"
+                leadingIcon={RiCloseLine}
+                onClick={() => setSelectedCampaignId(null)}
+              >
+                Ver todas
+              </Button>
+            </div>
+          </div>
+        ) : null}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-title-2-medium text-text-primary">Campañas</h2>
-        <InstitutionCampaignList campaigns={campaigns} />
-      </section>
-    </div>
+        <StatCards stats={stats} columns={2} />
+
+        {approved && campaigns.length > 0 ? (
+          <InstitutionCampaignProgress
+            campaigns={campaigns}
+            selectedCampaignId={activeCampaignId}
+            onSelectCampaign={toggleCampaign}
+          />
+        ) : null}
+
+        {approved ? (
+          <section className="flex flex-col gap-3">
+            <Tabs defaultSelectedKey="campaigns">
+              <TabList aria-label="Detalle operativo">
+                <Tab id="campaigns" count={visibleCampaigns.length}>
+                  Campañas
+                </Tab>
+                <Tab id="movements" count={movements.length}>
+                  Movimientos
+                </Tab>
+              </TabList>
+              <TabPanel id="campaigns">
+                <InstitutionCampaignList campaigns={visibleCampaigns} />
+              </TabPanel>
+              <TabPanel id="movements">
+                <InstitutionWalletMovementsTable movements={movements} />
+              </TabPanel>
+            </Tabs>
+          </section>
+        ) : (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-title-2-medium text-text-primary">Campañas</h2>
+            <InstitutionCampaignList campaigns={campaigns} />
+          </section>
+        )}
+      </div>
+    </PanelHomeLoading>
   );
 }

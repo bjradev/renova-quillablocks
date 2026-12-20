@@ -8,6 +8,14 @@ import {
 } from "@/lib/points-store";
 import type { PointsRedemption } from "@/lib/institution-points";
 
+export function usePointsStoreReady() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+}
+
 export function useInstitutionRedemptions(
   institutionId: string,
 ): PointsRedemption[] {

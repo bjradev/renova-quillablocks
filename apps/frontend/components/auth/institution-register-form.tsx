@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import {
   RiBuilding2Line,
@@ -10,12 +11,14 @@ import {
 } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
+import { ButtonSpinner } from "@/components/base/spinner/spinner";
 import {
   CountryCodeSelect,
   DEFAULT_PHONE_COUNTRY,
 } from "@/components/auth/country-code-select";
 import { getFieldError } from "@/lib/get-field-error";
 import { institutionRegisterSchema } from "@/lib/schemas/institution-register-schema";
+import { waitForPaint } from "@/lib/wait-for-paint";
 
 export interface InstitutionRegisterFormProps {
   onSuccess: () => void;
@@ -24,6 +27,7 @@ export interface InstitutionRegisterFormProps {
 export function InstitutionRegisterForm({
   onSuccess,
 }: InstitutionRegisterFormProps) {
+  const [pending, setPending] = useState(false);
   const form = useForm({
     defaultValues: {
       institutionName: "",
@@ -38,7 +42,9 @@ export function InstitutionRegisterForm({
     validators: {
       onSubmit: institutionRegisterSchema,
     },
-    onSubmit: () => {
+    onSubmit: async () => {
+      setPending(true);
+      await waitForPaint();
       onSuccess();
     },
   });
@@ -50,6 +56,7 @@ export function InstitutionRegisterForm({
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
+        if (pending) return;
         void form.handleSubmit();
       }}
     >
@@ -213,13 +220,15 @@ export function InstitutionRegisterForm({
         }}
       </form.Field>
 
-      <form.Subscribe selector={(state) => state.isSubmitting}>
-        {(isSubmitting) => (
-          <Button type="submit" variant="primary" className="w-full" disabled={isSubmitting}>
-            Enviar a revisión de Renova
-          </Button>
-        )}
-      </form.Subscribe>
+      <Button
+        type="submit"
+        variant="primary"
+        className="w-full"
+        leadingIcon={pending ? ButtonSpinner : undefined}
+        aria-busy={pending || undefined}
+      >
+        {pending ? "Enviando solicitud" : "Enviar a revisión de Renova"}
+      </Button>
     </form>
   );
 }

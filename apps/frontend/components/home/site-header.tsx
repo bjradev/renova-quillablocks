@@ -25,7 +25,7 @@ export function SiteHeader() {
               "focus-visible:ring-2 focus-visible:ring-border-focus-ring",
             )}
           >
-            <RenovaLogo variant="responsive" size="md" />
+            <RenovaLogo variant="responsive" size="lg" />
           </Link>
 
           <nav aria-label="Navegación principal" className="hidden items-center gap-1 md:flex">

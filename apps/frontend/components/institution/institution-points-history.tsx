@@ -1,5 +1,9 @@
 "use client";
 
+import { useMemo } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { InstitutionDataTable } from "@/components/application/data-table/institution-data-table";
+import { Chip } from "@/components/base/badges/chip";
 import { formatPoints, type PointsRedemption } from "@/lib/institution-points";
 
 function formatRedemptionDate(value: string) {
@@ -13,36 +17,64 @@ export function InstitutionPointsHistory({
 }: {
   redemptions: PointsRedemption[];
 }) {
-  if (redemptions.length === 0) {
-    return (
-      <section className="rounded-3xl border border-border-button-default bg-background-primary-default p-5">
-        <p className="text-body-regular text-text-secondary">
-          Aún no has canjeado puntos en la tienda de afiliados.
-        </p>
-      </section>
-    );
-  }
+  const columns = useMemo<ColumnDef<PointsRedemption>[]>(
+    () => [
+      {
+        accessorKey: "productName",
+        header: "Producto",
+        cell: ({ row }) => (
+          <span className="text-body-medium text-text-primary">
+            {row.original.productName}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "partner",
+        header: "Aliado",
+        cell: ({ row }) => (
+          <span className="text-body-medium text-text-primary">
+            {row.original.partner}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "createdAt",
+        header: "Fecha",
+        cell: ({ row }) => (
+          <span className="whitespace-nowrap text-body-medium text-text-primary">
+            {formatRedemptionDate(row.original.createdAt)}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "points",
+        header: "Puntos",
+        cell: ({ row }) => (
+          <Chip variant="subtle" color="gray">
+            {formatPoints(row.original.points)}
+          </Chip>
+        ),
+      },
+    ],
+    [],
+  );
 
   return (
-    <ul className="flex flex-col gap-3">
-      {redemptions.map((redemption) => (
-        <li
-          key={redemption.id}
-          className="flex flex-col gap-1 rounded-3xl border border-border-button-default bg-background-primary-default p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
-        >
-          <div className="flex min-w-0 flex-col gap-1">
-            <p className="text-body-medium text-text-primary">
-              {redemption.productName}
-            </p>
-            <p className="text-caption-1-medium text-text-secondary">
-              {redemption.partner} · {formatRedemptionDate(redemption.createdAt)}
-            </p>
-          </div>
-          <p className="shrink-0 text-body-medium text-text-primary tabular-nums">
-            {formatPoints(redemption.points)}
-          </p>
-        </li>
-      ))}
-    </ul>
+    <InstitutionDataTable
+      ariaLabel="Historial de canjes"
+      data={redemptions}
+      columns={columns}
+      getRowId={(redemption) => redemption.id}
+      resultLabel={(count) =>
+        `${count.toLocaleString("es-CO")} ${count === 1 ? "canje" : "canjes"}`
+      }
+      searchPlaceholder="Buscar"
+      matchesQuery={(redemption, query) =>
+        redemption.productName.toLowerCase().includes(query) ||
+        redemption.partner.toLowerCase().includes(query)
+      }
+      emptyMessage="Aún no has canjeado puntos en la tienda de afiliados."
+      minWidthClassName="min-w-[640px]"
+    />
   );
 }

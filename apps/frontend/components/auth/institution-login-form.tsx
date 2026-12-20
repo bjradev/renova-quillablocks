@@ -6,15 +6,18 @@ import { useForm } from "@tanstack/react-form";
 import { RiLockPasswordLine, RiMailLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
+import { ButtonSpinner } from "@/components/base/spinner/spinner";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import { getFieldError } from "@/lib/get-field-error";
 import { MOCK_INSTITUTION_ACCOUNTS } from "@/lib/mock-session";
 import { institutionLoginSchema } from "@/lib/schemas/institution-login-schema";
+import { waitForPaint } from "@/lib/wait-for-paint";
 
 export function InstitutionLoginForm() {
   const router = useRouter();
   const { login } = useInstitutionSession();
   const [authError, setAuthError] = useState<string>();
+  const [pending, setPending] = useState(false);
 
   const form = useForm({
     defaultValues: {
@@ -24,9 +27,12 @@ export function InstitutionLoginForm() {
     validators: {
       onSubmit: institutionLoginSchema,
     },
-    onSubmit: ({ value }) => {
+    onSubmit: async ({ value }) => {
+      setPending(true);
+      await waitForPaint();
       const accepted = login(value.email, value.password);
       if (!accepted) {
+        setPending(false);
         setAuthError("Correo o contraseña incorrectos");
         return;
       }
@@ -42,6 +48,7 @@ export function InstitutionLoginForm() {
         onSubmit={(event) => {
           event.preventDefault();
           event.stopPropagation();
+          if (pending) return;
           setAuthError(undefined);
           void form.handleSubmit();
         }}
@@ -91,16 +98,20 @@ export function InstitutionLoginForm() {
         </form.Field>
 
         {authError ? (
-          <p className="text-body-regular text-text-secondary">{authError}</p>
+          <p className="text-body-regular text-text-error-primary" role="alert">
+            {authError}
+          </p>
         ) : null}
 
-        <form.Subscribe selector={(state) => state.isSubmitting}>
-          {(isSubmitting) => (
-            <Button type="submit" variant="primary" className="w-full" disabled={isSubmitting}>
-              Iniciar sesión
-            </Button>
-          )}
-        </form.Subscribe>
+        <Button
+          type="submit"
+          variant="primary"
+          className="w-full"
+          leadingIcon={pending ? ButtonSpinner : undefined}
+          aria-busy={pending || undefined}
+        >
+          {pending ? "Iniciando sesión" : "Iniciar sesión"}
+        </Button>
       </form>
 
       <div className="flex flex-col gap-2 rounded-2xl border border-border-button-default bg-background-secondary-default p-3">

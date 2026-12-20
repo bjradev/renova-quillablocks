@@ -1,9 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/base/buttons/button";
+import { ButtonSpinner } from "@/components/base/spinner/spinner";
 import { Chip } from "@/components/base/badges/chip";
 import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
+import { PanelStrengtheningLoading } from "@/components/loading/panel-strengthening-loading";
+import { usePageReady } from "@/hooks/use-page-ready";
+import { waitForPaint } from "@/lib/wait-for-paint";
 
 const STRENGTHENING_MODULES = [
   {
@@ -21,13 +26,16 @@ const STRENGTHENING_MODULES = [
 ] as const;
 
 export function InstitutionStrengthening() {
-  const { account, session, updateProgress } = useInstitutionSession();
-  if (!account || !session) return null;
+  const { ready, account, session, updateProgress } = useInstitutionSession();
+  const pageReady = usePageReady(ready);
+  const [pending, setPending] = useState(false);
+  if (!account || !session) return <PanelStrengtheningLoading loading />;
 
   const financeReady = session.progress.financePassed;
   const completed = session.progress.strengtheningCompleted;
 
   return (
+    <PanelStrengtheningLoading loading={!pageReady}>
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-title-1-medium text-text-primary">Fortalecimiento</h1>
@@ -70,20 +78,37 @@ export function InstitutionStrengthening() {
           {!completed ? (
             <Button
               className="w-fit"
-              onClick={() => updateProgress({ strengtheningCompleted: true })}
+              leadingIcon={pending ? ButtonSpinner : undefined}
+              aria-busy={pending || undefined}
+              onClick={() => {
+                if (pending) return;
+                setPending(true);
+                void waitForPaint().then(() => {
+                  updateProgress({ strengtheningCompleted: true });
+                });
+              }}
             >
-              Marcar módulos como completados
+              {pending ? "Guardando avance" : "Marcar módulos como completados"}
             </Button>
           ) : account.status !== "approved" && !session.progress.sealSubmitted ? (
             <Button
               className="w-fit"
-              onClick={() => updateProgress({ sealSubmitted: true })}
+              leadingIcon={pending ? ButtonSpinner : undefined}
+              aria-busy={pending || undefined}
+              onClick={() => {
+                if (pending) return;
+                setPending(true);
+                void waitForPaint().then(() => {
+                  updateProgress({ sealSubmitted: true });
+                });
+              }}
             >
-              Enviar a revisión del Sello Renova
+              {pending ? "Enviando a revisión" : "Enviar a revisión del Sello Renova"}
             </Button>
           ) : null}
         </>
       )}
     </div>
+    </PanelStrengtheningLoading>
   );
 }

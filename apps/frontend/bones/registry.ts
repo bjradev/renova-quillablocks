@@ -3,10 +3,34 @@
 import { registerBones } from 'boneyard-js'
 import { configureBoneyard } from 'boneyard-js/react'
 
+import _home_page from './home-page.bones.json'
 import _campaigns_bento_grid from './campaigns-bento-grid.bones.json'
+import _institutions_page from './institutions-page.bones.json'
+import _login_page from './login-page.bones.json'
+import _register_page from './register-page.bones.json'
+import _panel_shell from './panel-shell.bones.json'
+import _panel_campaign_form from './panel-campaign-form.bones.json'
+import _panel_campaigns from './panel-campaigns.bones.json'
+import _panel_strengthening from './panel-strengthening.bones.json'
+import _panel_home from './panel-home.bones.json'
+import _panel_templates from './panel-templates.bones.json'
+import _panel_points from './panel-points.bones.json'
+import _panel_campaign_detail from './panel-campaign-detail.bones.json'
 
 configureBoneyard({"color":"#ebebeb","darkColor":"#262626","animate":"shimmer","shimmerColor":"#f7f7f7","darkShimmerColor":"#333333","speed":"1.9s","shimmerAngle":110,"transition":240})
 
 registerBones({
+  "home-page": _home_page,
   "campaigns-bento-grid": _campaigns_bento_grid,
+  "institutions-page": _institutions_page,
+  "login-page": _login_page,
+  "register-page": _register_page,
+  "panel-shell": _panel_shell,
+  "panel-campaign-form": _panel_campaign_form,
+  "panel-campaigns": _panel_campaigns,
+  "panel-strengthening": _panel_strengthening,
+  "panel-home": _panel_home,
+  "panel-templates": _panel_templates,
+  "panel-points": _panel_points,
+  "panel-campaign-detail": _panel_campaign_detail,
 })

@@ -5,16 +5,24 @@ import { ButtonLink } from "@/components/base/buttons/button";
 import { InstitutionCampaignList } from "@/components/institution/institution-campaign-list";
 import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
-import { useInstitutionCampaigns } from "@/hooks/use-campaign-store";
+import { PanelCampaignsLoading } from "@/components/loading/panel-campaigns-loading";
+import {
+  useCampaignStoreReady,
+  useInstitutionCampaigns,
+} from "@/hooks/use-campaign-store";
+import { usePageReady } from "@/hooks/use-page-ready";
 
 export function InstitutionCampaigns() {
-  const { account } = useInstitutionSession();
+  const { ready, account } = useInstitutionSession();
+  const storeReady = useCampaignStoreReady();
+  const pageReady = usePageReady(ready && storeReady);
   const campaigns = useInstitutionCampaigns(account?.id ?? "");
-  if (!account) return null;
+  if (!account) return <PanelCampaignsLoading loading />;
 
   const approved = account.status === "approved";
 
   return (
+    <PanelCampaignsLoading loading={!pageReady}>
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-1">
@@ -40,5 +48,6 @@ export function InstitutionCampaigns() {
         />
       )}
     </div>
+    </PanelCampaignsLoading>
   );
 }

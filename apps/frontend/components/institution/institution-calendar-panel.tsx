@@ -69,13 +69,10 @@ export function InstitutionCalendarPanel() {
 
   return (
     <DirectionProvider locale="es">
-      <div className="flex h-full min-h-0 flex-col gap-4 overflow-hidden p-4">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-title-2-medium text-text-primary">Calendario</h2>
-          <p className="text-body-regular text-text-secondary">
-            Proyectos planteados de tu institución.
-          </p>
-        </div>
+      <div className="flex h-full min-h-0 flex-col gap-4 overflow-hidden px-3 pt-3 pb-3">
+        <p className="text-body-regular text-text-secondary">
+          Proyectos planteados de tu institución.
+        </p>
 
         <DateCalendar
           aria-label="Calendario de proyectos"

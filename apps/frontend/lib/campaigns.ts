@@ -88,6 +88,15 @@ export function formatCurrencyCop(amount: number): string {
   }).format(amount);
 }
 
+export function formatCompactCurrencyCop(amount: number): string {
+  return new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: "COP",
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(amount);
+}
+
 export function sumAmountCop(items: Array<{ amountCop: number }>): number {
   return items.reduce((sum, item) => sum + item.amountCop, 0);
 }

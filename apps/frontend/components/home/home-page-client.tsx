@@ -4,28 +4,23 @@ import { useState } from "react";
 import { CampaignDetailModal } from "@/components/home/campaign-detail-modal";
 import { CampaignsSection } from "@/components/home/campaigns-section";
 import { HeroBento } from "@/components/home/hero-bento";
-import { SiteFooter } from "@/components/home/site-footer";
-import { SiteHeader } from "@/components/home/site-header";
+import { HomePageLoading } from "@/components/loading/home-page-loading";
 import type { Campaign } from "@/lib/campaigns";
 
 export function HomePageClient() {
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background-full">
-      <SiteHeader />
-
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-6 sm:gap-10 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+    <>
+      <HomePageLoading>
         <HeroBento />
         <CampaignsSection onSelectCampaign={setSelectedCampaign} />
-      </main>
-
-      <SiteFooter />
+      </HomePageLoading>
 
       <CampaignDetailModal
         campaign={selectedCampaign}
         onClose={() => setSelectedCampaign(null)}
       />
-    </div>
+    </>
   );
 }

@@ -2,12 +2,16 @@
 
 import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
+import { PanelTemplatesLoading } from "@/components/loading/panel-templates-loading";
+import { usePageReady } from "@/hooks/use-page-ready";
 
 export function InstitutionTemplates() {
-  const { account } = useInstitutionSession();
-  if (!account) return null;
+  const { ready, account } = useInstitutionSession();
+  const pageReady = usePageReady(ready);
+  if (!account) return <PanelTemplatesLoading loading />;
 
   return (
+    <PanelTemplatesLoading loading={!pageReady}>
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-title-1-medium text-text-primary">Plantillas</h1>
@@ -31,5 +35,6 @@ export function InstitutionTemplates() {
         />
       )}
     </div>
+    </PanelTemplatesLoading>
   );
 }

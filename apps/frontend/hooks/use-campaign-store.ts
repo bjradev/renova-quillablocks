@@ -18,6 +18,14 @@ function useCampaignStoreSnapshot() {
   );
 }
 
+export function useCampaignStoreReady() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+}
+
 export function usePublicCampaigns(): Campaign[] {
   const snapshot = useCampaignStoreSnapshot();
   return listPublicCampaigns(snapshot);

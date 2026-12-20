@@ -13,6 +13,7 @@ import {
 } from "@remixicon/react";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Button } from "@/components/base/buttons/button";
+import { ButtonSpinner } from "@/components/base/spinner/spinner";
 import { Chip } from "@/components/base/badges/chip";
 import {
   Modal,
@@ -31,6 +32,7 @@ import {
   getFundingPercentage,
   type Campaign,
 } from "@/lib/campaigns";
+import { waitForPaint } from "@/lib/wait-for-paint";
 import { cx } from "@/utils/cx";
 
 export interface CampaignDetailModalProps {
@@ -49,11 +51,13 @@ export function CampaignDetailModal({
   );
   const [donatedAmount, setDonatedAmount] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
   const handleOpenChange = (open: boolean) => {
     if (!open) {
       setDonatedAmount(null);
       setError(null);
+      setPending(false);
       onClose();
     }
   };
@@ -63,14 +67,18 @@ export function CampaignDetailModal({
   const percentage = getFundingPercentage(current.raisedCop, current.goalCop);
   const canDonate = canDonateToCampaign(current);
 
-  function handleDonate() {
-    if (!current) return;
+  async function handleDonate() {
+    if (!current || pending) return;
+    setPending(true);
     try {
+      await waitForPaint();
       donateToCampaign(current.id, selectedAmount);
       setDonatedAmount(selectedAmount);
       setError(null);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo registrar el aporte.");
+    } finally {
+      setPending(false);
     }
   }
 
@@ -219,10 +227,13 @@ export function CampaignDetailModal({
             ) : (
               <Button
                 variant="primary"
-                leadingIcon={RiHeart3Line}
-                onClick={handleDonate}
+                leadingIcon={pending ? ButtonSpinner : RiHeart3Line}
+                aria-busy={pending || undefined}
+                onClick={() => void handleDonate()}
               >
-                Donar {formatCurrencyCop(selectedAmount)}
+                {pending
+                  ? "Registrando aporte"
+                  : `Donar ${formatCurrencyCop(selectedAmount)}`}
               </Button>
             )}
           </ModalFooter>

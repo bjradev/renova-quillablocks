@@ -7,8 +7,16 @@ import { InstitutionAffiliateStore } from "@/components/institution/institution-
 import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
 import { InstitutionPointsHistory } from "@/components/institution/institution-points-history";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
-import { useInstitutionCampaigns } from "@/hooks/use-campaign-store";
-import { useInstitutionRedemptions } from "@/hooks/use-points-store";
+import { PanelPointsLoading } from "@/components/loading/panel-points-loading";
+import {
+  useCampaignStoreReady,
+  useInstitutionCampaigns,
+} from "@/hooks/use-campaign-store";
+import { usePageReady } from "@/hooks/use-page-ready";
+import {
+  useInstitutionRedemptions,
+  usePointsStoreReady,
+} from "@/hooks/use-points-store";
 import { formatCurrencyCop } from "@/lib/campaigns";
 import {
   COP_PER_POINT,
@@ -17,10 +25,13 @@ import {
 } from "@/lib/institution-points";
 
 export function InstitutionPoints() {
-  const { account } = useInstitutionSession();
+  const { ready, account } = useInstitutionSession();
+  const campaignStoreReady = useCampaignStoreReady();
+  const pointsStoreReady = usePointsStoreReady();
+  const pageReady = usePageReady(ready && campaignStoreReady && pointsStoreReady);
   const campaigns = useInstitutionCampaigns(account?.id ?? "");
   const redemptions = useInstitutionRedemptions(account?.id ?? "");
-  if (!account) return null;
+  if (!account) return <PanelPointsLoading loading />;
 
   const approved = account.status === "approved";
   const visibleCampaigns = approved ? campaigns : [];
@@ -29,24 +40,32 @@ export function InstitutionPoints() {
     visibleCampaigns,
     visibleRedemptions,
   );
+  const availableShare =
+    summary.earned > 0
+      ? Math.round((summary.balance / summary.earned) * 100)
+      : 0;
   const stats: Stat[] = [
     {
       icon: RiCopperCoinLine,
       label: "Saldo disponible",
       value: formatPoints(summary.balance),
-      delta: "",
-      deltaColor: "neutral",
+      delta: summary.earned > 0 ? `${availableShare}% disp.` : "",
+      deltaColor: summary.balance > 0 ? "lime" : "neutral",
     },
     {
       icon: RiHandCoinLine,
       label: "Ganados en campañas",
       value: formatPoints(summary.earned),
-      delta: "",
-      deltaColor: "neutral",
+      delta:
+        visibleCampaigns.length > 0
+          ? `${visibleCampaigns.length} ${visibleCampaigns.length === 1 ? "campaña" : "campañas"}`
+          : "",
+      deltaColor: summary.earned > 0 ? "lime" : "neutral",
     },
   ];
 
   return (
+    <PanelPointsLoading loading={!pageReady}>
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-title-1-medium text-text-primary">Tienda de puntos</h1>
@@ -93,5 +112,6 @@ export function InstitutionPoints() {
         />
       )}
     </div>
+    </PanelPointsLoading>
   );
 }

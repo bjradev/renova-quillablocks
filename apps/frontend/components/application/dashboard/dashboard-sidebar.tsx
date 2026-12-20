@@ -39,6 +39,7 @@ import {
   RiSideBarFill,
   RiUserSmileLine,
 } from "@remixicon/react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button as AriaButton } from "react-aria-components";
 import { SettingsModal } from "@/components/application/settings/settings-modal";
@@ -139,7 +140,7 @@ function NavItem({
 }) {
   const localize = useTemplateCopy();
   return localize((
-    <a
+    <Link
       href={href}
       onClick={
         onClick
@@ -178,7 +179,7 @@ function NavItem({
         </Collapsible>
       </span>
       {badge && <Collapsible collapsed={collapsed}>{badge}</Collapsible>}
-    </a>
+    </Link>
   ));
 }
 
@@ -483,7 +484,7 @@ function NavFolder({
         <div className="min-h-0 overflow-hidden">
           <div className="flex w-full flex-col gap-0.5 pt-0.5">
             {item.children?.map((child) => (
-              <a
+              <Link
                 key={child.key}
                 href={child.href ? threadHref(child.href) : "#"}
                 aria-current={isCurrent(child) ? "page" : undefined}
@@ -510,7 +511,7 @@ function NavFolder({
                     {child.badge}
                   </span>
                 )}
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -1086,6 +1087,8 @@ export interface DashboardSidebarProps {
    * its link: for a screen that switches threads without leaving the page.
    */
   onSubItemSelect?: (key: string) => boolean | void;
+  /** Optional custom content for the top-left header slot (replaces the user menu). */
+  brand?: ReactNode | ((collapsed: boolean) => ReactNode);
 }
 
 /**
@@ -1132,6 +1135,7 @@ function SidebarBody({
   teamMenuSelected,
   supportHref,
   onSubItemSelect,
+  brand,
 }: DashboardSidebarProps) {
   const localize = useTemplateCopy();
   const nav = useContext(NavTabsContext);
@@ -1299,16 +1303,20 @@ function SidebarBody({
                       header !== "user" && "pointer-events-none opacity-0",
                     )}
                   >
-                    <DashboardUserMenu
-                      collapsed={collapsed}
-                      suppressHover={suppressUserHover}
-                      onHoverSuppressionEnd={() => setSuppressUserHover(false)}
-                      avatarClassName={
-                        flat
-                          ? "bg-background-tertiary-default dark:bg-background-secondary-default"
-                          : undefined
-                      }
-                    />
+                    {brand !== undefined ? (
+                      typeof brand === "function" ? brand(collapsed) : brand
+                    ) : (
+                      <DashboardUserMenu
+                        collapsed={collapsed}
+                        suppressHover={suppressUserHover}
+                        onHoverSuppressionEnd={() => setSuppressUserHover(false)}
+                        avatarClassName={
+                          flat
+                            ? "bg-background-tertiary-default dark:bg-background-secondary-default"
+                            : undefined
+                        }
+                      />
+                    )}
                   </div>
                 )}
                 {showsTeam && (
