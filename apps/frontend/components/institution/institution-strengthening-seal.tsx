@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@/components/base/buttons/button";
-import { ButtonSpinner } from "@/components/base/spinner/spinner";
+import { RiArrowRightLine } from "@remixicon/react";
+import { ButtonLink } from "@/components/base/buttons/button";
 import { ProgressBar } from "@/components/base/progress/progress";
 import { InstitutionSeal } from "@/components/institution/institution-seal";
 
@@ -12,8 +12,6 @@ export function InstitutionStrengtheningSeal({
   watchedCount,
   totalVideos,
   percent,
-  pending,
-  onSubmit,
 }: {
   approved: boolean;
   sealSubmitted: boolean;
@@ -21,8 +19,6 @@ export function InstitutionStrengtheningSeal({
   watchedCount: number;
   totalVideos: number;
   percent: number;
-  pending: boolean;
-  onSubmit: () => void;
 }) {
   const title = approved
     ? "Tu organización ya cuenta con el Sello Renova"
@@ -37,7 +33,7 @@ export function InstitutionStrengtheningSeal({
     : sealSubmitted
       ? "Renova está revisando tu organización. Te avisaremos cuando el sello quede activo."
       : completed
-        ? "Viste los 10 videos. Envía la solicitud para que Renova revise y otorgue el sello."
+        ? "Viste los 10 videos. Completa los datos del responsable y envía la solicitud."
         : "El sello se habilita cuando ves todos los videos de esta ruta.";
 
   return (
@@ -69,14 +65,13 @@ export function InstitutionStrengtheningSeal({
       )}
 
       {completed && !approved && !sealSubmitted ? (
-        <Button
+        <ButtonLink
+          href="/panel/sello"
           className="w-fit"
-          leadingIcon={pending ? ButtonSpinner : undefined}
-          aria-busy={pending || undefined}
-          onClick={onSubmit}
+          trailingIcon={RiArrowRightLine}
         >
-          {pending ? "Enviando a revisión" : "Enviar solicitud del Sello Renova"}
-        </Button>
+          Solicitar el Sello Renova
+        </ButtonLink>
       ) : null}
     </section>
   );

@@ -5,23 +5,16 @@ import {
   RiCheckboxCircleFill,
   RiCloseCircleFill,
   RiDraftLine,
-  RiFileTextLine,
   RiFileWarningLine,
   RiTimeLine,
   RiUploadCloud2Line,
 } from "@remixicon/react";
 import { Button, ButtonLink } from "@/components/base/buttons/button";
-import { formatFileSize } from "@/components/base/file-upload/file-upload";
-import { ButtonSpinner } from "@/components/base/spinner/spinner";
-import { InstitutionCampaignFileUpload } from "@/components/institution/institution-campaign-file-upload";
 import {
   CampaignReviewHistory,
   InstitutionCampaignReviewForm,
 } from "@/components/institution/institution-campaign-review-form";
-import { fileToCampaignImage } from "@/lib/campaign-image";
-import { addCampaignEvidence, completeCampaign } from "@/lib/campaign-store";
 import { formatActivityDate, type Campaign } from "@/lib/campaigns";
-import { waitForPaint } from "@/lib/wait-for-paint";
 import { cx } from "@/utils/cx";
 
 export function InstitutionCampaignStatusPanel({
@@ -32,33 +25,9 @@ export function InstitutionCampaignStatusPanel({
   const [composerOpen, setComposerOpen] = useState(
     campaign.status === "changes_requested",
   );
-  const [pending, setPending] = useState<"evidence" | "close" | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
   if (campaign.status === "active") return null;
 
   const decision = campaign.reviewDecision;
-
-  async function runEvidenceAction(
-    kind: "evidence" | "close",
-    action: () => unknown | Promise<unknown>,
-  ) {
-    if (pending) return;
-    setPending(kind);
-    try {
-      await waitForPaint();
-      await action();
-      setError(null);
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "No se pudo actualizar la campaña.",
-      );
-    } finally {
-      setPending(null);
-    }
-  }
 
   if (campaign.status === "draft") {
     return (
@@ -73,7 +42,7 @@ export function InstitutionCampaignStatusPanel({
             </h2>
             <p className="text-body-regular text-text-secondary">
               Aún no ha sido enviada a revisión ni aparece en el sitio público.
-              Completa el presupuesto, los hitos y los documentos para enviarla.
+              Completa el presupuesto y los entregables para enviarla.
             </p>
           </div>
         </div>
@@ -137,11 +106,7 @@ export function InstitutionCampaignStatusPanel({
             Campaña completada y verificada
           </h2>
           <p className="text-body-regular text-text-secondary">
-            El cierre fue confirmado con {campaign.evidence.length}{" "}
-            {campaign.evidence.length === 1
-              ? "evidencia cargada"
-              : "evidencias cargadas"}{" "}
-            y todos los hitos aplicables quedaron habilitados en tu billetera.
+            Renova aprobó la evidencia y pagó los entregables a tu billetera.
           </p>
         </div>
       </section>
@@ -157,68 +122,14 @@ export function InstitutionCampaignStatusPanel({
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h2 className="text-headline-semibold text-text-primary">
-              Carga la evidencia de cierre
+              Sube la evidencia de cada entregable
             </h2>
             <p className="text-body-regular text-text-secondary">
-              La campaña finalizó su recaudo. Sube las evidencias de ejecución
-              para cerrarla y habilitar el último hito de pago.
+              La campaña ya no recibe donaciones. En “Entregables y pagos” puedes
+              subir la evidencia de cada uno para que Renova apruebe su pago.
             </p>
           </div>
         </div>
-        <InstitutionCampaignFileUpload
-          onUploadComplete={(file) => {
-            void runEvidenceAction("evidence", async () => {
-              let previewUrl: string | undefined;
-              if (file.type.startsWith("image/")) {
-                try {
-                  previewUrl = await fileToCampaignImage(file);
-                } catch {
-                  previewUrl = undefined;
-                }
-              }
-              addCampaignEvidence(campaign.id, {
-                name: file.name,
-                size: file.size,
-                previewUrl,
-              });
-            });
-          }}
-        />
-        {campaign.evidence.length > 0 ? (
-          <ul className="flex flex-wrap gap-2">
-            {campaign.evidence.map((item) => (
-              <li
-                key={item.id}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border-button-default bg-background-secondary-default px-2.5 py-1 text-caption-1-medium text-text-primary"
-              >
-                <RiFileTextLine
-                  className="size-3.5 shrink-0 text-foreground-icon-secondary"
-                  aria-hidden
-                />
-                <span className="max-w-56 truncate">{item.name}</span>
-                <span className="text-text-tertiary">
-                  {formatFileSize(item.size)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {error ? (
-          <p className="text-body-regular text-text-error-primary" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <Button
-          className="w-fit"
-          disabled={campaign.evidence.length === 0}
-          leadingIcon={pending === "close" ? ButtonSpinner : undefined}
-          aria-busy={pending === "close" || undefined}
-          onClick={() =>
-            void runEvidenceAction("close", () => completeCampaign(campaign.id))
-          }
-        >
-          {pending === "close" ? "Cerrando campaña" : "Cerrar campaña"}
-        </Button>
       </section>
     );
   }

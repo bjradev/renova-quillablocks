@@ -245,9 +245,13 @@ export function FileUpload({
         if (droppedFile && !busy) startUpload(droppedFile);
       }}
       className={cx(
-        "group relative h-[164px] w-full shrink-0 rounded-2xl outline-none",
-        "transition-colors duration-300 ease-out",
-        busy ? "bg-background-primary-default" : "cursor-pointer bg-background-secondary-default",
+        "group relative h-[136px] w-full shrink-0 rounded-2xl outline-none",
+        "transition-colors duration-200 ease-out",
+        busy
+          ? "bg-background-primary-default"
+          : dragOver
+            ? "cursor-pointer bg-accent-50/50"
+            : "cursor-pointer bg-background-primary-default hover:bg-background-secondary-default/70",
         "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring",
         className,
       )}
@@ -269,11 +273,11 @@ export function FileUpload({
       <div
         aria-hidden
         className={cx(
-          "pointer-events-none absolute inset-0 rounded-2xl border-2 border-dashed",
+          "pointer-events-none absolute inset-0 rounded-2xl border border-dashed",
           dragOver
-            ? "border-border-button-active"
-            : "border-border-checkbox-default group-hover:border-border-button-active",
-          "transition-[opacity,border-color] duration-300 ease-out",
+            ? "border-accent-500"
+            : "border-border-input-default group-hover:border-border-input-hover",
+          "transition-[opacity,border-color] duration-200 ease-out",
           busy ? "opacity-0" : "opacity-100",
         )}
       />
@@ -323,32 +327,35 @@ export function FileUpload({
 
       <div
         className={cx(
-          "absolute inset-0 flex flex-col items-center justify-center gap-3.5",
+          "absolute inset-0 flex flex-col items-center justify-center gap-2.5 px-4",
           staggerContainer(idleReveal),
           busy && "pointer-events-none",
         )}
       >
-        <span className="t-stagger-line t-stagger-line--1 flex size-10 items-center justify-center rounded-full bg-file-upload-icon-background p-2.5">
+        <span className="t-stagger-line t-stagger-line--1 flex size-10 items-center justify-center rounded-xl border border-border-button-default bg-background-primary-default shadow-2xs transition-colors duration-150 ease group-hover:border-border-input-hover">
           <RiUploadCloud2Line
-            className="size-6 shrink-0 text-file-upload-icon-foreground transition-colors duration-150 ease group-hover:text-file-upload-icon-foreground-hover"
+            className="size-5 shrink-0 text-foreground-icon-secondary transition-colors duration-150 ease group-hover:text-foreground-icon-primary"
             aria-hidden
           />
         </span>
-        <div className="flex flex-col items-center gap-2 text-center">
+        <div className="flex flex-col items-center gap-1 text-center">
           <p
             className={cx(
               "t-stagger-line t-stagger-line--2 text-body-medium",
-              rejection ? "text-text-error-primary" : "text-text-secondary",
+              rejection ? "text-text-error-primary" : "text-text-primary",
             )}
           >
             {rejection ?? (
               <>
-                {dropLabel} <span className="text-accent-500">{selectLabel}</span>
+                {dropLabel}{" "}
+                <span className="text-accent-600 underline decoration-accent-600/30 underline-offset-2 group-hover:decoration-accent-600">
+                  {selectLabel}
+                </span>
               </>
             )}
           </p>
-          <p className="t-stagger-line t-stagger-line--3 text-body-2-regular text-text-tertiary">
-            {allowedLabel} (max {formatFileSize(maxBytes)})
+          <p className="t-stagger-line t-stagger-line--3 text-caption-1-regular text-text-secondary">
+            {allowedLabel} · máx. {formatFileSize(maxBytes)}
           </p>
         </div>
       </div>

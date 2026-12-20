@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { usePollar } from "@pollar/react";
 import {
   RiCheckLine,
   RiGroupLine,
@@ -14,7 +16,16 @@ import { Input } from "@/components/base/input/input";
 import { ProgressBar } from "@/components/base/progress/progress";
 import { ButtonSpinner } from "@/components/base/spinner/spinner";
 import { CopAmount } from "@/components/institution/cop-amount";
-import { donateToCampaign } from "@/lib/campaign-store";
+import { DonorLogin } from "@/components/campaigns/donor-login";
+import { DonorWallet } from "@/components/campaigns/donor-wallet";
+import { useInstitutionSession } from "@/components/institution/institution-session-provider";
+import { useRefreshCampaigns } from "@/hooks/use-campaigns";
+import {
+  useChainTransaction,
+  type ChainStep,
+} from "@/hooks/use-chain-transaction";
+import { useUsdcBalance } from "@/hooks/use-usdc-balance";
+import { prepareDonation } from "@/lib/campaign-api";
 import {
   canDonateToCampaign,
   DONATION_PRESETS_COP,
@@ -25,8 +36,13 @@ import {
   validateDonationAmount,
   type Campaign,
 } from "@/lib/campaigns";
-import { waitForPaint } from "@/lib/wait-for-paint";
 import { cx } from "@/utils/cx";
+
+const STEP_LABEL: Record<ChainStep, string> = {
+  preparing: "Preparando tu aporte",
+  signing: "Esperando tu firma",
+  confirming: "Confirmando en la red",
+};
 
 export interface CampaignDonationCardProps {
   campaign: Campaign;
@@ -56,15 +72,27 @@ export function CampaignDonationCard({
       ? remainingCop.toLocaleString("es-CO")
       : "",
   );
+  const { getClient } = usePollar();
+  const { user } = useInstitutionSession();
+  const refreshCampaigns = useRefreshCampaigns();
+  const { run, step } = useChainTransaction();
+  const usdc = useUsdcBalance();
   const [donatedAmount, setDonatedAmount] = useState<number | null>(null);
+  const [confirmed, setConfirmed] = useState(true);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const pending = step !== null;
 
   const percentage = getFundingPercentage(campaign.raisedCop, campaign.goalCop);
   const canDonate = canDonateToCampaign(campaign);
+  const waitingEscrow =
+    campaign.status === "active" && !campaign.escrow && campaign.daysLeft > 0;
   const activeAmount = customMode ? parseCopInput(customInput) : selectedPreset;
   const amountError =
     activeAmount > 0 ? validateDonationAmount(campaign, activeAmount) : null;
+  const neededUsdc = campaign.escrow
+    ? activeAmount / campaign.escrow.copPerUsdc
+    : 0;
+  const missingFunds = usdc.balance !== null && usdc.balance < neededUsdc;
   const exceedsRemaining = activeAmount > remainingCop && remainingCop > 0;
   const visibleError = amountError ?? submitError;
 
@@ -76,20 +104,21 @@ export function CampaignDonationCard({
       return;
     }
 
-    setPending(true);
+    setSubmitError(null);
     try {
-      await waitForPaint();
-      donateToCampaign(campaign.id, activeAmount);
+      const result = await run(() =>
+        prepareDonation(getClient(), campaign.id, activeAmount),
+      );
+      setConfirmed(result === "confirmed");
       setDonatedAmount(activeAmount);
-      setSubmitError(null);
+      void usdc.refresh();
+      await refreshCampaigns();
     } catch (cause) {
       setSubmitError(
         cause instanceof Error
           ? cause.message
           : "No se pudo registrar el aporte.",
       );
-    } finally {
-      setPending(false);
     }
   }
 
@@ -143,7 +172,9 @@ export function CampaignDonationCard({
             <span>
               {remainingCop <= 0 && campaign.status === "active"
                 ? "Meta completada"
-                : "Campaña finalizada"}
+                : waitingEscrow
+                  ? "Por abrir"
+                  : "Campaña finalizada"}
             </span>
           )}
         </div>
@@ -160,8 +191,15 @@ export function CampaignDonationCard({
                 ¡Gracias por tu aporte!
               </span>
               <span className="text-caption-1-regular text-text-secondary">
-                Registramos {formatCurrencyCop(donatedAmount)} para{" "}
-                {campaign.institution.name}.
+                {confirmed
+                  ? `Tus ${formatCurrencyCop(donatedAmount)} ya están en el fondo protegido de ${campaign.institution.name}.`
+                  : `Enviamos tus ${formatCurrencyCop(donatedAmount)} y la red los está confirmando.`}{" "}
+                <Link
+                  href="/donaciones"
+                  className="rounded-sm text-caption-1-semibold text-accent-600 underline-offset-3 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+                >
+                  Ver mis donaciones
+                </Link>
               </span>
             </div>
           </div>
@@ -203,13 +241,16 @@ export function CampaignDonationCard({
             <span className="text-body-semibold text-text-primary">
               Elige tu aporte
             </span>
-            <span className="text-caption-1-medium text-text-tertiary">COP</span>
+            <span className="text-caption-1-medium text-text-tertiary">
+              COP
+            </span>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             {DONATION_PRESETS_COP.map((amount) => {
               const disabled = amount > remainingCop;
-              const selected = !customMode && selectedPreset === amount && !disabled;
+              const selected =
+                !customMode && selectedPreset === amount && !disabled;
               return (
                 <button
                   key={amount}
@@ -261,8 +302,16 @@ export function CampaignDonationCard({
                   setSubmitError(null);
                 }}
                 leadingAddon={
-                  <span className="text-body-medium text-text-secondary">$</span>
+                  <span className="select-none text-body-medium text-text-secondary">
+                    $
+                  </span>
                 }
+                trailingAddon={
+                  <span className="select-none text-caption-1-medium text-text-secondary">
+                    COP
+                  </span>
+                }
+                inputClassName="tabular-nums"
               />
               {exceedsRemaining ? (
                 <button
@@ -291,32 +340,59 @@ export function CampaignDonationCard({
           )}
 
           {!customMode && visibleError ? (
-            <p className="text-caption-1-medium text-text-error-primary" role="alert">
+            <p
+              className="text-caption-1-medium text-text-error-primary"
+              role="alert"
+            >
               {visibleError}
             </p>
           ) : null}
 
-          <Button
-            variant="primary"
-            className="w-full justify-center"
-            leadingIcon={pending ? ButtonSpinner : RiHeart3Line}
-            aria-busy={pending || undefined}
-            disabled={activeAmount <= 0 || Boolean(amountError)}
-            onClick={() => void handleDonate()}
-          >
-            {pending
-              ? "Registrando aporte"
-              : activeAmount > 0 && !amountError
-                ? `Donar ${formatCurrencyCop(activeAmount)}`
-                : "Ingresa un monto válido"}
-          </Button>
+          {user ? (
+            <>
+              <DonorWallet
+                address={usdc.address}
+                isExternal={usdc.isExternal}
+                needsActivation={usdc.needsActivation}
+                isActivating={usdc.isActivating}
+                error={usdc.error}
+                onActivate={usdc.activate}
+                balance={usdc.balance}
+                neededUsdc={amountError ? 0 : neededUsdc}
+                isLoading={usdc.isLoading}
+                onRefresh={() => void usdc.refresh()}
+              />
+              <Button
+                variant="primary"
+                className="w-full justify-center"
+                leadingIcon={pending ? ButtonSpinner : RiHeart3Line}
+                aria-busy={pending || undefined}
+                disabled={
+                  activeAmount <= 0 ||
+                  Boolean(amountError) ||
+                  !usdc.address ||
+                  usdc.needsActivation ||
+                  missingFunds
+                }
+                onClick={() => void handleDonate()}
+              >
+                {step
+                  ? STEP_LABEL[step]
+                  : activeAmount > 0 && !amountError
+                    ? `Donar ${formatCurrencyCop(activeAmount)}`
+                    : "Ingresa un monto válido"}
+              </Button>
+            </>
+          ) : (
+            <DonorLogin />
+          )}
 
           <p className="inline-flex items-center justify-center gap-1.5 text-center text-caption-1-regular text-text-tertiary">
             <RiShieldCheckLine
               className="size-3.5 shrink-0 text-accent-600"
               aria-hidden
             />
-            Respaldado por Sello Renova
+            Tu dinero queda protegido hasta que se cumpla cada entregable
           </p>
         </div>
       ) : (
@@ -324,7 +400,9 @@ export function CampaignDonationCard({
           <p className="text-body-regular text-text-secondary">
             {remainingCop <= 0 && campaign.status === "active"
               ? "Esta campaña ya completó el 100% de su meta presupuestada."
-              : "Esta campaña cerró su recaudo y ya no recibe donaciones."}
+              : waitingEscrow
+                ? "La organización está activando el fondo protegido. Muy pronto podrás donar."
+                : "Esta campaña cerró su recaudo y ya no recibe donaciones."}
             {campaign.evidence.length > 0
               ? " Puedes revisar la evidencia de cierre en la galería."
               : ""}

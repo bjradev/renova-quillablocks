@@ -97,7 +97,7 @@ export function TextField({
         {...props}
         data-input-size={size}
         className={cx(
-          "group flex h-max w-full flex-col items-start gap-1",
+          "group flex h-max w-full flex-col items-start gap-1.5",
           className,
         )}
       >
@@ -134,37 +134,34 @@ export interface InputBaseProps extends Omit<AriaInputProps, "size" | "className
 const inputStyles = sortCx({
   field: [
     "relative flex w-full items-center",
-    "rounded-2lg",
-    "bg-background-primary-default text-foreground-icon-tertiary",
-    "ring-2 ring-inset ring-border-button-default",
-    "transition-[background-color,box-shadow,color] duration-[var(--input-transition-ms)] ease",
+    "rounded-2lg border",
+    "bg-background-primary-default text-foreground-icon-secondary",
+    "transition-[background-color,border-color,box-shadow,color] duration-[var(--input-transition-ms)] ease",
   ].join(" "),
 
   fieldSize: {
-    medium: "p-2",                // 8px all sides → h auto = 36
-    small:  "h-8 px-1.5 py-2",    // 32 / 6 / 8
+    medium: "min-h-10 px-3 py-2",
+    small:  "h-8 px-2.5 py-1.5",
   },
 
-  // When a leadingAddon is present (Phone basic): tighten left padding.
+  // When a leadingAddon is present (Phone basic / currency prefix): tighten start padding.
   fieldWithAddonSize: {
-    medium: "h-9 ps-1 pe-2 py-2", // 36 / 4 / 8 / 8
-    small:  "h-8 ps-1 pe-1.5 py-2",
+    medium: "min-h-10 ps-2 pe-3 py-1.5",
+    small:  "h-8 ps-2 pe-2.5 py-1",
   },
 
   content: "flex w-full items-center gap-2 min-w-0",
-  leftSection: "flex flex-1 items-center gap-0.5 min-w-0",
+  leftSection: "flex flex-1 items-center gap-2 min-w-0",
 
   input: [
     "min-w-0 flex-1 bg-transparent border-0 outline-none p-0 m-0",
     "font-sans text-body-regular text-text-primary",
-    "placeholder:text-text-tertiary",
-    "focus:placeholder:text-text-primary",
+    "placeholder:text-text-placeholder",
     "disabled:text-input-disabled-text disabled:placeholder:text-input-disabled-text",
     "disabled:cursor-not-allowed",
-    "aria-invalid:placeholder:text-text-error-placeholder",
   ].join(" "),
 
-  icon: "size-5 shrink-0",
+  icon: "size-4 shrink-0",
 });
 
 /**
@@ -194,14 +191,21 @@ export function inputFieldClassName(
   return cx(
     inputStyles.field,
     hasAddon ? inputStyles.fieldWithAddonSize[size] : inputStyles.fieldSize[size],
-    // Hover: idle, no focus, no disabled, no invalid
-    isHovered && !isFocusWithin && !isDisabled && !isInvalid && "ring-border-button-hover",
-    // Focus wins over hover
-    isFocusWithin && !isDisabled && !isInvalid && "ring-border-button-active",
-    // Disabled
-    isDisabled && "bg-input-disabled-background text-input-disabled-foreground",
-    // Invalid
-    isInvalid && "bg-background-tertiary-error text-foreground-icon-error",
+    isDisabled
+      ? "border-border-button-default bg-input-disabled-background text-input-disabled-foreground shadow-none"
+      : isInvalid
+        ? cx(
+            "border-border-error-default text-foreground-icon-error shadow-2xs focus-within:ring-[3px] focus-within:ring-input-error-halo",
+            isFocusWithin && "ring-[3px] ring-input-error-halo",
+          )
+        : cx(
+            isFocusWithin
+              ? "border-border-input-focus ring-[3px] ring-input-focus-halo"
+              : isHovered
+                ? "border-border-input-hover shadow-2xs"
+                : "border-border-input-default shadow-2xs",
+            "focus-within:border-border-input-focus focus-within:ring-[3px] focus-within:ring-input-focus-halo",
+          ),
   );
 }
 
@@ -238,7 +242,7 @@ export function InputBase({
             ref={ref}
             {...inputProps}
             // Align to the field's start even when email/URL values use LTR.
-            className={cx(inputStyles.input, direction === "rtl" ? "pr-1 text-right" : "pl-1 text-left", ctx.inputClassName, className)}
+            className={cx(inputStyles.input, direction === "rtl" ? "text-right" : "text-left", ctx.inputClassName, className)}
           />
         </div>
         {trailingAddon ?? (Trailing ? (
@@ -269,6 +273,8 @@ export interface InputProps
     > {
   label?: ReactNode;
   hint?: ReactNode;
+  /** Show `(opcional)` next to the label when the field is not required. */
+  optional?: boolean;
   /**
    * Shown in place of `hint` while the field is invalid, through React Aria's
    * FieldError: the error-message slot the input is described by. Pass a
@@ -287,6 +293,7 @@ export interface InputProps
 export function Input({
   label,
   hint,
+  optional,
   errorMessage,
   tooltip,
   placeholder,
@@ -317,6 +324,7 @@ export function Input({
           {label && (
             <Label
               isRequired={isRequired}
+              optional={optional}
               isInvalid={isInvalid}
               tooltip={tooltip}
             >

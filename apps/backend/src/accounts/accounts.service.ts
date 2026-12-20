@@ -7,8 +7,9 @@ import {
   InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { PollarIdentity } from '../auth/pollar.service.js';
-import { STELLAR_NETWORK } from '../config/env.js';
+import { STELLAR_NETWORK, type Env } from '../config/env.js';
 import { DATABASE, type DatabaseClient } from '../database/database.module.js';
 import {
   sessionSchema,
@@ -22,7 +23,10 @@ const UNIQUE_VIOLATION = '23505';
 export class AccountsService {
   private readonly logger = new Logger(AccountsService.name);
 
-  constructor(@Inject(DATABASE) private readonly db: DatabaseClient) {}
+  constructor(
+    @Inject(DATABASE) private readonly db: DatabaseClient,
+    private readonly config: ConfigService<Env, true>,
+  ) {}
 
   /** Crea la cuenta la primera vez y la actualiza en las siguientes. */
   async openSession(identity: PollarIdentity): Promise<Session> {
@@ -50,7 +54,10 @@ export class AccountsService {
     if (session.disabled) {
       throw new ForbiddenException('Esta cuenta está desactivada.');
     }
-    return session;
+    return {
+      ...session,
+      kycRequired: this.config.get('KYC_REQUIRED', { infer: true }),
+    };
   }
 
   async registerInstitution(
@@ -83,6 +90,25 @@ export class AccountsService {
     if (error) throw this.unexpected('register_institution', error);
 
     return this.openSession(identity);
+  }
+
+  /** La persona y su organización, o un 403 si todavía no registró ninguna. */
+  async requireInstitution(identity: PollarIdentity) {
+    const { id, institution } = await this.openSession(identity);
+    if (!institution) {
+      throw new ForbiddenException('Primero registra tu organización.');
+    }
+    return { userId: id, institutionId: institution.id };
+  }
+
+  async requireSuperAdmin(identity: PollarIdentity) {
+    const { id, isSuperAdmin } = await this.openSession(identity);
+    if (!isSuperAdmin) {
+      throw new ForbiddenException(
+        'Solo el equipo de Renova puede hacer esto.',
+      );
+    }
+    return { userId: id };
   }
 
   private unexpected(

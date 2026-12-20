@@ -1,32 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import {
-  RiDeleteBinLine,
-  RiFileTextLine,
-  RiSendPlaneLine,
-} from "@remixicon/react";
+import { usePollar } from "@pollar/react";
+import { RiFileTextLine, RiSendPlaneLine } from "@remixicon/react";
 import { Chip } from "@/components/base/badges/chip";
 import { Button } from "@/components/base/buttons/button";
 import { formatFileSize } from "@/components/base/file-upload/file-upload";
+import { FormAlert } from "@/components/base/form/form-alert";
+import { Label } from "@/components/base/input/label";
 import { ButtonSpinner } from "@/components/base/spinner/spinner";
 import { Textarea } from "@/components/base/textarea/textarea";
-import { InstitutionCampaignFileUpload } from "@/components/institution/institution-campaign-file-upload";
-import {
-  submitCampaignAppeal,
-  submitCampaignDocumentationResponse,
-} from "@/lib/campaign-store";
+import { InstitutionDocumentUpload } from "@/components/institution/institution-document-upload";
+import { useRefreshCampaigns } from "@/hooks/use-campaigns";
+import { respondCampaignReview, type StoredFile } from "@/lib/campaign-api";
 import {
   formatActivityDate,
   type CampaignReviewResponse,
 } from "@/lib/campaigns";
-import { waitForPaint } from "@/lib/wait-for-paint";
-
-interface QueuedFile {
-  id: string;
-  name: string;
-  size: number;
-}
 
 function formatTimestamp(iso: string): string {
   const date = new Date(iso);
@@ -106,47 +96,31 @@ export function InstitutionCampaignReviewForm({
   onCancel?: () => void;
   onSubmitted?: () => void;
 }) {
+  const { getClient } = usePollar();
+  const refreshCampaigns = useRefreshCampaigns();
   const [message, setMessage] = useState("");
-  const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>([]);
+  const [files, setFiles] = useState<StoredFile[]>([]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isDocs = mode === "documentation";
 
-  function addFile(file: File) {
-    setQueuedFiles((prev) => [
-      ...prev,
-      {
-        id: `${file.name}-${Date.now()}-${prev.length}`,
-        name: file.name,
-        size: file.size,
-      },
-    ]);
-    setError(null);
-  }
-
-  function removeFile(id: string) {
-    setQueuedFiles((prev) => prev.filter((item) => item.id !== id));
-  }
-
   async function handleSubmit() {
     if (pending) return;
+    if (!message.trim() && (!isDocs || files.length === 0)) {
+      setError(
+        isDocs
+          ? "Adjunta al menos un documento o escribe una respuesta."
+          : "Escribe los argumentos de tu apelación antes de enviarla.",
+      );
+      return;
+    }
     setPending(true);
     try {
-      await waitForPaint();
-      if (isDocs) {
-        submitCampaignDocumentationResponse(campaignId, {
-          message,
-          files: queuedFiles,
-        });
-      } else {
-        submitCampaignAppeal(campaignId, {
-          message,
-          files: queuedFiles,
-        });
-      }
-      setMessage("");
-      setQueuedFiles([]);
-      setError(null);
+      await respondCampaignReview(getClient(), campaignId, {
+        message: message.trim() || "Se adjunta la documentación solicitada.",
+        fileIds: files.map((file) => file.id),
+      });
+      await refreshCampaigns();
       onSubmitted?.();
     } catch (cause) {
       setError(
@@ -160,7 +134,7 @@ export function InstitutionCampaignReviewForm({
   }
 
   return (
-    <div className="flex flex-col gap-4 border-t border-separator-border pt-4">
+    <div className="flex flex-col gap-5 border-t border-dashed border-separator-border pt-5">
       <Textarea
         label={
           isDocs
@@ -173,6 +147,8 @@ export function InstitutionCampaignReviewForm({
             : "Describe por qué debería reconsiderarse esta decisión y qué respaldos aportan..."
         }
         rows={3}
+        autoResize
+        maxRows={8}
         maxLength={600}
         showCount
         value={message}
@@ -183,54 +159,26 @@ export function InstitutionCampaignReviewForm({
       />
 
       <div className="flex flex-col gap-2">
-        <p className="text-body-medium text-text-primary">
+        <Label optional={!isDocs}>
           {isDocs
             ? "Adjuntar documentación faltante"
-            : "Adjuntar soportes de respaldo (opcional)"}
-        </p>
-        <InstitutionCampaignFileUpload
-          onUploadComplete={addFile}
-          dropLabel="Arrastra los archivos o"
-          selectLabel="elígelos aquí"
+            : "Adjuntar soportes de respaldo"}
+        </Label>
+        <InstitutionDocumentUpload
+          files={files}
+          onAdd={(file) => {
+            setFiles((current) => [...current, file]);
+            setError(null);
+          }}
+          onRemove={(id) =>
+            setFiles((current) => current.filter((item) => item.id !== id))
+          }
         />
-        {queuedFiles.length > 0 ? (
-          <ul className="flex flex-col gap-1.5 pt-1">
-            {queuedFiles.map((file) => (
-              <li
-                key={file.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-border-button-default bg-background-secondary-default px-3 py-2"
-              >
-                <span className="flex min-w-0 items-center gap-2 text-body-2-medium text-text-primary">
-                  <RiFileTextLine
-                    className="size-4 shrink-0 text-foreground-icon-secondary"
-                    aria-hidden
-                  />
-                  <span className="truncate">{file.name}</span>
-                  <span className="shrink-0 text-caption-1-medium text-text-tertiary">
-                    {formatFileSize(file.size)}
-                  </span>
-                </span>
-                <Button
-                  variant="secondary"
-                  size="xs"
-                  iconOnly
-                  leadingIcon={RiDeleteBinLine}
-                  aria-label={`Quitar ${file.name}`}
-                  onClick={() => removeFile(file.id)}
-                />
-              </li>
-            ))}
-          </ul>
-        ) : null}
       </div>
 
-      {error ? (
-        <p className="text-body-regular text-text-error-primary" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {error ? <FormAlert message={error} /> : null}
 
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
         {onCancel ? (
           <Button variant="secondary" disabled={pending} onClick={onCancel}>
             Cancelar

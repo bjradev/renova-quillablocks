@@ -5,7 +5,16 @@ import { RiCopperCoinLine, RiHandCoinLine } from "@remixicon/react";
 import { StatCards, type Stat } from "@/components/application/dashboard/stat-cards";
 import { PageBones } from "@/components/loading/page-bones";
 import { InstitutionAffiliateProductCard } from "@/components/institution/institution-affiliate-product-card";
-import { AFFILIATE_PRODUCTS } from "@/lib/institution-points";
+import type { AffiliateProduct } from "@/lib/institution-points";
+
+const FIXTURE_PRODUCTS: AffiliateProduct[] = [1, 2, 3].map((index) => ({
+  id: `producto-${index}`,
+  name: "Informe de trazabilidad",
+  partner: "Aliado Renova",
+  description: "Informe de evidencias y uso de fondos para rendir cuentas.",
+  pointsCost: 8_000,
+  category: "trazabilidad",
+}));
 
 const FIXTURE_STATS: Stat[] = [
   {
@@ -35,7 +44,7 @@ function PanelPointsFixture() {
       </div>
       <StatCards stats={FIXTURE_STATS} columns={2} />
       <ul className="overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default">
-        {AFFILIATE_PRODUCTS.slice(0, 3).map((product) => (
+        {FIXTURE_PRODUCTS.map((product) => (
           <InstitutionAffiliateProductCard
             key={product.id}
             product={product}

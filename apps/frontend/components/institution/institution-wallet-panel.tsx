@@ -8,7 +8,7 @@ import { Tooltip, TooltipTrigger } from "@/components/base/tooltip/tooltip";
 import { CopAmount } from "@/components/institution/cop-amount";
 import { InstitutionWalletMovementRow } from "@/components/institution/institution-wallet-movement-row";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
-import { useInstitutionCampaigns } from "@/hooks/use-campaign-store";
+import { useInstitutionCampaigns } from "@/hooks/use-campaigns";
 import { formatCurrencyCop } from "@/lib/campaigns";
 import {
   COP_PER_USDC,
@@ -21,7 +21,7 @@ import { cx } from "@/utils/cx";
 
 export function InstitutionWalletPanel() {
   const { account } = useInstitutionSession();
-  const institutionCampaigns = useInstitutionCampaigns(account?.id ?? "");
+  const { campaigns: institutionCampaigns } = useInstitutionCampaigns();
   const [currency, setCurrency] = useState<WalletCurrency>("USDC");
 
   if (!account) return null;

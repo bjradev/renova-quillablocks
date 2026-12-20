@@ -1,15 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "boneyard-js/react";
 import { RiArrowRightLine } from "@remixicon/react";
 import { ButtonLink } from "@/components/base/buttons/button";
 import { CampaignBentoGrid } from "@/components/home/campaign-bento-grid";
-import { usePublicCampaigns } from "@/hooks/use-campaign-store";
-import { INITIAL_CAMPAIGNS } from "@/lib/campaign-seed";
-import { fetchCampaigns } from "@/lib/campaign-store";
+import { LoadError } from "@/components/campaigns/load-error";
+import { usePublicCampaigns } from "@/hooks/use-campaigns";
 import { isActiveCampaign, type Campaign } from "@/lib/campaigns";
+import { INSTITUTION_SEED_CAMPAIGNS } from "@/lib/institution-campaign-seed";
 
 const NOOP = () => {};
 const HOME_CAMPAIGN_LIMIT = 6;
@@ -40,19 +39,12 @@ export interface CampaignsSectionProps {
 }
 
 export function CampaignsSection({ onSelectCampaign }: CampaignsSectionProps) {
-  const liveCampaigns = usePublicCampaigns();
-
-  const { data, isPending, isFetching } = useQuery({
-    queryKey: ["campaigns"],
-    queryFn: fetchCampaigns,
-  });
-
-  const isLoading = isPending || isFetching;
+  const { campaigns, isLoading, error, refetch } = usePublicCampaigns();
   const activeCampaigns = useMemo(
-    () => previewCampaigns(data ? liveCampaigns : []),
-    [data, liveCampaigns],
+    () => previewCampaigns(campaigns),
+    [campaigns],
   );
-  const fixtureCampaigns = previewCampaigns(INITIAL_CAMPAIGNS);
+  const fixtureCampaigns = previewCampaigns(INSTITUTION_SEED_CAMPAIGNS);
 
   return (
     <section id="campanas" aria-labelledby="campaigns-heading" className="flex flex-col gap-5">
@@ -90,7 +82,9 @@ export function CampaignsSection({ onSelectCampaign }: CampaignsSectionProps) {
           />
         }
       >
-        {activeCampaigns.length > 0 ? (
+        {error ? (
+          <LoadError message={error} onRetry={() => void refetch()} />
+        ) : activeCampaigns.length > 0 ? (
           <CampaignBentoGrid
             campaigns={activeCampaigns}
             highlightFirst={activeCampaigns.length > 1}

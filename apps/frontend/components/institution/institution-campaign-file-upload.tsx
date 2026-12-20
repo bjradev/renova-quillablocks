@@ -2,6 +2,9 @@
 
 import { FileUpload } from "@/components/base/file-upload/file-upload";
 
+/** El mismo límite del backend. */
+const MAX_BYTES = 8 * 1024 * 1024;
+
 export function InstitutionCampaignFileUpload({
   onUploadComplete,
   allowedExtensions,
@@ -15,6 +18,7 @@ export function InstitutionCampaignFileUpload({
 }) {
   return (
     <FileUpload
+      maxBytes={MAX_BYTES}
       onUploadComplete={onUploadComplete}
       allowedExtensions={allowedExtensions}
       dropLabel={dropLabel}

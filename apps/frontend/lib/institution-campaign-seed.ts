@@ -1,8 +1,9 @@
 import {
-  deliverables,
   money,
   type Campaign,
+  type CampaignEvidence,
   type CampaignInstitution,
+  type CampaignMoneyItem,
 } from "@/lib/campaigns";
 
 const MANGROVE_INSTITUTION: CampaignInstitution = {
@@ -12,7 +13,21 @@ const MANGROVE_INSTITUTION: CampaignInstitution = {
   verifiedAt: "Sello Renova · Verificada 2026",
 };
 
-export const INSTITUTION_SEED_CAMPAIGNS: Campaign[] = [
+type CampaignFixture = Omit<
+  Campaign,
+  | "paymentMilestones"
+  | "escrow"
+  | "donations"
+  | "evidence"
+  | "departmentCode"
+  | "municipalityCode"
+  | "address"
+> & {
+  paymentMilestones: CampaignMoneyItem[];
+  evidence: Omit<CampaignEvidence, "milestoneId">[];
+};
+
+const FIXTURES: CampaignFixture[] = [
   {
     id: "manglar-cienaga",
     institutionId: "inst-manglar-vivo",
@@ -20,12 +35,6 @@ export const INSTITUTION_SEED_CAMPAIGNS: Campaign[] = [
     summary:
       "Siembra comunitaria de mangle rojo y recuperación de borde hídrico con familias pescadoras de la Ciénaga Grande.",
     location: "Ciénaga Grande, Magdalena",
-    impactHighlight: "40 ha de manglar restauradas",
-    impactMilestones: [
-      "12,000 plántulas de mangle rojo sembradas",
-      "Vivero comunitario en operación",
-      "Brigadas locales de mantenimiento hídrico",
-    ],
     imageUrl:
       "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80",
     imageAlt: "Manglar y vegetación costera",
@@ -39,11 +48,6 @@ export const INSTITUTION_SEED_CAMPAIGNS: Campaign[] = [
       ["Plántulas y vivero comunitario", 64_000_000],
       ["Jornales de siembra y mantenimiento", 40_000_000],
       ["Logística y seguimiento", 24_000_000],
-    ]),
-    deliverables: deliverables("mv-manglar-del", [
-      "12,000 plántulas de mangle rojo sembradas",
-      "Vivero comunitario en operación",
-      "Brigadas locales de mantenimiento hídrico",
     ]),
     paymentMilestones: money("mv-manglar-pay", [
       ["Vivero listo y primera siembra", 64_000_000],
@@ -61,12 +65,6 @@ export const INSTITUTION_SEED_CAMPAIGNS: Campaign[] = [
     summary:
       "Montaje de un vivero comunitario para abastecer jornadas de siembra y formar a jóvenes locales.",
     location: "Ciénaga Grande, Magdalena",
-    impactHighlight: "8,000 plántulas producidas",
-    impactMilestones: [
-      "Vivero comunitario construido y en operación",
-      "8,000 plántulas de mangle rojo producidas",
-      "Formación de 20 jóvenes locales",
-    ],
     imageUrl:
       "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1000&q=80",
     imageAlt: "Paisaje natural con vegetación y luz solar",
@@ -80,11 +78,6 @@ export const INSTITUTION_SEED_CAMPAIGNS: Campaign[] = [
       ["Infraestructura del vivero", 30_000_000],
       ["Insumos y plántulas madre", 18_000_000],
       ["Formación comunitaria", 12_000_000],
-    ]),
-    deliverables: deliverables("mv-vivero-del", [
-      "Vivero comunitario construido y en operación",
-      "8,000 plántulas de mangle rojo producidas",
-      "Formación de 20 jóvenes locales",
     ]),
     paymentMilestones: money("mv-vivero-pay", [
       ["Vivero construido", 30_000_000],
@@ -102,12 +95,6 @@ export const INSTITUTION_SEED_CAMPAIGNS: Campaign[] = [
     summary:
       "Limpieza y reapertura de caños para recuperar el flujo de agua y oxígeno hacia el manglar.",
     location: "Ciénaga Grande, Magdalena",
-    impactHighlight: "3 caños hídricos reabiertos",
-    impactMilestones: [
-      "Diagnóstico comunitario de 3 caños priorizados",
-      "Reapertura y limpieza de canales",
-      "Monitoreo de flujo y fauna asociada",
-    ],
     imageUrl:
       "https://images.unsplash.com/photo-1437482078695-73f5ca6c96e2?auto=format&fit=crop&w=1000&q=80",
     imageAlt: "Canal de agua entre vegetación",
@@ -121,11 +108,6 @@ export const INSTITUTION_SEED_CAMPAIGNS: Campaign[] = [
       ["Maquinaria y jornales de limpieza", 36_000_000],
       ["Monitoreo hídrico", 20_000_000],
       ["Socialización comunitaria", 16_000_000],
-    ]),
-    deliverables: deliverables("mv-canos-del", [
-      "Diagnóstico comunitario de 3 caños priorizados",
-      "Reapertura y limpieza de canales",
-      "Monitoreo de flujo y fauna asociada",
     ]),
     paymentMilestones: money("mv-canos-pay", [
       ["Diagnóstico y apertura inicial", 36_000_000],
@@ -143,13 +125,6 @@ export const INSTITUTION_SEED_CAMPAIGNS: Campaign[] = [
     summary:
       "Construcción de una pasarela comunitaria en madera certificada para educación ambiental y recorridos guiados por pescadores locales.",
     location: "Tasajera, Magdalena",
-    activityDate: "2027-02-18",
-    impactHighlight: "650 metros de sendero interpretativo comunitario",
-    impactMilestones: [
-      "Diseño técnico y señalización educativa en 6 estaciones",
-      "Pasarela elevada construida con mano de obra local",
-      "12 guías comunitarios certificados en ecoturismo",
-    ],
     imageUrl:
       "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=80",
     imageAlt: "Sendero natural entre vegetación costera",
@@ -163,11 +138,6 @@ export const INSTITUTION_SEED_CAMPAIGNS: Campaign[] = [
       ["Madera certificada y pilotes", 24_000_000],
       ["Mano de obra comunitaria", 14_000_000],
       ["Señalización y formación de guías", 10_000_000],
-    ]),
-    deliverables: deliverables("mv-sendero-del", [
-      "Pasarela elevada de 650 metros instalada y señalizada",
-      "6 estaciones educativas sobre ecosistemas de manglar",
-      "12 guías locales formados para operación sostenible",
     ]),
     paymentMilestones: money("mv-sendero-pay", [
       ["Compra de materiales certificados", 24_000_000],
@@ -214,13 +184,6 @@ export const INSTITUTION_SEED_CAMPAIGNS: Campaign[] = [
     summary:
       "Compra de sensores multiparámetro y capacitación técnica para medir salinidad y oxígeno disuelto en los caños de la Ciénaga.",
     location: "Pueblo Viejo, Magdalena",
-    activityDate: "2027-03-05",
-    impactHighlight: "10 puntos de muestreo semanal automatizados",
-    impactMilestones: [
-      "Instalación de 10 sensores de salinidad y oxígeno",
-      "Tablero abierto con mediciones semanales",
-      "Equipo local de 8 jóvenes entrenados en muestreo",
-    ],
     imageUrl:
       "https://images.unsplash.com/photo-1437482078695-73f5ca6c96e2?auto=format&fit=crop&w=1000&q=80",
     imageAlt: "Cuerpo de agua rodeado de manglar",
@@ -234,11 +197,6 @@ export const INSTITUTION_SEED_CAMPAIGNS: Campaign[] = [
       ["Sensores multiparámetro e importación", 51_000_000],
       ["Mantenimiento y calibración anual", 20_400_000],
       ["Capacitación técnica comunitaria", 13_600_000],
-    ]),
-    deliverables: deliverables("mv-lab-del", [
-      "10 estaciones de medición calibradas y en operación",
-      "Protocolo de monitoreo comunitario publicado",
-      "8 técnicos locales formados en calibración y registro",
     ]),
     paymentMilestones: money("mv-lab-pay", [
       ["Adquisición de equipos", 51_000_000],
@@ -285,13 +243,6 @@ export const INSTITUTION_SEED_CAMPAIGNS: Campaign[] = [
     summary:
       "Siembra piloto de sustratos naturales para restablecer colonias de ostras que mejoren la calidad del agua en la zona estuarina.",
     location: "Ciénaga Grande, Magdalena",
-    activityDate: "2027-01-22",
-    impactHighlight: "4 hectáreas de sustrato estuarino recuperadas",
-    impactMilestones: [
-      "Instalación de colectores biodegradables en 4 zonas",
-      "Monitoreo de fijación larval durante 6 meses",
-      "Acuerdos de veda temporal con pescadores",
-    ],
     imageUrl:
       "https://images.unsplash.com/photo-1546026423-cc4642628d2b?auto=format&fit=crop&w=1000&q=80",
     imageAlt: "Ecosistema marino costero",
@@ -305,11 +256,6 @@ export const INSTITUTION_SEED_CAMPAIGNS: Campaign[] = [
       ["Colectores biodegradables y transporte", 27_000_000],
       ["Jornales y acuerdos de veda", 16_200_000],
       ["Seguimiento biológico", 10_800_000],
-    ]),
-    deliverables: deliverables("mv-ostras-del", [
-      "4 hectáreas con colectores biodegradables instalados",
-      "Acuerdos de veda firmados con 3 asociaciones pesqueras",
-      "Informe semestral de fijación y calidad del agua",
     ]),
     paymentMilestones: money("mv-ostras-pay", [
       ["Despliegue de colectores", 27_000_000],
@@ -328,3 +274,26 @@ export const INSTITUTION_SEED_CAMPAIGNS: Campaign[] = [
     },
   },
 ];
+
+/** Solo da forma a los esqueletos de carga. Las campañas reales vienen de la base de datos. */
+export const INSTITUTION_SEED_CAMPAIGNS: Campaign[] = FIXTURES.map(
+  (campaign) => ({
+    ...campaign,
+    departmentCode: null,
+    municipalityCode: null,
+    address: null,
+    escrow: null,
+    donations: [],
+    evidence: [],
+    paymentMilestones: campaign.paymentMilestones.map((milestone) => ({
+      ...milestone,
+      amountUsdc: null,
+      status: "pending",
+      isFunded: false,
+      evidenceTxHash: null,
+      releaseTxHash: null,
+      releasedAt: null,
+      reviewNotes: null,
+    })),
+  }),
+);

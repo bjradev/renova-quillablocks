@@ -1,6 +1,9 @@
 import type { PollarClient } from "@pollar/core";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+
+const OFFLINE_MESSAGE =
+  "No pudimos conectar con Renova. Revisa tu conexión e inténtalo de nuevo.";
 
 export class ApiError extends Error {
   constructor(
@@ -16,38 +19,38 @@ function getAccessToken(client: PollarClient) {
   return auth.step === "authenticated" ? auth.session.token.accessToken : null;
 }
 
-async function send(client: PollarClient, path: string, body: unknown) {
+type ApiMethod = "GET" | "POST" | "PUT" | "DELETE";
+
+async function send(
+  client: PollarClient,
+  method: ApiMethod,
+  path: string,
+  body: unknown,
+) {
   const token = getAccessToken(client);
   if (!token) throw new ApiError("Inicia sesión para continuar.", 401);
   try {
     return await fetch(`${API_URL}${path}`, {
-      method: "POST",
+      method,
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+        // Con archivos, el navegador pone el tipo y su separador.
+        ...(body instanceof FormData
+          ? {}
+          : { "Content-Type": "application/json" }),
       },
-      body: JSON.stringify(body ?? {}),
+      ...(method === "GET"
+        ? {}
+        : {
+            body: body instanceof FormData ? body : JSON.stringify(body ?? {}),
+          }),
     });
   } catch {
-    throw new ApiError(
-      "No pudimos conectar con Renova. Revisa tu conexión e inténtalo de nuevo.",
-      0,
-    );
+    throw new ApiError(OFFLINE_MESSAGE, 0);
   }
 }
 
-/** Llama al backend con la sesión de Pollar. Si el token venció, lo renueva una vez. */
-export async function postToApi<T>(
-  client: PollarClient,
-  path: string,
-  body?: unknown,
-): Promise<T> {
-  let response = await send(client, path, body);
-  if (response.status === 401) {
-    await client.refresh().catch(() => undefined);
-    response = await send(client, path, body);
-  }
-
+async function readResponse<T>(response: Response): Promise<T> {
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const message =
@@ -57,4 +60,46 @@ export async function postToApi<T>(
     throw new ApiError(message, response.status);
   }
   return data as T;
+}
+
+/** Lecturas públicas: no necesitan sesión. */
+export async function getPublic<T>(path: string): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`);
+  } catch {
+    throw new ApiError(OFFLINE_MESSAGE, 0);
+  }
+  return readResponse<T>(response);
+}
+
+/** Llama al backend con la sesión de Pollar. Si el token venció, lo renueva una vez. */
+async function callApi<T>(
+  client: PollarClient,
+  method: ApiMethod,
+  path: string,
+  body?: unknown,
+): Promise<T> {
+  let response = await send(client, method, path, body);
+  if (response.status === 401) {
+    await client.refresh().catch(() => undefined);
+    response = await send(client, method, path, body);
+  }
+  return readResponse<T>(response);
+}
+
+export function getFromApi<T>(client: PollarClient, path: string) {
+  return callApi<T>(client, "GET", path);
+}
+
+export function deleteFromApi(client: PollarClient, path: string) {
+  return callApi<null>(client, "DELETE", path);
+}
+
+export function postToApi<T>(client: PollarClient, path: string, body?: unknown) {
+  return callApi<T>(client, "POST", path, body);
+}
+
+export function putToApi<T>(client: PollarClient, path: string, body?: unknown) {
+  return callApi<T>(client, "PUT", path, body);
 }

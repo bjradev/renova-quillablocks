@@ -6,17 +6,19 @@ import { InstitutionCampaignList } from "@/components/institution/institution-ca
 import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import { PanelCampaignsLoading } from "@/components/loading/panel-campaigns-loading";
-import {
-  useCampaignStoreReady,
-  useInstitutionCampaigns,
-} from "@/hooks/use-campaign-store";
+import { LoadError } from "@/components/campaigns/load-error";
+import { useInstitutionCampaigns } from "@/hooks/use-campaigns";
 import { usePageReady } from "@/hooks/use-page-ready";
 
 export function InstitutionCampaigns() {
   const { ready, account } = useInstitutionSession();
-  const storeReady = useCampaignStoreReady();
-  const pageReady = usePageReady(ready && storeReady);
-  const campaigns = useInstitutionCampaigns(account?.id ?? "");
+  const {
+    campaigns,
+    ready: campaignsReady,
+    error,
+    refetch,
+  } = useInstitutionCampaigns();
+  const pageReady = usePageReady(ready && campaignsReady);
   if (!account) return <PanelCampaignsLoading loading />;
 
   const approved = account.status === "approved";
@@ -37,7 +39,9 @@ export function InstitutionCampaigns() {
           </ButtonLink>
         ) : null}
       </div>
-      {approved ? (
+      {error ? (
+        <LoadError message={error} onRetry={() => void refetch()} />
+      ) : approved ? (
         <InstitutionCampaignList campaigns={campaigns} />
       ) : (
         <InstitutionLockedNotice

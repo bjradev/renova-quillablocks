@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { usePollar } from "@pollar/react";
 import {
   RiDeleteBinLine,
   RiEditLine,
@@ -17,8 +18,8 @@ import {
 } from "@/components/base/dropdown/dropdown";
 import { AlertDialog } from "@/components/base/modal/modal";
 import { Tooltip, TooltipTrigger } from "@/components/base/tooltip/tooltip";
-import { useInstitutionSession } from "@/components/institution/institution-session-provider";
-import { deleteCampaignDraft } from "@/lib/campaign-store";
+import { useRefreshCampaigns } from "@/hooks/use-campaigns";
+import { deleteCampaignDraft } from "@/lib/campaign-api";
 import type { Campaign } from "@/lib/campaigns";
 import { cx } from "@/utils/cx";
 
@@ -28,7 +29,8 @@ export function InstitutionCampaignRowActions({
   campaign: Campaign;
 }) {
   const router = useRouter();
-  const { account } = useInstitutionSession();
+  const { getClient } = usePollar();
+  const refreshCampaigns = useRefreshCampaigns();
   const [menuOpen, setMenuOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const isDraft = campaign.status === "draft";
@@ -109,9 +111,9 @@ export function InstitutionCampaignRowActions({
         description={`“${campaign.title}” se quitará de tus campañas. Esta acción no se puede deshacer.`}
         confirmLabel="Eliminar borrador"
         cancelLabel="Cancelar"
-        onConfirm={() => {
-          if (!account) throw new Error("Inicia sesión para eliminar el borrador.");
-          deleteCampaignDraft(account.id, campaign.id);
+        onConfirm={async () => {
+          await deleteCampaignDraft(getClient(), campaign.id);
+          await refreshCampaigns();
         }}
       />
     </>

@@ -68,7 +68,6 @@ export function CampaignBudgetChart({ campaign }: { campaign: Campaign }) {
       formatCompactValue={formatCompactCop}
       delta={`${stages.length} rubros`}
       deltaColor="lime"
-      subtitle={campaign.impactHighlight}
       stages={stages}
       selectedId={selectedId}
       onSelectStage={(id) =>

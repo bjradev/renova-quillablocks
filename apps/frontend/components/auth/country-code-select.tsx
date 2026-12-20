@@ -48,7 +48,7 @@ export function CountryCodeSelect({
       }}
       onBlur={onBlur}
       size="sm"
-      triggerClassName="h-7 rounded-lg border-0 bg-transparent px-1.5 py-1 shadow-none"
+      triggerClassName="h-7 rounded-lg border-0 bg-transparent px-1.5 py-1 shadow-none hover:bg-background-secondary-default focus-visible:ring-0"
       popoverClassName="w-[220px]"
       renderValue={() => (
         <>

@@ -9,24 +9,37 @@ import {
   RiPlayLine,
   RiShieldCheckLine,
 } from "@remixicon/react";
-import { Avatar } from "@/components/base/avatar/avatar";
 import { Button, ButtonLink } from "@/components/base/buttons/button";
 import { Chip } from "@/components/base/badges/chip";
 import { StatusDot } from "@/components/base/badges/status-dot";
 import { RenovaLogo } from "@/components/brand/renova-logo";
 import { CopAmount } from "@/components/institution/cop-amount";
-import { PLATFORM_IMPACT_METRICS } from "@/lib/campaign-seed";
-
-const DONOR_AVATARS = [
-  { initials: "M", color: "lime" as const },
-  { initials: "J", color: "blue" as const },
-  { initials: "A", color: "pink" as const },
-  { initials: "S", color: "neutral" as const },
-];
+import { usePlatformStats } from "@/hooks/use-campaigns";
 
 export function HeroBento() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPaused, setIsPaused] = useState(false);
+  const stats = usePlatformStats();
+  const metrics = [
+    {
+      label: "Donado a campañas",
+      value: stats ? <CopAmount amount={stats.raisedCop} /> : "—",
+      detail: "Cada aporte confirmado en la red Stellar",
+      icon: RiEarthLine,
+    },
+    {
+      label: "Personas que han donado",
+      value: stats ? stats.donorsCount.toLocaleString("es-CO") : "—",
+      detail: "Comunidad respaldando causas reales",
+      icon: RiHeart3Line,
+    },
+    {
+      label: "Organizaciones con Sello Renova",
+      value: stats ? stats.sealedInstitutions.toLocaleString("es-CO") : "—",
+      detail: "Formadas y verificadas por Renova",
+      icon: RiShieldCheckLine,
+    },
+  ];
 
   useEffect(() => {
     const video = videoRef.current;
@@ -100,36 +113,13 @@ export function HeroBento() {
                 Explorar campañas
               </ButtonLink>
             </div>
-
-            <div className="inline-flex w-fit items-center gap-3 rounded-2xl border border-border-button-default bg-background-primary-default/90 px-3.5 py-2.5 backdrop-blur-md">
-              <div className="flex -space-x-2">
-                {DONOR_AVATARS.map((donor) => (
-                  <Avatar
-                    key={donor.initials}
-                    size="sm"
-                    color={donor.color}
-                    initials={donor.initials}
-                    className="ring-2 ring-background-primary-default"
-                  />
-                ))}
-              </div>
-              <div className="flex flex-col">
-                <span className="text-body-semibold text-text-primary tabular-nums">
-                  +2,200 donantes
-                </span>
-                <span className="text-caption-1-regular text-text-secondary">
-                  respaldando causas con Sello Renova
-                </span>
-              </div>
-            </div>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
-        {PLATFORM_IMPACT_METRICS.map((metric, index) => {
-          const Icon =
-            index === 0 ? RiEarthLine : index === 1 ? RiHeart3Line : RiShieldCheckLine;
+        {metrics.map((metric) => {
+          const Icon = metric.icon;
 
           return (
             <div
@@ -141,11 +131,7 @@ export function HeroBento() {
                   {metric.label}
                 </span>
                 <span className="text-title-1-semibold text-text-primary tabular-nums">
-                  {"amountCop" in metric ? (
-                    <CopAmount amount={metric.amountCop} />
-                  ) : (
-                    metric.value
-                  )}
+                  {metric.value}
                 </span>
                 <span className="text-caption-1-regular text-text-tertiary">
                   {metric.detail}

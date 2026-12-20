@@ -31,6 +31,9 @@ export function SiteFooter() {
             <Link href="/campanas" className={footerLinkClass}>
               Todas las campañas
             </Link>
+            <Link href="/donaciones" className={footerLinkClass}>
+              Mis donaciones
+            </Link>
             <Link href="/#inicio" className={footerLinkClass}>
               Impacto ambiental
             </Link>

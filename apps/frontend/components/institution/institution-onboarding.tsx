@@ -4,17 +4,19 @@ import { useState } from "react";
 import { RiArrowRightLine } from "@remixicon/react";
 import { Button, ButtonLink } from "@/components/base/buttons/button";
 import { InstitutionFinanceQuiz } from "@/components/institution/institution-finance-quiz";
+import { useOnboarding } from "@/hooks/use-onboarding";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import {
   getCurrentOnboardingStep,
   getOnboardingPercent,
   isStepComplete,
   ONBOARDING_STEPS,
-} from "@/lib/mock-session";
+} from "@/lib/onboarding-steps";
 import { cx } from "@/utils/cx";
 
 export function InstitutionOnboarding() {
-  const { account, session, updateProgress } = useInstitutionSession();
+  const { account, session } = useInstitutionSession();
+  const { submitQuiz } = useOnboarding();
   const [quizOpen, setQuizOpen] = useState(false);
 
   if (!account || !session || account.status === "approved") return null;
@@ -76,9 +78,14 @@ export function InstitutionOnboarding() {
             </Button>
           ) : null}
           {current.id === "strengthening" ||
+          current.id === "responsible" ||
           (current.id === "seal" && !session.progress.sealSubmitted) ? (
             <ButtonLink
-              href="/panel/fortalecimiento"
+              href={
+                current.id === "strengthening"
+                  ? "/panel/fortalecimiento"
+                  : "/panel/sello"
+              }
               trailingIcon={RiArrowRightLine}
               className="w-fit shrink-0"
             >
@@ -94,7 +101,7 @@ export function InstitutionOnboarding() {
       <InstitutionFinanceQuiz
         isOpen={quizOpen}
         onOpenChange={setQuizOpen}
-        onPassed={() => updateProgress({ financePassed: true })}
+        onGrade={submitQuiz}
       />
     </section>
   );

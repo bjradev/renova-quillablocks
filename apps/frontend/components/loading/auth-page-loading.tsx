@@ -11,13 +11,13 @@ function AuthPageFallback() {
   return (
     <div
       aria-busy
-      className="flex w-full max-w-md flex-col gap-4 rounded-3xl border border-border-button-default bg-background-primary-default p-6 sm:p-8"
+      className="flex w-full max-w-md flex-col gap-5 p-6 sm:p-8"
     >
       <div className="h-8 w-2/3 rounded-xl bg-background-secondary-default" />
-      <div className="h-16 rounded-xl bg-background-secondary-default" />
       <div className="h-12 rounded-xl bg-background-secondary-default" />
-      <div className="h-12 rounded-xl bg-background-secondary-default" />
-      <div className="h-11 rounded-xl bg-background-secondary-default" />
+      <div className="h-10 rounded-2lg bg-background-secondary-default" />
+      <div className="h-10 rounded-2lg bg-background-secondary-default" />
+      <div className="h-10 rounded-2lg bg-background-secondary-default" />
     </div>
   );
 }

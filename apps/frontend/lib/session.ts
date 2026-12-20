@@ -3,9 +3,24 @@ import { postToApi } from "@/lib/api";
 import type {
   InstitutionApprovalStatus,
   InstitutionOnboardingProgress,
-} from "@/lib/mock-session";
+} from "@/lib/onboarding-steps";
 
-/** Respuesta de `POST /auth/session` y `POST /institutions`. */
+export type KycStatus = "none" | "pending" | "approved" | "rejected" | "expired";
+
+/** Datos personales del responsable. Solo los ven la persona y el equipo de Renova. */
+export interface PersonProfile {
+  firstName: string;
+  lastName: string;
+  documentType: string;
+  documentNumber: string;
+  address: string;
+  city: string;
+  municipalityCode: string;
+  departmentCode: string;
+  kycStatus: KycStatus;
+}
+
+/** Sesión que devuelve el backend de Renova. */
 export interface UserSession {
   id: string;
   email: string | null;
@@ -15,6 +30,9 @@ export interface UserSession {
     network: "testnet" | "mainnet";
     custody: "internal" | "smart" | "external";
   } | null;
+  profile: PersonProfile | null;
+  /** Renova exige el KYC aprobado para pedir el sello. */
+  kycRequired: boolean;
   isSuperAdmin: boolean;
   permissions: string[];
   institution: {
@@ -22,8 +40,6 @@ export interface UserSession {
     slug: string;
     name: string;
     contactEmail: string;
-    locality: string | null;
-    department: string | null;
     avatarColor: "lime" | "blue" | "neutral" | "pink";
     memberRole: "owner" | "member";
     status:
@@ -37,6 +53,8 @@ export interface UserSession {
     financePassed: boolean;
     trainingCompleted: boolean;
     sealSubmitted: boolean;
+    reviewNotes: string | null;
+    watchedVideoIds: string[];
   } | null;
 }
 
@@ -47,7 +65,6 @@ export interface InstitutionAccount {
   email: string;
   name: string;
   initials: string;
-  city: string;
   status: InstitutionApprovalStatus;
 }
 
@@ -87,24 +104,30 @@ export function toInstitutionAccount(
     email: institution.contactEmail,
     name: institution.name,
     initials: getInitials(institution.name),
-    city: [institution.locality, institution.department]
-      .filter(Boolean)
-      .join(", "),
     status: institution.status === "approved" ? "approved" : "pending",
   };
 }
 
+/** El responsable está listo con sus datos guardados y su identidad verificada. */
+export function isResponsibleReady(user: UserSession): boolean {
+  if (!user.profile) return false;
+  return !user.kycRequired || user.profile.kycStatus === "approved";
+}
+
 export function toOnboardingProgress(
+  user: UserSession,
   institution: NonNullable<UserSession["institution"]>,
 ): InstitutionOnboardingProgress {
   return {
+    responsibleReady: isResponsibleReady(user),
     financePassed: institution.financePassed,
     strengtheningCompleted: institution.trainingCompleted,
     sealSubmitted: institution.sealSubmitted,
   };
 }
 
-/** A dónde entra cada cuenta. El panel de Renova todavía no existe. */
+/** A dónde entra cada cuenta. */
 export function getHomePath(user: UserSession): string {
+  if (user.isSuperAdmin) return "/revision";
   return user.institution ? "/panel" : "/campanas";
 }

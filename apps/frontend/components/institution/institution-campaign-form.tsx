@@ -2,22 +2,26 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { usePollar } from "@pollar/react";
+import { RiArrowLeftLine, RiArrowRightLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
+import { FormAlert } from "@/components/base/form/form-alert";
 import { ButtonSpinner } from "@/components/base/spinner/spinner";
-import { InstitutionCampaignDocumentsStep } from "@/components/institution/institution-campaign-documents-step";
+import { LoadError } from "@/components/campaigns/load-error";
 import { InstitutionCampaignMoneyStep } from "@/components/institution/institution-campaign-money-step";
 import { InstitutionCampaignProjectStep } from "@/components/institution/institution-campaign-project-step";
 import { InstitutionCampaignResultsStep } from "@/components/institution/institution-campaign-results-step";
 import { InstitutionCampaignReviewStep } from "@/components/institution/institution-campaign-review-step";
+import { InstitutionCampaignStepper } from "@/components/institution/institution-campaign-stepper";
 import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import { PanelCampaignFormLoading } from "@/components/loading/panel-campaign-form-loading";
-import { useCampaign, useCampaignStoreReady } from "@/hooks/use-campaign-store";
-import { usePageReady } from "@/hooks/use-page-ready";
 import {
-  saveCampaignDraft,
-  submitCampaignForReview,
-} from "@/lib/campaign-store";
+  useInstitutionCampaign,
+  useRefreshCampaigns,
+} from "@/hooks/use-campaigns";
+import { usePageReady } from "@/hooks/use-page-ready";
+import { saveCampaignDraft, submitCampaign } from "@/lib/campaign-api";
 import {
   CAMPAIGN_WIZARD_STEPS,
   campaignToDraft,
@@ -27,21 +31,23 @@ import {
   type CampaignDraft,
   type CampaignWizardStepId,
 } from "@/lib/campaigns";
-import { waitForPaint } from "@/lib/wait-for-paint";
-import { cx } from "@/utils/cx";
 
-export function InstitutionCampaignForm({
-  draftId,
-}: {
-  draftId?: string;
-}) {
+export function InstitutionCampaignForm({ draftId }: { draftId?: string }) {
   const router = useRouter();
   const { ready, account } = useInstitutionSession();
-  const storeReady = useCampaignStoreReady();
-  const pageReady = usePageReady(ready && storeReady);
-  const requestedCampaign = useCampaign(draftId ?? "");
+  const { getClient } = usePollar();
+  const refreshCampaigns = useRefreshCampaigns();
+  const {
+    campaign: requestedCampaign,
+    ready: campaignsReady,
+    error: loadError,
+    refetch,
+  } = useInstitutionCampaign(draftId);
+  const pageReady = usePageReady(ready && campaignsReady);
   const loadKey =
-    storeReady && account ? `${account.id}:${draftId ?? "new"}` : null;
+    campaignsReady && !loadError && account
+      ? `${account.id}:${draftId ?? "new"}`
+      : null;
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [draft, setDraft] = useState<CampaignDraft>(emptyCampaignDraft);
   const [savedId, setSavedId] = useState<string | undefined>(draftId);
@@ -90,9 +96,14 @@ export function InstitutionCampaignForm({
     );
   }
 
-  const institution = account;
+  if (loadError) {
+    return <LoadError message={loadError} onRetry={() => void refetch()} />;
+  }
 
-  function update<K extends keyof CampaignDraft>(key: K, value: CampaignDraft[K]) {
+  function update<K extends keyof CampaignDraft>(
+    key: K,
+    value: CampaignDraft[K],
+  ) {
     setDraft((current) => ({ ...current, [key]: value }));
     setError(null);
   }
@@ -100,34 +111,25 @@ export function InstitutionCampaignForm({
   async function persistDraft(
     wizardStep: CampaignWizardStepId = step?.id ?? "project",
   ) {
-    const campaign = saveCampaignDraft(
-      {
-        id: institution.id,
-        name: institution.name,
-        initials: institution.initials,
-        avatarColor: "lime",
-        verifiedAt: "Sello Renova · Verificada 2026",
-      },
-      draft,
-      savedId,
-      wizardStep,
-    );
-    setSavedId(campaign.id);
-    if (draftId !== campaign.id) {
-      router.replace(`/panel/campanas/nueva?draft=${campaign.id}`);
-    }
-    return campaign;
+    const id = await saveCampaignDraft(getClient(), draft, wizardStep, savedId);
+    setSavedId(id);
+    await refreshCampaigns();
+    if (draftId !== id) router.replace(`/panel/campanas/nueva?draft=${id}`);
+    return id;
   }
 
   async function handleSave() {
     if (pending) return;
     setPending("save");
     try {
-      await waitForPaint();
       await persistDraft();
       setError(null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "No se pudo guardar el borrador.");
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "No se pudo guardar el borrador.",
+      );
     } finally {
       setPending(null);
     }
@@ -142,7 +144,6 @@ export function InstitutionCampaignForm({
     }
     setPending("save");
     try {
-      await waitForPaint();
       const nextIndex = Math.min(
         stepIndex + 1,
         CAMPAIGN_WIZARD_STEPS.length - 1,
@@ -151,7 +152,11 @@ export function InstitutionCampaignForm({
       setStepIndex(nextIndex);
       setError(null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "No se pudo guardar el avance.");
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "No se pudo guardar el avance.",
+      );
     } finally {
       setPending(null);
     }
@@ -166,32 +171,34 @@ export function InstitutionCampaignForm({
     }
     setPending("submit");
     try {
-      await waitForPaint();
-      const campaign = submitCampaignForReview(
-        {
-          id: institution.id,
-          name: institution.name,
-          initials: institution.initials,
-          avatarColor: "lime",
-          verifiedAt: "Sello Renova · Verificada 2026",
-        },
-        draft,
-        savedId,
-      );
-      router.push(`/panel/campanas/${campaign.id}`);
+      const id = await persistDraft("review");
+      await submitCampaign(getClient(), id);
+      await refreshCampaigns();
+      router.push(`/panel/campanas/${id}`);
     } catch (cause) {
       setPending(null);
       setError(
-        cause instanceof Error ? cause.message : "No se pudo enviar la campaña.",
+        cause instanceof Error
+          ? cause.message
+          : "No se pudo enviar la campaña.",
       );
     }
+  }
+
+  function goToStep(nextIndex: number) {
+    const bounded = Math.max(
+      0,
+      Math.min(nextIndex, CAMPAIGN_WIZARD_STEPS.length - 1),
+    );
+    setStepIndex(bounded);
+    setError(null);
   }
 
   return (
     <PanelCampaignFormLoading loading={!pageReady || loadedKey === null}>
       <form
         noValidate
-        className="flex w-full flex-col gap-6"
+        className="flex w-full flex-col gap-7"
         onSubmit={(event) => {
           event.preventDefault();
           if (step?.id === "review") void handleSubmit();
@@ -199,41 +206,21 @@ export function InstitutionCampaignForm({
         }}
       >
         <div className="flex flex-col gap-1">
-          <h1 className="text-title-1-medium text-text-primary">Nueva campaña</h1>
+          <h1 className="text-title-1-semibold text-text-primary">
+            Nueva campaña
+          </h1>
           <p className="text-body-regular text-text-secondary">
             Te guiamos paso a paso. Al final, el equipo de Renova revisa la
             solicitud antes de publicarla.
           </p>
         </div>
 
-        <section className="flex flex-col gap-4 rounded-3xl border border-border-button-default bg-background-primary-default p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-col gap-1">
-              <p className="text-caption-1-semibold text-text-secondary">
-                Paso {stepIndex + 1} de {CAMPAIGN_WIZARD_STEPS.length}
-              </p>
-              <h2 className="text-title-2-medium text-text-primary">
-                {step?.title}
-              </h2>
-              <p className="text-body-regular text-text-secondary">
-                {step?.description}
-              </p>
-            </div>
-          </div>
-          <div className="flex gap-1" aria-hidden>
-            {CAMPAIGN_WIZARD_STEPS.map((item, index) => (
-              <span
-                key={item.id}
-                className={cx(
-                  "h-1.5 flex-1 rounded-full",
-                  index <= stepIndex
-                    ? "bg-accent-600"
-                    : "bg-background-tertiary-default",
-                )}
-              />
-            ))}
-          </div>
-        </section>
+        <InstitutionCampaignStepper
+          steps={CAMPAIGN_WIZARD_STEPS}
+          stepIndex={stepIndex}
+          disabled={Boolean(pending)}
+          onSelectStep={goToStep}
+        />
 
         {step?.id === "project" ? (
           <InstitutionCampaignProjectStep draft={draft} onChange={update} />
@@ -244,47 +231,57 @@ export function InstitutionCampaignForm({
         {step?.id === "results" ? (
           <InstitutionCampaignResultsStep draft={draft} onChange={update} />
         ) : null}
-        {step?.id === "documents" ? (
-          <InstitutionCampaignDocumentsStep
+        {step?.id === "review" ? (
+          <InstitutionCampaignReviewStep
             draft={draft}
-            onChange={(supportingDocuments) =>
-              update("supportingDocuments", supportingDocuments)
-            }
+            onEditStep={(stepId) => {
+              const target = CAMPAIGN_WIZARD_STEPS.findIndex(
+                (item) => item.id === stepId,
+              );
+              if (target >= 0) goToStep(target);
+            }}
           />
         ) : null}
-        {step?.id === "review" ? (
-          <InstitutionCampaignReviewStep draft={draft} />
-        ) : null}
 
-        {error ? (
-          <p className="text-body-regular text-text-error-primary" role="alert">
-            {error}
-          </p>
-        ) : null}
+        {error ? <FormAlert message={error} /> : null}
 
-        <div className="flex flex-wrap gap-3">
-          {stepIndex > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-separator-border pt-5">
+          <div className="flex flex-wrap items-center gap-2">
+            {stepIndex > 0 ? (
+              <Button
+                type="button"
+                variant="secondary"
+                leadingIcon={RiArrowLeftLine}
+                disabled={Boolean(pending)}
+                onClick={() => goToStep(stepIndex - 1)}
+              >
+                Atrás
+              </Button>
+            ) : null}
             <Button
               type="button"
               variant="secondary"
               disabled={Boolean(pending)}
-              onClick={() => {
-                const nextIndex = Math.max(stepIndex - 1, 0);
-                setStepIndex(nextIndex);
-                setError(null);
-                if (savedId) {
-                  void persistDraft(
-                    CAMPAIGN_WIZARD_STEPS[nextIndex]?.id ?? "project",
-                  );
-                }
-              }}
+              onClick={() => void handleSave()}
             >
-              Atrás
+              Guardar borrador
             </Button>
-          ) : null}
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={Boolean(pending)}
+              onClick={() => router.push("/panel/campanas")}
+            >
+              Salir
+            </Button>
+          </div>
+
           <Button
             type="submit"
             leadingIcon={pending ? ButtonSpinner : undefined}
+            trailingIcon={
+              !pending && step?.id !== "review" ? RiArrowRightLine : undefined
+            }
             aria-busy={pending ? true : undefined}
           >
             {pending === "submit"
@@ -294,22 +291,6 @@ export function InstitutionCampaignForm({
                 : step?.id === "review"
                   ? "Enviar a revisión de Renova"
                   : "Continuar"}
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={Boolean(pending)}
-            onClick={() => void handleSave()}
-          >
-            Guardar borrador
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={Boolean(pending)}
-            onClick={() => router.push("/panel/campanas")}
-          >
-            Salir
           </Button>
         </div>
       </form>

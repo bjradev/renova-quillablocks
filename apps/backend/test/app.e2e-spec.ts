@@ -1,5 +1,13 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import {
+  Account,
+  Asset,
+  Networks,
+  Operation,
+  StrKey,
+  TransactionBuilder,
+} from '@stellar/stellar-sdk';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 
@@ -12,9 +20,36 @@ const session = {
   displayName: null,
   disabled: false,
   wallet: { address: ADDRESS, network: 'testnet', custody: 'internal' },
+  profile: null,
   isSuperAdmin: false,
   permissions: [],
   institution: null,
+};
+const withInstitution = {
+  ...session,
+  institution: {
+    id: ID,
+    slug: 'org',
+    name: 'Org',
+    contactEmail: 'ana@correo.com',
+    avatarColor: 'lime',
+    memberRole: 'owner',
+    status: 'pending',
+    sealIssuedAt: null,
+    financePassed: true,
+    trainingCompleted: true,
+    sealSubmitted: false,
+    reviewNotes: null,
+    watchedVideoIds: [],
+  },
+};
+const profile = {
+  firstName: 'Ana',
+  lastName: 'Ruiz',
+  documentType: 'CC',
+  documentNumber: '1.234.567-8',
+  address: 'Cra 53 # 53-105',
+  municipalityCode: '08001',
 };
 const institution = {
   name: 'Fundación Ñandú',
@@ -25,7 +60,7 @@ const institution = {
   website: '',
 };
 
-describe('Cuentas (e2e)', () => {
+describe('API (e2e)', () => {
   let app: INestApplication<App>;
   const rpc = vi.fn();
   const pollar = vi.fn();
@@ -34,6 +69,8 @@ describe('Cuentas (e2e)', () => {
     request(app.getHttpServer())
       .post(path)
       .set('Authorization', `Bearer ${token}`);
+  const put = (path: string) =>
+    request(app.getHttpServer()).put(path).set('Authorization', 'Bearer token');
   const pollarAnswers = (status: number, body: unknown) =>
     pollar.mockImplementation(() =>
       Promise.resolve(new Response(JSON.stringify(body), { status })),
@@ -44,6 +81,7 @@ describe('Cuentas (e2e)', () => {
     vi.stubEnv('SUPABASE_URL', 'http://localhost:9999');
     vi.stubEnv('SUPABASE_SECRET_KEY', 'secreta');
     vi.stubEnv('POLLAR_SECRET_KEY', 'sec_testnet_x');
+    vi.stubEnv('TRUSTLESS_WORK_API_KEY', 'clave');
     vi.stubGlobal('fetch', pollar);
     pollarAnswers(200, {
       content: {
@@ -94,7 +132,7 @@ describe('Cuentas (e2e)', () => {
     const response = await post('/auth/session')
       .send({ pollarUserId: 'otro', wallet: 'falsa' })
       .expect(200);
-    expect(response.body).toEqual(session);
+    expect(response.body).toEqual({ ...session, kycRequired: true });
     expect(rpc).toHaveBeenCalledWith(
       'sync_user_session',
       expect.objectContaining({
@@ -169,6 +207,145 @@ describe('Cuentas (e2e)', () => {
       ),
     );
     await post('/institutions').send(institution).expect(409);
+  });
+
+  it('guarda los datos del responsable con el documento limpio', async () => {
+    await put('/onboarding/profile').send(profile).expect(200);
+    expect(rpc).toHaveBeenCalledWith(
+      'save_person_profile',
+      expect.objectContaining({
+        p_user_id: ID,
+        p_document_number: '12345678',
+        p_municipality_code: '08001',
+      }),
+    );
+    const invalid = await put('/onboarding/profile')
+      .send({ ...profile, lastName: ' ' })
+      .expect(400);
+    expect(invalid.body.message).toBe('Escribe el apellido');
+    const noCity = await put('/onboarding/profile')
+      .send({ ...profile, municipalityCode: '' })
+      .expect(400);
+    expect(noCity.body.message).toBe('Elige la ciudad o municipio');
+  });
+
+  it('no guarda el KYC sin los datos del responsable', async () => {
+    await put('/onboarding/kyc').send({ status: 'approved' }).expect(409);
+  });
+
+  it('la solicitud exige organización y explica qué falta', async () => {
+    await post('/onboarding/seal-application').expect(403);
+
+    rpc.mockImplementation((name: string) =>
+      Promise.resolve(
+        name === 'submit_seal_application'
+          ? { error: { code: 'P0001', message: 'KYC_PENDING' } }
+          : { data: withInstitution, error: null },
+      ),
+    );
+    const response = await post('/onboarding/seal-application').expect(409);
+    expect(response.body.message).toContain('verifica la identidad');
+    expect(rpc).toHaveBeenCalledWith('submit_seal_application', {
+      p_user_id: ID,
+      p_institution_id: ID,
+      p_require_kyc: true,
+    });
+  });
+
+  it('califica la evaluación en la base de datos', async () => {
+    rpc.mockImplementation((name: string) =>
+      Promise.resolve({
+        data:
+          name === 'submit_quiz'
+            ? { passed: false, wrongQuestionIds: ['evidence'] }
+            : withInstitution,
+        error: null,
+      }),
+    );
+    const response = await post('/onboarding/quiz')
+      .send({ quizId: 'finance', answers: { evidence: 'none' } })
+      .expect(200);
+    expect(response.body).toMatchObject({
+      passed: false,
+      wrongQuestionIds: ['evidence'],
+    });
+  });
+
+  it('muestra las campañas sin pedir sesión', async () => {
+    rpc.mockResolvedValue({ data: [], error: null });
+    await request(app.getHttpServer()).get('/campaigns').expect(200, []);
+    await request(app.getHttpServer())
+      .get('/institution/campaigns')
+      .expect(401);
+  });
+
+  it('prepara la donación con el monto que calcula la base', async () => {
+    const address = StrKey.encodeEd25519PublicKey(Buffer.alloc(32, 1));
+    const unsignedTransaction = new TransactionBuilder(
+      new Account(address, '1'),
+      { fee: '100', networkPassphrase: Networks.TESTNET },
+    )
+      .addOperation(
+        Operation.payment({
+          destination: address,
+          asset: Asset.native(),
+          amount: '5',
+        }),
+      )
+      .setTimeout(0)
+      .build()
+      .toXDR();
+    const verified = pollar.getMockImplementation()!;
+    pollar.mockImplementation((url: string) =>
+      String(url).includes('trustlesswork')
+        ? Promise.resolve(
+            new Response(JSON.stringify({ unsignedTransaction }), {
+              status: 201,
+            }),
+          )
+        : (verified() as Promise<Response>),
+    );
+    const quote = { contractId: 'C1', signer: address, amountUsdc: 5 };
+    rpc.mockImplementation((name: string, args: { p_tx_hash?: string }) =>
+      Promise.resolve({
+        data:
+          name === 'create_donation'
+            ? { ...quote, transactionId: args.p_tx_hash ? ID : null }
+            : session,
+        error: null,
+      }),
+    );
+
+    const response = await post(`/campaigns/${ID}/donations`)
+      .send({ amountCop: 20000 })
+      .expect(201);
+    expect(response.body).toEqual({
+      transactionId: ID,
+      unsignedXdr: unsignedTransaction,
+    });
+    const call = pollar.mock.calls.find(([url]) =>
+      String(url).includes('trustlesswork'),
+    )!;
+    expect(JSON.parse((call[1] as { body: string }).body)).toEqual({
+      contractId: 'C1',
+      signer: address,
+      amount: 5,
+    });
+  });
+
+  it('explica por qué no se puede donar', async () => {
+    rpc.mockImplementation((name: string) =>
+      Promise.resolve(
+        name === 'create_donation'
+          ? { error: { code: 'P0001', message: 'ESCROW_NOT_READY' } }
+          : { data: session, error: null },
+      ),
+    );
+    const response = await post(`/campaigns/${ID}/donations`)
+      .send({ amountCop: 20000 })
+      .expect(409);
+    expect(response.body.message).toContain('fondo protegido');
+    await post(`/campaigns/${ID}/donations`).send({ amountCop: 5 }).expect(400);
   });
 
   it('solo acepta peticiones desde el frontend', async () => {

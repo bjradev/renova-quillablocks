@@ -14,6 +14,7 @@ import {
 import { EmailCodeForm } from "@/components/auth/email-code-form";
 import { SessionError } from "@/components/auth/session-error";
 import { Button } from "@/components/base/buttons/button";
+import { FormAlert } from "@/components/base/form/form-alert";
 import { Input } from "@/components/base/input/input";
 import { ButtonSpinner } from "@/components/base/spinner/spinner";
 import {
@@ -95,7 +96,7 @@ export function InstitutionRegisterForm() {
     );
   }
 
-  if (submitted && emailLogin.awaitingCode) {
+  if (submitted && !user && emailLogin.awaitingCode) {
     return (
       <div className="mt-6">
         <EmailCodeForm
@@ -118,7 +119,7 @@ export function InstitutionRegisterForm() {
   return (
     <form
       noValidate
-      className="mt-6 flex flex-col gap-4"
+      className="mt-7 flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -126,132 +127,137 @@ export function InstitutionRegisterForm() {
         void form.handleSubmit();
       }}
     >
-      <form.Field name="institutionName">
-        {(field) => {
-          const error = getFieldError(field.state.meta.errors);
-          return (
-            <Input
-              name={field.name}
-              label="Nombre de la fundación u organización"
-              placeholder="Ej. Fundación Caribe Vivo"
-              leadingIcon={RiBuilding2Line}
-              autoComplete="organization"
-              isRequired
-              value={field.state.value}
-              onBlur={field.handleBlur}
-              onChange={field.handleChange}
-              isInvalid={Boolean(error)}
-              errorMessage={error}
-            />
-          );
-        }}
-      </form.Field>
+      <div className="flex flex-col gap-4">
+        <form.Field name="institutionName">
+          {(field) => {
+            const error = getFieldError(field.state.meta.errors);
+            return (
+              <Input
+                name={field.name}
+                label="Nombre de la fundación u organización"
+                placeholder="Ej. Fundación Caribe Vivo"
+                leadingIcon={RiBuilding2Line}
+                autoComplete="organization"
+                isRequired
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={field.handleChange}
+                isInvalid={Boolean(error)}
+                errorMessage={error}
+              />
+            );
+          }}
+        </form.Field>
 
-      <form.Field name="email">
-        {(field) => {
-          const error = getFieldError(field.state.meta.errors);
-          return (
-            <Input
-              name={field.name}
-              label="Correo de la organización"
-              type="email"
-              placeholder="contacto@organizacion.org"
-              leadingIcon={RiMailLine}
-              autoComplete="email"
-              isRequired
-              value={field.state.value}
-              onBlur={field.handleBlur}
-              onChange={field.handleChange}
-              isInvalid={Boolean(error)}
-              errorMessage={error}
-            />
-          );
-        }}
-      </form.Field>
+        <form.Field name="email">
+          {(field) => {
+            const error = getFieldError(field.state.meta.errors);
+            return (
+              <Input
+                name={field.name}
+                label="Correo de la organización"
+                type="email"
+                placeholder="contacto@organizacion.org"
+                leadingIcon={RiMailLine}
+                autoComplete="email"
+                isRequired
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={field.handleChange}
+                isInvalid={Boolean(error)}
+                errorMessage={error}
+              />
+            );
+          }}
+        </form.Field>
 
-      <form.Field name="phoneNumber">
-        {(field) => {
-          const error = getFieldError(field.state.meta.errors);
-          return (
-            <form.Field name="phoneCountry">
-              {(countryField) => (
+        <form.Field name="phoneNumber">
+          {(field) => {
+            const error = getFieldError(field.state.meta.errors);
+            return (
+              <form.Field name="phoneCountry">
+                {(countryField) => (
+                  <Input
+                    name={field.name}
+                    label="Número de contacto"
+                    type="tel"
+                    placeholder="300 000 0000"
+                    autoComplete="tel-national"
+                    isRequired
+                    value={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={field.handleChange}
+                    isInvalid={Boolean(error)}
+                    errorMessage={error}
+                    leadingAddon={
+                      <CountryCodeSelect
+                        value={countryField.state.value}
+                        onChange={countryField.handleChange}
+                        onBlur={countryField.handleBlur}
+                      />
+                    }
+                  />
+                )}
+              </form.Field>
+            );
+          }}
+        </form.Field>
+      </div>
+
+      <div className="flex flex-col gap-3 border-t border-dashed border-separator-border pt-5">
+        <p className="text-caption-1-semibold text-text-secondary">
+          Presencia digital (opcional)
+        </p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <form.Field name="instagram">
+            {(field) => {
+              const error = getFieldError(field.state.meta.errors);
+              return (
                 <Input
                   name={field.name}
-                  label="Número de contacto"
-                  type="tel"
-                  placeholder="300 000 0000"
-                  autoComplete="tel-national"
-                  isRequired
+                  label="Instagram"
+                  placeholder="@fundacion"
+                  leadingIcon={RiInstagramLine}
+                  autoComplete="off"
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={field.handleChange}
                   isInvalid={Boolean(error)}
                   errorMessage={error}
-                  leadingAddon={
-                    <CountryCodeSelect
-                      value={countryField.state.value}
-                      onChange={countryField.handleChange}
-                      onBlur={countryField.handleBlur}
-                    />
-                  }
                 />
-              )}
-            </form.Field>
-          );
-        }}
-      </form.Field>
+              );
+            }}
+          </form.Field>
 
-      <form.Field name="instagram">
-        {(field) => {
-          const error = getFieldError(field.state.meta.errors);
-          return (
-            <Input
-              name={field.name}
-              label="Instagram"
-              placeholder="@fundacion"
-              leadingIcon={RiInstagramLine}
-              autoComplete="off"
-              value={field.state.value}
-              onBlur={field.handleBlur}
-              onChange={field.handleChange}
-              isInvalid={Boolean(error)}
-              errorMessage={error}
-            />
-          );
-        }}
-      </form.Field>
+          <form.Field name="website">
+            {(field) => {
+              const error = getFieldError(field.state.meta.errors);
+              return (
+                <Input
+                  name={field.name}
+                  label="Sitio web"
+                  type="url"
+                  placeholder="https://organizacion.org"
+                  leadingIcon={RiGlobalLine}
+                  autoComplete="url"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={field.handleChange}
+                  isInvalid={Boolean(error)}
+                  errorMessage={error}
+                />
+              );
+            }}
+          </form.Field>
+        </div>
+      </div>
 
-      <form.Field name="website">
-        {(field) => {
-          const error = getFieldError(field.state.meta.errors);
-          return (
-            <Input
-              name={field.name}
-              label="Sitio web"
-              type="url"
-              placeholder="https://organizacion.org"
-              leadingIcon={RiGlobalLine}
-              autoComplete="url"
-              value={field.state.value}
-              onBlur={field.handleBlur}
-              onChange={field.handleChange}
-              isInvalid={Boolean(error)}
-              errorMessage={error}
-            />
-          );
-        }}
-      </form.Field>
-
-      {formError ? (
-        <p className="text-body-regular text-text-error-primary" role="alert">
-          {formError}
-        </p>
-      ) : null}
+      {formError ? <FormAlert message={formError} /> : null}
 
       <Button
         type="submit"
         variant="primary"
-        className="w-full"
+        className="mt-1 w-full"
         leadingIcon={pending ? ButtonSpinner : undefined}
         aria-busy={pending || undefined}
       >

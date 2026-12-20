@@ -145,11 +145,25 @@ export function DatePicker({
           type="button"
           disabled={isDisabled}
           onClick={() => openChange(!isOpen)}
-          className={cx(triggerButtonClassName, className)}
+          className={cx(
+            triggerButtonClassName,
+            isOpen && "border-border-input-focus ring-[3px] ring-input-focus-halo",
+            className,
+          )}
         >
-          <RiCalendarLine className="size-5 shrink-0 text-foreground-icon-primary" aria-hidden />
-          <span className="flex items-center justify-center whitespace-nowrap px-1 text-body-medium text-text-primary">
-            {committedValue ? formatTriggerDate(committedValue, locale) : emptyLabel}
+          <span className="flex min-w-0 items-center gap-2 truncate">
+            <RiCalendarLine
+              className="size-4 shrink-0 text-foreground-icon-secondary"
+              aria-hidden
+            />
+            <span
+              className={cx(
+                "truncate whitespace-nowrap text-body-regular",
+                committedValue ? "text-text-primary" : "text-text-placeholder",
+              )}
+            >
+              {committedValue ? formatTriggerDate(committedValue, locale) : emptyLabel}
+            </span>
           </span>
         </button>
       )}

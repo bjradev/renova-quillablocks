@@ -1,6 +1,6 @@
 import { RiCopperCoinLine } from "@remixicon/react";
 import { Chip } from "@/components/base/badges/chip";
-import { formatPoints, pointsFromRaisedCop } from "@/lib/institution-points";
+import { COP_PER_POINT, formatPoints } from "@/lib/institution-points";
 
 export function InstitutionCampaignPointsChip({
   raisedCop,
@@ -10,7 +10,7 @@ export function InstitutionCampaignPointsChip({
   return (
     <Chip variant="caption" color="soft" className="gap-1">
       <RiCopperCoinLine className="size-3.5 shrink-0" aria-hidden />
-      {formatPoints(pointsFromRaisedCop(raisedCop))}
+      {formatPoints(Math.floor(raisedCop / COP_PER_POINT))}
     </Chip>
   );
 }

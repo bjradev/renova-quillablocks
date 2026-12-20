@@ -1,8 +1,14 @@
 "use client";
 
+import { FormSection } from "@/components/base/form/form-section";
 import { Input } from "@/components/base/input/input";
 import { InstitutionCampaignMoneyFields } from "@/components/institution/institution-campaign-money-fields";
-import { parseCopInput, type CampaignDraft } from "@/lib/campaigns";
+import { InstitutionDocumentUpload } from "@/components/institution/institution-document-upload";
+import {
+  CAMPAIGN_DOCUMENT_KIND_LABEL,
+  parseCopInput,
+  type CampaignDraft,
+} from "@/lib/campaigns";
 
 export function InstitutionCampaignMoneyStep({
   draft,
@@ -15,39 +21,63 @@ export function InstitutionCampaignMoneyStep({
   ) => void;
 }) {
   return (
-    <div className="flex flex-col gap-4">
-      <section className="flex flex-col gap-4 rounded-3xl border border-border-button-default bg-background-primary-default p-5">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Input
-            label="Cuánto dinero necesitan"
-            hint="Escribe el valor en pesos, sin puntos ni signos."
-            placeholder="Ej. 8000000"
-            isRequired
-            inputMode="numeric"
-            value={draft.goalCop ? String(draft.goalCop) : ""}
-            onChange={(value) => onChange("goalCop", parseCopInput(value))}
-          />
+    <div className="flex flex-col gap-7">
+      <InstitutionCampaignMoneyFields
+        title="En qué se va a usar el dinero"
+        description="Cada línea es un uso concreto. La suma es la meta de la campaña."
+        addLabel="Agregar uso"
+        itemLabel="Uso del dinero"
+        amountLabel="Monto"
+        titlePlaceholder="Ej. Tambores"
+        items={draft.budgetItems}
+        onChange={(budgetItems) => onChange("budgetItems", budgetItems)}
+      />
+
+      <FormSection
+        divided
+        title={CAMPAIGN_DOCUMENT_KIND_LABEL.budget_support}
+        description="Muestran de dónde salen los montos. Sube al menos un archivo."
+      >
+        <InstitutionDocumentUpload
+          files={draft.supportingDocuments}
+          onAdd={(file) =>
+            onChange("supportingDocuments", [
+              ...draft.supportingDocuments,
+              { ...file, kind: "budget_support" },
+            ])
+          }
+          onRemove={(id) =>
+            onChange(
+              "supportingDocuments",
+              draft.supportingDocuments.filter((item) => item.id !== id),
+            )
+          }
+        />
+      </FormSection>
+
+      <FormSection
+        divided
+        title="Plazo"
+        description="Cuánto tiempo estará abierta la campaña para recibir donaciones."
+      >
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Input
             label="Días para reunir el dinero"
-            hint="Cuántos días estará abierta la campaña."
-            placeholder="Ej. 30"
+            hint="Se cuentan desde que Renova publique la campaña."
+            placeholder="30"
             isRequired
             inputMode="numeric"
-            value={String(draft.daysLeft)}
+            trailingAddon={
+              <span className="select-none text-caption-1-medium text-text-secondary">
+                días
+              </span>
+            }
+            inputClassName="tabular-nums"
+            value={draft.daysLeft ? String(draft.daysLeft) : ""}
             onChange={(value) => onChange("daysLeft", parseCopInput(value))}
           />
         </div>
-      </section>
-      <InstitutionCampaignMoneyFields
-        title="En qué se va a usar el dinero"
-        description="Cada línea es un uso concreto, como plántulas, jornales o transporte."
-        addLabel="Agregar uso"
-        itemLabel="Uso del dinero"
-        titlePlaceholder="Ej. Plántulas de mangle"
-        items={draft.budgetItems}
-        goalCop={draft.goalCop}
-        onChange={(budgetItems) => onChange("budgetItems", budgetItems)}
-      />
+      </FormSection>
     </div>
   );
 }

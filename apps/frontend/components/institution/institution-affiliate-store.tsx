@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { usePollar } from "@pollar/react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/base/buttons/button";
 import { ButtonSpinner } from "@/components/base/spinner/spinner";
 import {
@@ -16,29 +18,29 @@ import {
 } from "@/components/base/segmented-control/segmented-control";
 import { InstitutionAffiliateProductCard } from "@/components/institution/institution-affiliate-product-card";
 import {
-  AFFILIATE_PRODUCTS,
   formatPoints,
+  redeemProduct,
   type AffiliateProduct,
 } from "@/lib/institution-points";
-import { redeemAffiliateProduct } from "@/lib/points-store";
-import { waitForPaint } from "@/lib/wait-for-paint";
 
 type StoreFilter = "all" | "affordable";
 
 export function InstitutionAffiliateStore({
-  institutionId,
+  products: catalog,
   balance,
 }: {
-  institutionId: string;
+  products: AffiliateProduct[];
   balance: number;
 }) {
+  const { getClient } = usePollar();
+  const queryClient = useQueryClient();
   const [filter, setFilter] = useState<StoreFilter>("all");
   const [selected, setSelected] = useState<AffiliateProduct | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  const products = AFFILIATE_PRODUCTS.filter(
+  const products = catalog.filter(
     (product) => filter === "all" || balance >= product.pointsCost,
   );
 
@@ -46,8 +48,8 @@ export function InstitutionAffiliateStore({
     if (!selected || pending) return;
     setPending(true);
     try {
-      await waitForPaint();
-      redeemAffiliateProduct(institutionId, selected.id);
+      await redeemProduct(getClient(), selected.id);
+      await queryClient.invalidateQueries({ queryKey: ["points"] });
       setSuccess(
         `Canjeaste ${selected.name} con ${selected.partner}. El aliado recibe el pedido.`,
       );

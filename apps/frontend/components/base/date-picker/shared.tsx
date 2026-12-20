@@ -326,14 +326,13 @@ export function DateChipInput({
   );
 }
 
-/** Shared trigger-button chrome for both pickers (Figma's "Primary" button —
- *  calendar icon + formatted-value text, white surface, radius/2lg). */
+/** Shared trigger-button chrome for both pickers — aligned with Input and Select. */
 export const triggerButtonClassName = cx(
-  "inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-2lg border border-border-button-default bg-background-primary-default p-2 shadow-xs outline-none",
-  "transition-[background-color,border-color,box-shadow] duration-150 ease",
-  "hover:bg-background-primary-hover hover:border-border-button-hover",
-  "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring",
-  "disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:text-text-tertiary disabled:shadow-none",
+  "inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-between gap-2 rounded-2lg border border-border-input-default bg-background-primary-default px-3 py-2 text-body-regular text-text-primary shadow-2xs outline-none",
+  "transition-[background-color,border-color,box-shadow,color] duration-[var(--input-transition-ms)] ease",
+  "hover:border-border-input-hover",
+  "focus-visible:border-border-input-focus focus-visible:ring-[3px] focus-visible:ring-input-focus-halo",
+  "disabled:cursor-not-allowed disabled:border-border-button-default disabled:bg-input-disabled-background disabled:text-input-disabled-text disabled:shadow-none",
 );
 
 /** Shared popover chrome (Figma's rounded/3xl, background/secondary/default

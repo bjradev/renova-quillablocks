@@ -19,7 +19,6 @@ export type CampaignWizardStepId =
   | "project"
   | "money"
   | "results"
-  | "documents"
   | "review";
 
 export interface CampaignInstitution {
@@ -35,16 +34,50 @@ export interface CampaignMoneyItem {
   amountCop: number;
 }
 
-export interface CampaignDeliverable {
+export type CampaignMilestoneStatus =
+  | "pending"
+  | "in_review"
+  | "changes_requested"
+  | "approved"
+  | "released";
+
+/** Un entregable y el pago que libera cuando Renova aprueba su evidencia. */
+export interface CampaignPaymentMilestone extends CampaignMoneyItem {
+  /** Monto fijado en el contrato. Nulo mientras no exista el fondo protegido. */
+  amountUsdc: number | null;
+  status: CampaignMilestoneStatus;
+  /** Lo recaudado ya alcanza para pagar este hito. */
+  isFunded: boolean;
+  evidenceTxHash: string | null;
+  releaseTxHash: string | null;
+  releasedAt: string | null;
+  reviewNotes: string | null;
+}
+
+/** Contrato de Trustless Work que guarda las donaciones de la campaña. */
+export interface CampaignEscrow {
+  contractId: string;
+  network: "testnet" | "mainnet";
+  copPerUsdc: number;
+}
+
+/** Donación confirmada en la red. No identifica a quien donó. */
+export interface CampaignDonation {
   id: string;
-  title: string;
+  amountCop: number;
+  amountUsdc: number;
+  txHash: string;
+  confirmedAt: string;
 }
 
 export interface CampaignEvidence {
   id: string;
+  milestoneId: string;
   name: string;
   size: number;
   uploadedAt: string;
+  /** Huella del archivo: lo único que llega a la blockchain. */
+  sha256?: string | null;
   previewUrl?: string;
 }
 
@@ -87,12 +120,10 @@ export interface Campaign {
   title: string;
   summary: string;
   location: string;
-  department?: string;
-  sector?: string;
-  address?: string;
-  activityDate?: string;
-  impactHighlight: string;
-  impactMilestones: string[];
+  departmentCode: string | null;
+  municipalityCode: string | null;
+  /** Dirección exacta: solo la ve la organización. */
+  address: string | null;
   imageUrl: string;
   imageAlt: string;
   raisedCop: number;
@@ -103,8 +134,9 @@ export interface Campaign {
   featured?: boolean;
   institution: CampaignInstitution;
   budgetItems: CampaignMoneyItem[];
-  deliverables: CampaignDeliverable[];
-  paymentMilestones: CampaignMoneyItem[];
+  paymentMilestones: CampaignPaymentMilestone[];
+  escrow: CampaignEscrow | null;
+  donations: CampaignDonation[];
   status: CampaignStatus;
   evidence: CampaignEvidence[];
   supportingDocuments: CampaignDocument[];
@@ -113,6 +145,7 @@ export interface Campaign {
 }
 
 export interface CampaignDraftDocument {
+  id: string;
   kind: CampaignDocumentKind;
   name: string;
   size: number;
@@ -121,16 +154,12 @@ export interface CampaignDraftDocument {
 export interface CampaignDraft {
   title: string;
   summary: string;
-  department: string;
-  sector: string;
+  departmentCode: string;
+  municipalityCode: string;
   address: string;
-  activityDate: string;
-  impactHighlight: string;
   imageUrl: string;
   daysLeft: number;
-  goalCop: number;
   budgetItems: Array<{ title: string; amountCop: number }>;
-  deliverables: string[];
   paymentMilestones: Array<{ title: string; amountCop: number }>;
   supportingDocuments: CampaignDraftDocument[];
 }
@@ -161,22 +190,18 @@ export const CAMPAIGN_WIZARD_STEPS: Array<{
   {
     id: "project",
     title: "Tu proyecto",
-    description: "Cuéntanos qué van a hacer, dónde y a quién ayudan.",
+    description: "Cuéntanos qué van a hacer, a quién ayuda y dónde.",
   },
   {
     id: "money",
     title: "El dinero",
-    description: "Di cuánto necesitan y en qué se va a usar cada peso.",
+    description:
+      "Di en qué se va a usar cada peso y respáldalo con cotizaciones.",
   },
   {
     id: "results",
-    title: "Resultados y pagos",
-    description: "Explica qué van a lograr y en qué momentos se entrega el dinero.",
-  },
-  {
-    id: "documents",
-    title: "Documentos",
-    description: "Sube las cotizaciones o facturas que respaldan el presupuesto.",
+    title: "Entregables y pagos",
+    description: "Di qué van a entregar y cuánto dinero libera cada entregable.",
   },
   {
     id: "review",
@@ -187,6 +212,26 @@ export const CAMPAIGN_WIZARD_STEPS: Array<{
 
 export const DONATION_PRESETS_COP = [20_000, 50_000, 100_000, 250_000] as const;
 
+/** Estado de cada hito, con las mismas palabras para donantes y organizaciones. */
+export function getMilestoneState(milestone: CampaignPaymentMilestone): {
+  label: string;
+  color: "lime" | "cyan" | "blue" | "orange" | "neutral";
+} {
+  if (milestone.status === "released") return { label: "Pagado", color: "lime" };
+  if (milestone.status === "approved") return { label: "Aprobado", color: "lime" };
+  if (milestone.status === "in_review") {
+    return { label: "Evidencia en revisión", color: "blue" };
+  }
+  if (milestone.status === "changes_requested") {
+    return { label: "Evidencia con ajustes", color: "orange" };
+  }
+  if (milestone.isFunded) return { label: "Dinero reunido", color: "cyan" };
+  return { label: "Pendiente", color: "neutral" };
+}
+
+/** El aporte mínimo que acepta Renova. */
+export const MIN_DONATION_COP = 1_000;
+
 export const DEFAULT_CAMPAIGN_IMAGE =
   "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80";
 
@@ -196,21 +241,13 @@ export function emptyCampaignDraft(): CampaignDraft {
   return {
     title: "",
     summary: "",
-    department: "",
-    sector: "",
+    departmentCode: "",
+    municipalityCode: "",
     address: "",
-    activityDate: "",
-    impactHighlight: "",
     imageUrl: "",
     daysLeft: 30,
-    goalCop: 0,
     budgetItems: [{ ...EMPTY_MONEY }, { ...EMPTY_MONEY }],
-    deliverables: [""],
-    paymentMilestones: [
-      { title: "Arranque", amountCop: 0 },
-      { title: "Avance", amountCop: 0 },
-      { title: "Cierre", amountCop: 0 },
-    ],
+    paymentMilestones: [{ ...EMPTY_MONEY }, { ...EMPTY_MONEY }],
     supportingDocuments: [],
   };
 }
@@ -219,17 +256,12 @@ export function campaignToDraft(campaign: Campaign): CampaignDraft {
   return {
     title: campaign.title === "Campaña sin título" ? "" : campaign.title,
     summary: campaign.summary,
-    department: campaign.department ?? "",
-    sector: campaign.sector ?? "",
-    address:
-      campaign.address ??
-      (campaign.department || campaign.sector ? "" : campaign.location),
-    activityDate: campaign.activityDate ?? "",
-    impactHighlight: campaign.impactHighlight,
+    departmentCode: campaign.departmentCode ?? "",
+    municipalityCode: campaign.municipalityCode ?? "",
+    address: campaign.address ?? "",
     imageUrl:
       campaign.imageUrl === DEFAULT_CAMPAIGN_IMAGE ? "" : campaign.imageUrl,
     daysLeft: campaign.daysLeft,
-    goalCop: campaign.goalCop,
     budgetItems:
       campaign.budgetItems.length > 0
         ? campaign.budgetItems.map((item) => ({
@@ -237,10 +269,6 @@ export function campaignToDraft(campaign: Campaign): CampaignDraft {
             amountCop: item.amountCop,
           }))
         : [{ ...EMPTY_MONEY }, { ...EMPTY_MONEY }],
-    deliverables:
-      campaign.deliverables.length > 0
-        ? campaign.deliverables.map((item) => item.title)
-        : [""],
     paymentMilestones:
       campaign.paymentMilestones.length > 0
         ? campaign.paymentMilestones.map((item) => ({
@@ -251,6 +279,7 @@ export function campaignToDraft(campaign: Campaign): CampaignDraft {
     supportingDocuments: campaign.supportingDocuments
       .filter((item) => item.kind === "budget_support")
       .map((item) => ({
+        id: item.id,
         kind: item.kind,
         name: item.name,
         size: item.size,
@@ -296,13 +325,6 @@ export function isActiveCampaign(campaign: Campaign): boolean {
   return campaign.status === "active";
 }
 
-export function isDonorVisibleCampaign(campaign: Campaign): boolean {
-  if (campaign.status === "active" || campaign.status === "completed") {
-    return true;
-  }
-  return campaign.status === "awaiting_evidence" && campaign.evidence.length > 0;
-}
-
 export function getCampaignRemainingCop(campaign: Campaign): number {
   return Math.max(0, campaign.goalCop - campaign.raisedCop);
 }
@@ -313,6 +335,9 @@ export function validateDonationAmount(
 ): string | null {
   if (!Number.isFinite(amountCop) || amountCop <= 0) {
     return "El aporte debe ser mayor a cero.";
+  }
+  if (amountCop < MIN_DONATION_COP) {
+    return `El aporte mínimo es de ${formatCurrencyCop(MIN_DONATION_COP)}.`;
   }
 
   const remainingCop = getCampaignRemainingCop(campaign);
@@ -331,6 +356,7 @@ export function validateDonationAmount(
 export function canDonateToCampaign(campaign: Campaign): boolean {
   return (
     campaign.status === "active" &&
+    campaign.escrow !== null &&
     campaign.daysLeft > 0 &&
     getCampaignRemainingCop(campaign) > 0
   );
@@ -340,17 +366,6 @@ export function parseCopInput(value: string): number {
   const digits = value.replace(/[^\d]/g, "");
   if (!digits) return 0;
   return Number.parseInt(digits, 10);
-}
-
-export function formatCampaignLocation(parts: {
-  department: string;
-  sector: string;
-  address: string;
-}): string {
-  return [parts.address, parts.sector, parts.department]
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .join(", ");
 }
 
 export function formatActivityDate(value: string): string {
@@ -363,20 +378,15 @@ export function formatActivityDate(value: string): string {
   }).format(new Date(year, month - 1, day));
 }
 
-export function isIsoDate(value: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value);
+/** Filas con algo escrito. Las vacías se ignoran. */
+export function getFilledItems<T extends { title: string; amountCop: number }>(
+  items: T[],
+): T[] {
+  return items.filter((item) => item.title.trim() || item.amountCop > 0);
 }
 
-function filledBudgetItems(draft: CampaignDraft) {
-  return draft.budgetItems.filter(
-    (item) => item.title.trim() && item.amountCop > 0,
-  );
-}
-
-function filledMilestones(draft: CampaignDraft) {
-  return draft.paymentMilestones.filter(
-    (item) => item.title.trim() && item.amountCop > 0,
-  );
+function hasIncompleteItem(items: Array<{ title: string; amountCop: number }>) {
+  return items.some((item) => !item.title.trim() || item.amountCop <= 0);
 }
 
 export function validateCampaignStep(
@@ -386,64 +396,50 @@ export function validateCampaignStep(
   if (step === "project") {
     if (!draft.title.trim()) return "Escribe un nombre claro para el proyecto.";
     if (!draft.summary.trim()) {
-      return "Cuéntanos qué hace la organización y qué van a lograr.";
+      return "Cuéntanos qué van a hacer y a quién ayuda el proyecto.";
     }
-    if (!draft.department.trim()) {
+    if (!draft.departmentCode) {
       return "Elige el departamento donde se hará el trabajo.";
     }
-    if (!draft.sector.trim()) {
-      return "Indica el sector, barrio o vereda.";
+    if (!draft.municipalityCode) {
+      return "Elige la ciudad o municipio.";
     }
     if (!draft.address.trim()) {
-      return "Escribe la dirección o un punto de referencia.";
-    }
-    if (draft.activityDate && !isIsoDate(draft.activityDate)) {
-      return "La fecha de la actividad no es válida.";
-    }
-    if (!draft.impactHighlight.trim()) {
-      return "Escribe el cambio que esperan lograr.";
+      return "Escribe la dirección.";
     }
     return null;
   }
 
   if (step === "money") {
-    if (!Number.isFinite(draft.goalCop) || draft.goalCop <= 0) {
-      return "Escribe cuánto dinero necesitan reunir.";
+    const budgetItems = getFilledItems(draft.budgetItems);
+    if (budgetItems.length === 0) {
+      return "Agrega en qué se va a usar el dinero, con un nombre y un monto.";
+    }
+    if (hasIncompleteItem(budgetItems)) {
+      return "Completa el nombre y el monto de cada uso del dinero.";
+    }
+    if (draft.supportingDocuments.length === 0) {
+      return "Sube al menos una cotización o factura que respalde el presupuesto.";
     }
     if (!Number.isFinite(draft.daysLeft) || draft.daysLeft < 1) {
       return "La campaña necesita al menos 1 día para reunir el dinero.";
     }
-    const budgetItems = filledBudgetItems(draft);
-    if (budgetItems.length === 0) {
-      return "Agrega en qué se va a usar el dinero, con un nombre y un monto.";
-    }
-    if (sumAmountCop(budgetItems) !== draft.goalCop) {
-      return "La suma de esos usos debe ser igual al dinero que necesitan.";
+    if (draft.daysLeft > 365) {
+      return "La campaña puede durar hasta 365 días.";
     }
     return null;
   }
 
   if (step === "results") {
-    const deliverables = draft.deliverables.map((item) => item.trim()).filter(Boolean);
-    if (deliverables.length === 0) {
-      return "Agrega al menos un resultado concreto del proyecto.";
-    }
-    const milestones = filledMilestones(draft);
+    const milestones = getFilledItems(draft.paymentMilestones);
     if (milestones.length === 0) {
-      return "Indica en qué momentos se entregará el dinero.";
+      return "Agrega al menos un entregable con su pago.";
     }
-    if (sumAmountCop(milestones) !== draft.goalCop) {
-      return "Los momentos de pago deben sumar el mismo dinero de la meta.";
+    if (hasIncompleteItem(milestones)) {
+      return "Completa qué van a entregar y cuánto dinero libera cada entregable.";
     }
-    return null;
-  }
-
-  if (step === "documents") {
-    const hasBudget = draft.supportingDocuments.some(
-      (item) => item.kind === "budget_support",
-    );
-    if (!hasBudget) {
-      return "Sube al menos una cotización o factura que respalde el presupuesto.";
+    if (sumAmountCop(milestones) !== sumAmountCop(draft.budgetItems)) {
+      return "Los pagos deben sumar lo mismo que el presupuesto.";
     }
     return null;
   }
@@ -473,8 +469,7 @@ export function validateCampaignDraft(draft: CampaignDraft): string | null {
   return (
     validateCampaignStep("project", draft) ??
     validateCampaignStep("money", draft) ??
-    validateCampaignStep("results", draft) ??
-    validateCampaignStep("documents", draft)
+    validateCampaignStep("results", draft)
   );
 }
 
@@ -499,15 +494,5 @@ export function money(
     id: `${prefix}-${index + 1}`,
     title,
     amountCop,
-  }));
-}
-
-export function deliverables(
-  prefix: string,
-  titles: string[],
-): CampaignDeliverable[] {
-  return titles.map((title, index) => ({
-    id: `${prefix}-${index + 1}`,
-    title,
   }));
 }

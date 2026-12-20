@@ -23,7 +23,7 @@ import { InstitutionSidePanel } from "@/components/institution/institution-side-
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import { InstitutionWalletSheet } from "@/components/institution/institution-wallet-sheet";
 import { PanelShellLoading } from "@/components/loading/panel-shell-loading";
-import { useInstitutionCampaigns } from "@/hooks/use-campaign-store";
+import { useInstitutionCampaigns } from "@/hooks/use-campaigns";
 import {
   copToUsdc,
   formatCurrencyUsdc,
@@ -51,7 +51,7 @@ export function InstitutionShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { ready, account } = useInstitutionSession();
-  const institutionCampaigns = useInstitutionCampaigns(account?.id ?? "");
+  const { campaigns: institutionCampaigns } = useInstitutionCampaigns();
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
   const [walletOpenPath, setWalletOpenPath] = useState<string | null>(null);
   const selected = getInstitutionNavKey(pathname);

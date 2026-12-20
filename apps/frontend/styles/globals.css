@@ -1161,3 +1161,9 @@ input[type="search"]::-webkit-search-cancel-button {
     box-shadow: inset 0 0 0 2px var(--color-border-button-hover);
   }
 }
+
+/* Las ventanas de Pollar van encima de nuestros modales (z-100). Pollar fija su
+   z-index en línea con una variable, por eso se repite la clase y no la variable. */
+.pollar-overlay.pollar-overlay {
+  z-index: 200;
+}

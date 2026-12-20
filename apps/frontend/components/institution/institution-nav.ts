@@ -4,6 +4,7 @@ import {
   RiGraduationCapLine,
   RiHomeLine,
   RiMegaphoneLine,
+  RiVerifiedBadgeLine,
 } from "@remixicon/react";
 import type { DashboardNavItem } from "@/components/application/dashboard/dashboard-sidebar";
 
@@ -14,6 +15,12 @@ export const INSTITUTION_NAV_ITEMS: DashboardNavItem[] = [
     label: "Fortalecimiento",
     icon: RiGraduationCapLine,
     href: "/panel/fortalecimiento",
+  },
+  {
+    key: "sello",
+    label: "Sello Renova",
+    icon: RiVerifiedBadgeLine,
+    href: "/panel/sello",
   },
   {
     key: "campanas",
@@ -37,6 +44,7 @@ export const INSTITUTION_NAV_ITEMS: DashboardNavItem[] = [
 
 export function getInstitutionNavKey(pathname: string) {
   if (pathname.startsWith("/panel/fortalecimiento")) return "fortalecimiento";
+  if (pathname.startsWith("/panel/sello")) return "sello";
   if (pathname.startsWith("/panel/campanas")) return "campanas";
   if (pathname.startsWith("/panel/puntos")) return "puntos";
   if (pathname.startsWith("/panel/plantillas")) return "plantillas";

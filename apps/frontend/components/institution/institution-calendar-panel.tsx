@@ -13,7 +13,7 @@ import { Chip } from "@/components/base/badges/chip";
 import { DateCalendar } from "@/components/base/date-picker/date-calendar";
 import { DirectionProvider } from "@/components/foundations/direction/direction";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
-import { useInstitutionCampaigns } from "@/hooks/use-campaign-store";
+import { useInstitutionCampaigns } from "@/hooks/use-campaigns";
 import {
   CAMPAIGN_STATUS_LABEL,
   campaignStatusColor,
@@ -57,7 +57,7 @@ function formatSelectedDate(date: CalendarDate) {
 
 export function InstitutionCalendarPanel() {
   const { account } = useInstitutionSession();
-  const institutionCampaigns = useInstitutionCampaigns(account?.id ?? "");
+  const { campaigns: institutionCampaigns } = useInstitutionCampaigns();
   const now = today(getLocalTimeZone());
   const [selected, setSelected] = useState(now);
 

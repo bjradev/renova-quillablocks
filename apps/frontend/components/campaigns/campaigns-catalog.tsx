@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { RiLayoutGridLine, RiListCheck, RiSearchLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { Pagination } from "@/components/base/pagination/pagination";
@@ -13,8 +12,8 @@ import {
 } from "@/components/base/segmented-control/segmented-control";
 import { CampaignList } from "@/components/campaigns/campaign-list";
 import { CampaignBentoGrid } from "@/components/home/campaign-bento-grid";
-import { usePublicCampaigns } from "@/hooks/use-campaign-store";
-import { fetchCampaigns } from "@/lib/campaign-store";
+import { LoadError } from "@/components/campaigns/load-error";
+import { usePublicCampaigns } from "@/hooks/use-campaigns";
 import {
   getFundingPercentage,
   type Campaign,
@@ -54,18 +53,7 @@ export function CampaignsCatalog({
   const [sortBy, setSortBy] = useState<CampaignSortOption>("featured");
   const [view, setView] = useState<CatalogView>("cards");
   const [page, setPage] = useState(1);
-  const liveCampaigns = usePublicCampaigns();
-
-  const { data, isPending, isFetching } = useQuery({
-    queryKey: ["campaigns"],
-    queryFn: fetchCampaigns,
-  });
-
-  const isLoading = isPending || isFetching;
-  const source = useMemo(
-    () => (data ? liveCampaigns : []),
-    [data, liveCampaigns],
-  );
+  const { campaigns: source, isLoading, error, refetch } = usePublicCampaigns();
 
   const locations = useMemo(
     () =>
@@ -209,7 +197,9 @@ export function CampaignsCatalog({
         </div>
       </div>
 
-      {isLoading ? (
+      {error ? (
+        <LoadError message={error} onRetry={() => void refetch()} />
+      ) : isLoading ? (
         <div
           aria-busy
           className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"

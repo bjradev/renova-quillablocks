@@ -24,6 +24,8 @@ import { cx } from "@/utils/cx";
 export interface LabelProps extends AriaLabelProps {
   children: ReactNode;
   isRequired?: boolean;
+  /** Mark a field explicitly as optional next to the label. */
+  optional?: boolean;
   /** Reserved for invalid-aware styling (asterisk color, etc.) once we need it. */
   isInvalid?: boolean;
   /** Show the info icon next to the label. */
@@ -33,6 +35,7 @@ export interface LabelProps extends AriaLabelProps {
 
 export function Label({
   isRequired = false,
+  optional = false,
   isInvalid: _isInvalid,
   tooltip,
   className,
@@ -45,12 +48,12 @@ export function Label({
       data-label="true"
       {...props}
       className={cx(
-        "flex cursor-default items-center gap-0.5",
+        "flex cursor-default items-center gap-1",
         "text-body-medium text-text-primary",
         className,
       )}
     >
-      {children}
+      <span>{children}</span>
       {isRequired && (
         <span
           aria-hidden="true"
@@ -59,9 +62,14 @@ export function Label({
           *
         </span>
       )}
+      {optional && !isRequired && (
+        <span className="text-caption-1-regular text-text-secondary">
+          (opcional)
+        </span>
+      )}
       {tooltip && (
         <RiInformationFill
-          className="size-4 shrink-0 text-foreground-icon-quaternary"
+          className="size-4 shrink-0 text-foreground-icon-tertiary"
           aria-hidden
         />
       )}

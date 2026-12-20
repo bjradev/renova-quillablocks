@@ -4,6 +4,7 @@ import { createContext, useContext, useLayoutEffect, useRef, useState } from "re
 import type { ReactNode, Ref } from "react";
 import {
   Button as AriaButton,
+  FieldError as AriaFieldError,
   ListBox as AriaListBox,
   ListBoxItem as AriaListBoxItem,
   Popover as AriaPopover,
@@ -11,6 +12,7 @@ import {
   SelectValue as AriaSelectValue,
 } from "react-aria-components";
 import type {
+  FieldErrorProps as AriaFieldErrorProps,
   ListBoxItemProps as AriaListBoxItemProps,
   SelectProps as AriaSelectProps,
   SelectValueRenderProps as AriaSelectValueRenderProps,
@@ -24,6 +26,7 @@ import {
   MENU_POPOVER_SURFACE,
   MENU_POPOVER_WIDTH,
 } from "@/components/base/dropdown/menu-styles";
+import { HintText, hintTextClassName } from "@/components/base/input/hint-text";
 import { Label } from "@/components/base/input/label";
 import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/scroll-fade";
 import { ChevronDownSmall } from "@/components/foundations/icons/chevrons";
@@ -73,6 +76,12 @@ export interface SelectProps<T extends object>
   extends Omit<AriaSelectProps<T>, "children"> {
   /** Visible label above the trigger; React Aria wires it as the select's accessible name. */
   label?: ReactNode;
+  /** Helper text displayed below the select. */
+  hint?: ReactNode;
+  /** Error message displayed when invalid, replacing `hint`. */
+  errorMessage?: AriaFieldErrorProps["children"];
+  /** Show `(opcional)` next to the label when not required. */
+  optional?: boolean;
   /** Trigger width. Defaults to hug content; the compact menu is at least as wide as the trigger. */
   className?: string;
   triggerClassName?: string;
@@ -92,6 +101,9 @@ export interface SelectProps<T extends object>
 
 export function Select<T extends object>({
   label,
+  hint,
+  errorMessage,
+  optional,
   className,
   triggerClassName,
   popoverClassName,
@@ -125,43 +137,56 @@ export function Select<T extends object>({
       {...props}
       isOpen={isOpen}
       onOpenChange={(o) => allowOpenChange(o) && setIsOpen(o)}
-      className={cx("group flex flex-col", label ? "gap-1" : undefined, className)}
+      className={cx("group flex flex-col", label || hint || errorMessage ? "gap-1.5" : undefined, className)}
     >
-      {({ isOpen, isRequired }) => (
+      {({ isOpen, isRequired, isInvalid }) => (
         <>
-          {label ? <Label isRequired={isRequired}>{label}</Label> : null}
+          {label ? (
+            <Label isRequired={isRequired} optional={optional} isInvalid={isInvalid}>
+              {label}
+            </Label>
+          ) : null}
           <AriaButton
             ref={triggerRef}
             className={cx(
-              "flex w-full cursor-pointer items-center justify-between rounded-2lg",
-              "border border-border-button-default bg-background-primary-default shadow-xs",
-              "text-text-primary",
-              "transition-[background-color,border-color,box-shadow,padding,font-size] duration-200 ease",
-              "hover:bg-background-primary-hover hover:border-border-button-hover",
-              "outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring",
-              "disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:text-text-tertiary disabled:shadow-none",
+              "flex w-full cursor-pointer items-center justify-between rounded-2lg border",
+              "bg-background-primary-default text-text-primary outline-none",
+              "transition-[background-color,border-color,box-shadow,color] duration-[var(--input-transition-ms)] ease",
+              isInvalid
+                ? "border-border-error-default shadow-2xs focus-visible:ring-[3px] focus-visible:ring-input-error-halo"
+                : isOpen
+                  ? "border-border-input-focus ring-[3px] ring-input-focus-halo"
+                  : "border-border-input-default shadow-2xs hover:border-border-input-hover focus-visible:border-border-input-focus focus-visible:ring-[3px] focus-visible:ring-input-focus-halo",
+              "disabled:cursor-not-allowed disabled:border-border-button-default disabled:bg-input-disabled-background disabled:text-input-disabled-text disabled:shadow-none",
               size === "sm"
-                ? "gap-1 px-[7px] py-1 text-body-2-medium"
-                : "gap-1.5 px-2.5 py-2 text-body-medium",
+                ? "h-8 gap-1.5 px-2.5 py-1.5 text-body-2-regular"
+                : "min-h-10 gap-2 px-3 py-2 text-body-regular",
               triggerClassName,
             )}
           >
             <AriaSelectValue
               className={cx(
-                "flex min-w-0 items-center truncate",
-                size === "sm" ? "gap-1" : "gap-[5px]",
+                "flex min-w-0 items-center truncate data-[placeholder]:text-text-placeholder",
+                size === "sm" ? "gap-1.5" : "gap-2",
               )}
             >
               {renderValue as never /* RAC accepts node or render-prop */}
             </AriaSelectValue>
             <ChevronDownSmall
               className={cx(
-                "shrink-0 text-text-secondary transition-transform duration-200 ease",
+                "shrink-0 text-foreground-icon-secondary transition-transform duration-200 ease",
                 size === "sm" ? "size-3.5" : "size-4",
                 isOpen && "rotate-180",
               )}
             />
           </AriaButton>
+          {isInvalid && errorMessage != null ? (
+            <AriaFieldError className={hintTextClassName(true)}>
+              {errorMessage}
+            </AriaFieldError>
+          ) : hint ? (
+            <HintText isInvalid={isInvalid}>{hint}</HintText>
+          ) : null}
           <AriaPopover
             ref={popoverRef}
             isNonModal

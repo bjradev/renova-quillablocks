@@ -21,7 +21,6 @@ const QUESTIONS = [
   {
     id: "separate-funds",
     prompt: "¿Cómo deben manejarse las donaciones de una campaña?",
-    answer: "separate",
     options: [
       {
         value: "mix",
@@ -40,7 +39,6 @@ const QUESTIONS = [
   {
     id: "evidence",
     prompt: "¿Qué se necesita para rendir cuentas de un gasto?",
-    answer: "evidence",
     options: [
       {
         value: "memory",
@@ -59,7 +57,6 @@ const QUESTIONS = [
   {
     id: "milestones",
     prompt: "¿Cuándo se puede pedir el siguiente desembolso?",
-    answer: "milestone",
     options: [
       {
         value: "anytime",
@@ -80,7 +77,8 @@ const QUESTIONS = [
 export interface InstitutionFinanceQuizProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onPassed: () => void | Promise<void>;
+  /** Califica las respuestas y devuelve las preguntas que fallaron. */
+  onGrade: (answers: Record<string, string>) => Promise<string[]>;
 }
 
 function formatQuizFailure(failedIndexes: number[]) {
@@ -98,7 +96,7 @@ function formatQuizFailure(failedIndexes: number[]) {
 export function InstitutionFinanceQuiz({
   isOpen,
   onOpenChange,
-  onPassed,
+  onGrade,
 }: InstitutionFinanceQuizProps) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -128,15 +126,15 @@ export function InstitutionFinanceQuiz({
     setPending(true);
     try {
       await waitForPaint();
+      const wrongIds = await onGrade(answers);
       const wrong = QUESTIONS.flatMap((item, index) =>
-        answers[item.id] === item.answer ? [] : [index],
+        wrongIds.includes(item.id) ? [index] : [],
       );
       if (wrong.length > 0) {
         setError(formatQuizFailure(wrong));
         setStep(wrong[0]);
         return;
       }
-      await onPassed();
       onOpenChange(false);
       setStep(0);
       setAnswers({});

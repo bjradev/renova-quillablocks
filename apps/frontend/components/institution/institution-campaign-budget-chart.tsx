@@ -102,7 +102,7 @@ export function InstitutionCampaignBudgetChart({
         targets,
         links: allocateProportionalLinks(sources, targets),
         sourceFooterLabel: "Rubros del presupuesto",
-        targetFooterLabel: "Participación en hitos de pago",
+        targetFooterLabel: "Participación en los pagos",
       };
     }
 
@@ -173,8 +173,8 @@ export function InstitutionCampaignBudgetChart({
             selectedKey={effectiveView}
             onSelectionChange={(key) => setView(String(key) as BudgetViewMode)}
           >
-            <SelectItem id="rubros-hitos" textValue="Rubros → Hitos">
-              Rubros → Hitos
+            <SelectItem id="rubros-hitos" textValue="Rubros → Entregables">
+              Rubros → Entregables
             </SelectItem>
             <SelectItem id="recaudo-rubros" textValue="Recaudo → Rubros">
               Recaudo → Rubros

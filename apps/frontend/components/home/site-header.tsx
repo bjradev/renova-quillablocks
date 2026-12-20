@@ -22,13 +22,13 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-separator-border bg-background-full/90 backdrop-blur-md">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex min-w-0 items-center gap-6">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6 lg:px-8">
+        <div className="flex shrink-0 items-center gap-6">
           <Link
             href="/"
             aria-label="Renova - Inicio"
             className={cx(
-              "inline-flex items-center rounded-2lg py-0.5 outline-none",
+              "inline-flex shrink-0 items-center rounded-2lg py-0.5 outline-none",
               "focus-visible:ring-2 focus-visible:ring-border-focus-ring",
             )}
           >
@@ -63,28 +63,55 @@ export function SiteHeader() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex min-w-0 items-center justify-end gap-1.5 sm:gap-2.5">
           <Link
             href={isInstitutionsPage ? "/campanas" : "/organizaciones"}
             className={cx(
-              "inline-flex rounded-2lg px-2.5 py-1.5 text-caption-1-semibold text-text-secondary transition-colors duration-150 hover:bg-background-secondary-default hover:text-text-primary md:hidden",
+              "hidden rounded-2lg px-2.5 py-1.5 text-caption-1-semibold text-text-secondary transition-colors duration-150 hover:bg-background-secondary-default hover:text-text-primary sm:inline-flex md:hidden",
               "outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
             )}
           >
             {isInstitutionsPage ? "Campañas" : "Organizaciones"}
           </Link>
 
+          {user ? (
+            <Link
+              href="/donaciones"
+              className={cx(
+                "hidden rounded-2lg px-3 py-1.5 text-body-medium transition-colors duration-150 lg:inline-flex",
+                "outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
+                pathname === "/donaciones"
+                  ? "bg-background-secondary-default text-text-primary"
+                  : "text-text-secondary hover:bg-background-secondary-default hover:text-text-primary",
+              )}
+            >
+              Mis donaciones
+            </Link>
+          ) : null}
+
           <ThemeToggle appearance="segmented" size="small" />
 
           {user || account ? (
-            <Button
-              variant="secondary"
-              size="small"
-              leadingIcon={RiLogoutBoxRLine}
-              onClick={logout}
-            >
-              Cerrar sesión
-            </Button>
+            <>
+              <Button
+                variant="secondary"
+                size="small"
+                leadingIcon={RiLogoutBoxRLine}
+                onClick={logout}
+                className="hidden sm:inline-flex"
+              >
+                Cerrar sesión
+              </Button>
+              <Button
+                variant="secondary"
+                size="small"
+                iconOnly
+                leadingIcon={RiLogoutBoxRLine}
+                aria-label="Cerrar sesión"
+                onClick={logout}
+                className="sm:hidden"
+              />
+            </>
           ) : (
             <>
               <ButtonLink

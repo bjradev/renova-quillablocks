@@ -1,9 +1,4 @@
 import { getFundingPercentage, type Campaign } from "@/lib/campaigns";
-import { listInstitutionCampaigns } from "@/lib/campaign-store";
-
-export function getInstitutionCampaigns(institutionId: string) {
-  return listInstitutionCampaigns(institutionId);
-}
 
 export function summarizeInstitutionCampaigns(campaigns: Campaign[]) {
   const raisedCop = campaigns.reduce((sum, campaign) => sum + campaign.raisedCop, 0);

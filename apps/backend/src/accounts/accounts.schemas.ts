@@ -44,6 +44,19 @@ export const sessionSchema = z.object({
       custody: z.enum(['internal', 'smart', 'external']),
     })
     .nullable(),
+  profile: z
+    .object({
+      firstName: z.string(),
+      lastName: z.string(),
+      documentType: z.string(),
+      documentNumber: z.string(),
+      address: z.string(),
+      city: z.string(),
+      municipalityCode: z.string(),
+      departmentCode: z.string(),
+      kycStatus: z.enum(['none', 'pending', 'approved', 'rejected', 'expired']),
+    })
+    .nullable(),
   isSuperAdmin: z.boolean(),
   permissions: z.array(z.string()),
   institution: z
@@ -52,8 +65,6 @@ export const sessionSchema = z.object({
       slug: z.string(),
       name: z.string(),
       contactEmail: z.string(),
-      locality: z.string().nullable(),
-      department: z.string().nullable(),
       avatarColor: z.enum(['lime', 'blue', 'neutral', 'pink']),
       memberRole: z.enum(['owner', 'member']),
       status: z.enum([
@@ -68,8 +79,10 @@ export const sessionSchema = z.object({
       financePassed: z.boolean(),
       trainingCompleted: z.boolean(),
       sealSubmitted: z.boolean(),
+      reviewNotes: z.string().nullable(),
+      watchedVideoIds: z.array(z.string()),
     })
     .nullable(),
 });
 
-export type Session = z.infer<typeof sessionSchema>;
+export type Session = z.infer<typeof sessionSchema> & { kycRequired: boolean };

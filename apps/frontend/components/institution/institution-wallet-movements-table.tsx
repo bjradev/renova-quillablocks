@@ -6,6 +6,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { InstitutionDataTable } from "@/components/application/data-table/institution-data-table";
 import { Chip } from "@/components/base/badges/chip";
 import { Select, SelectItem } from "@/components/base/select/select";
+import { TransactionLink } from "@/components/campaigns/transaction-link";
 import { CopAmount } from "@/components/institution/cop-amount";
 import {
   formatWalletMovementDate,
@@ -79,6 +80,14 @@ export function InstitutionWalletMovementsTable({
             {formatWalletMovementDate(row.original.occurredAt)}
           </span>
         ),
+      },
+      {
+        accessorKey: "txHash",
+        header: "Comprobante",
+        cell: ({ row }) =>
+          row.original.txHash ? (
+            <TransactionLink hash={row.original.txHash} />
+          ) : null,
       },
       {
         accessorKey: "amountCop",

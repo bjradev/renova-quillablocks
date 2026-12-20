@@ -47,44 +47,6 @@ export function downloadInstitutionTemplate(template: InstitutionTemplate) {
   triggerDownload(buildTemplateBlob(template), getTemplateFileName(template));
 }
 
-export function downloadCampaignDocumentFile(options: {
-  fileName: string;
-  campaignTitle: string;
-  category: string;
-  details: string[];
-}) {
-  const ext = options.fileName.split(".").pop()?.toLowerCase() ?? "pdf";
-
-  if (ext === "csv") {
-    const csv = [
-      `# ${options.campaignTitle} · Renova`,
-      `# ${options.category}`,
-      "Campo,Detalle",
-      ...options.details.map((line, index) =>
-        [csvCell(`Dato ${index + 1}`), csvCell(line)].join(","),
-      ),
-      "",
-    ].join("\n");
-    triggerDownload(
-      new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }),
-      options.fileName,
-    );
-    return;
-  }
-
-  const lines = [
-    "Renova · Soporte de campaña",
-    options.campaignTitle,
-    `${options.category} · ${options.fileName}`,
-    "",
-    ...options.details,
-  ];
-  triggerDownload(
-    new Blob([buildPdfFromLines(lines)], { type: "application/pdf" }),
-    ext === "pdf" ? options.fileName : `${options.fileName}.pdf`,
-  );
-}
-
 function csvCell(value: string) {
   if (/[",\n]/.test(value)) return `"${value.replaceAll('"', '""')}"`;
   return value;

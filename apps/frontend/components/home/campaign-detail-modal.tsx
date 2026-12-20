@@ -2,7 +2,6 @@
 
 /* eslint-disable @next/next/no-img-element */
 import {
-  RiCheckLine,
   RiLeafLine,
   RiVerifiedBadgeFill,
 } from "@remixicon/react";
@@ -10,8 +9,9 @@ import { Avatar } from "@/components/base/avatar/avatar";
 import { Modal, ModalBody, ModalHeader } from "@/components/base/modal/modal";
 import { CampaignBudgetChart } from "@/components/campaigns/campaign-budget-chart";
 import { CampaignDonationCard } from "@/components/campaigns/campaign-donation-card";
+import { CampaignTransparency } from "@/components/campaigns/campaign-transparency";
 import { CampaignEvidenceCarousel } from "@/components/campaigns/campaign-evidence-carousel";
-import { useCampaign } from "@/hooks/use-campaign-store";
+import { usePublicCampaigns } from "@/hooks/use-campaigns";
 import type { Campaign } from "@/lib/campaigns";
 
 export interface CampaignDetailModalProps {
@@ -23,8 +23,10 @@ export function CampaignDetailModal({
   campaign,
   onClose,
 }: CampaignDetailModalProps) {
-  const liveCampaign = useCampaign(campaign?.id ?? "");
-  const current = liveCampaign ?? campaign;
+  // La versión recién leída: se actualiza sola después de una donación.
+  const { campaigns } = usePublicCampaigns();
+  const current =
+    campaigns.find((item) => item.id === campaign?.id) ?? campaign;
 
   const handleOpenChange = (open: boolean) => {
     if (!open) onClose();
@@ -33,7 +35,8 @@ export function CampaignDetailModal({
   if (!current) return null;
 
   const showEvidence = current.evidence.length > 0;
-  const highlights = current.deliverables.slice(0, 3);
+  // El último entregable es lo que deja el proyecto al terminar.
+  const finalDeliverable = current.paymentMilestones.at(-1)?.title;
 
   return (
     <Modal isOpen onOpenChange={handleOpenChange} size="2xl">
@@ -62,15 +65,17 @@ export function CampaignDetailModal({
                         alt={current.imageAlt}
                         className="size-full object-cover"
                       />
-                      <div className="absolute inset-x-3 bottom-3 flex items-center">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-border-button-default bg-background-primary-default/90 px-3 py-1 text-caption-1-semibold text-text-primary backdrop-blur-md">
-                          <RiLeafLine
-                            className="size-3.5 text-accent-600"
-                            aria-hidden
-                          />
-                          {current.impactHighlight}
-                        </span>
-                      </div>
+                      {finalDeliverable ? (
+                        <div className="absolute inset-x-3 bottom-3 flex items-center">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-border-button-default bg-background-primary-default/90 px-3 py-1 text-caption-1-semibold text-text-primary backdrop-blur-md">
+                            <RiLeafLine
+                              className="size-3.5 text-accent-600"
+                              aria-hidden
+                            />
+                            {finalDeliverable}
+                          </span>
+                        </div>
+                      ) : null}
                     </div>
                   )}
                 </div>
@@ -100,6 +105,8 @@ export function CampaignDetailModal({
                     </p>
                   </div>
 
+                  <CampaignTransparency campaign={current} />
+
                   <CampaignBudgetChart campaign={current} />
                 </div>
               </div>
@@ -112,27 +119,6 @@ export function CampaignDetailModal({
                   className="order-2"
                 />
 
-                {highlights.length > 0 ? (
-                  <section className="order-4 flex flex-col gap-2.5 rounded-2xl border border-border-button-default bg-background-secondary-default p-4">
-                    <h3 className="text-body-semibold text-text-primary">
-                      Qué se va a lograr
-                    </h3>
-                    <ul className="flex flex-col gap-2">
-                      {highlights.map((item) => (
-                        <li
-                          key={item.id}
-                          className="flex items-start gap-2 text-body-2-regular text-text-secondary"
-                        >
-                          <RiCheckLine
-                            className="mt-0.5 size-4 shrink-0 text-accent-600"
-                            aria-hidden
-                          />
-                          <span>{item.title}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ) : null}
               </div>
             </div>
           </ModalBody>

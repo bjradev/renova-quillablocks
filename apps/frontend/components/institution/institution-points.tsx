@@ -1,5 +1,8 @@
 "use client";
 
+import { usePollar } from "@pollar/react";
+import { useQuery } from "@tanstack/react-query";
+import { LoadError } from "@/components/campaigns/load-error";
 import { RiCopperCoinLine, RiHandCoinLine } from "@remixicon/react";
 import { StatCards, type Stat } from "@/components/application/dashboard/stat-cards";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/base/tabs/tabs";
@@ -8,38 +11,33 @@ import { InstitutionLockedNotice } from "@/components/institution/institution-lo
 import { InstitutionPointsHistory } from "@/components/institution/institution-points-history";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import { PanelPointsLoading } from "@/components/loading/panel-points-loading";
-import {
-  useCampaignStoreReady,
-  useInstitutionCampaigns,
-} from "@/hooks/use-campaign-store";
 import { usePageReady } from "@/hooks/use-page-ready";
-import {
-  useInstitutionRedemptions,
-  usePointsStoreReady,
-} from "@/hooks/use-points-store";
 import { formatCurrencyCop } from "@/lib/campaigns";
 import {
   COP_PER_POINT,
+  fetchInstitutionPoints,
   formatPoints,
-  summarizeInstitutionPoints,
 } from "@/lib/institution-points";
 
 export function InstitutionPoints() {
   const { ready, account } = useInstitutionSession();
-  const campaignStoreReady = useCampaignStoreReady();
-  const pointsStoreReady = usePointsStoreReady();
-  const pageReady = usePageReady(ready && campaignStoreReady && pointsStoreReady);
-  const campaigns = useInstitutionCampaigns(account?.id ?? "");
-  const redemptions = useInstitutionRedemptions(account?.id ?? "");
+  const { getClient } = usePollar();
+  const approved = account?.status === "approved";
+  const query = useQuery({
+    queryKey: ["points", account?.id],
+    queryFn: () => fetchInstitutionPoints(getClient()),
+    enabled: approved,
+  });
+  const pageReady = usePageReady(ready && (!approved || !query.isPending));
   if (!account) return <PanelPointsLoading loading />;
 
-  const approved = account.status === "approved";
-  const visibleCampaigns = approved ? campaigns : [];
-  const visibleRedemptions = approved ? redemptions : [];
-  const summary = summarizeInstitutionPoints(
-    visibleCampaigns,
-    visibleRedemptions,
-  );
+  const summary = query.data ?? {
+    earned: 0,
+    spent: 0,
+    balance: 0,
+    products: [],
+    redemptions: [],
+  };
   const availableShare =
     summary.earned > 0
       ? Math.round((summary.balance / summary.earned) * 100)
@@ -56,10 +54,7 @@ export function InstitutionPoints() {
       icon: RiHandCoinLine,
       label: "Ganados en campañas",
       value: formatPoints(summary.earned),
-      delta:
-        visibleCampaigns.length > 0
-          ? `${visibleCampaigns.length} ${visibleCampaigns.length === 1 ? "campaña" : "campañas"}`
-          : "",
+      delta: "",
       deltaColor: summary.earned > 0 ? "lime" : "neutral",
     },
   ];
@@ -75,7 +70,12 @@ export function InstitutionPoints() {
         </p>
       </div>
 
-      {approved ? (
+      {query.error ? (
+        <LoadError
+          message={query.error.message}
+          onRetry={() => void query.refetch()}
+        />
+      ) : approved ? (
         <>
           <div className="flex flex-col gap-2">
             <StatCards stats={stats} columns={2} />
@@ -88,18 +88,18 @@ export function InstitutionPoints() {
           <Tabs defaultSelectedKey="store">
             <TabList aria-label="Tienda de puntos">
               <Tab id="store">Tienda</Tab>
-              <Tab id="history" count={visibleRedemptions.length}>
+              <Tab id="history" count={summary.redemptions.length}>
                 Canjes
               </Tab>
             </TabList>
             <TabPanel id="store">
               <InstitutionAffiliateStore
-                institutionId={account.id}
+                products={summary.products}
                 balance={summary.balance}
               />
             </TabPanel>
             <TabPanel id="history">
-              <InstitutionPointsHistory redemptions={visibleRedemptions} />
+              <InstitutionPointsHistory redemptions={summary.redemptions} />
             </TabPanel>
           </Tabs>
         </>

@@ -1,13 +1,16 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import type { Key } from "react-aria-components";
+import { Button } from "@/components/base/buttons/button";
+import { ButtonSpinner } from "@/components/base/spinner/spinner";
 import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import { InstitutionStrengtheningCurriculum } from "@/components/institution/institution-strengthening-curriculum";
 import { InstitutionStrengtheningSeal } from "@/components/institution/institution-strengthening-seal";
 import { InstitutionVideoPlayer } from "@/components/institution/institution-video-player";
 import { PanelStrengtheningLoading } from "@/components/loading/panel-strengthening-loading";
+import { useOnboarding } from "@/hooks/use-onboarding";
 import { usePageReady } from "@/hooks/use-page-ready";
 import {
   getStrengtheningVideo,
@@ -15,31 +18,21 @@ import {
   STRENGTHENING_VIDEO_SRC,
   STRENGTHENING_VIDEOS,
 } from "@/lib/institution-strengthening";
-import {
-  areAllStrengtheningVideosWatched,
-  getStrengtheningWatchServerSnapshot,
-  getStrengtheningWatchSnapshot,
-  markStrengtheningVideoWatched,
-  subscribeStrengtheningWatch,
-} from "@/lib/institution-strengthening-progress";
-import { waitForPaint } from "@/lib/wait-for-paint";
 
 export function InstitutionStrengthening() {
-  const { ready, account, session, updateProgress } = useInstitutionSession();
+  const { ready, account, session } = useInstitutionSession();
+  const { watchedVideoIds, completeVideo } = useOnboarding();
   const pageReady = usePageReady(ready);
-  const [pending, setPending] = useState(false);
+  // Video terminado que no se pudo guardar, para reintentar sin volver a verlo.
+  const [unsavedId, setUnsavedId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const [selectedId, setSelectedId] = useState(STRENGTHENING_VIDEO_IDS[0] ?? "v00");
   const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(
     () => new Set(["intro"]),
   );
-  const watchedStored = useSyncExternalStore(
-    subscribeStrengtheningWatch,
-    () => getStrengtheningWatchSnapshot(account?.id ?? ""),
-    getStrengtheningWatchServerSnapshot,
-  );
 
   const completed = Boolean(session?.progress.strengtheningCompleted);
-  const watched = completed ? STRENGTHENING_VIDEO_IDS : watchedStored;
+  const watched = completed ? STRENGTHENING_VIDEO_IDS : watchedVideoIds;
   const selected = getStrengtheningVideo(selectedId) ?? STRENGTHENING_VIDEOS[0];
   const watchedCount = watched.length;
   const percent = Math.round((watchedCount / STRENGTHENING_VIDEOS.length) * 100);
@@ -61,16 +54,21 @@ export function InstitutionStrengthening() {
     });
   };
 
-  const completeVideo = (videoId: string) => {
-    const nextWatched = markStrengtheningVideoWatched(account.id, videoId);
-    if (session.progress.strengtheningCompleted) return;
-    if (areAllStrengtheningVideosWatched(nextWatched)) {
-      updateProgress({ strengtheningCompleted: true });
+  const handleCompleted = async (videoId: string) => {
+    if (watched.includes(videoId)) return;
+    setSaving(true);
+    try {
+      const nextWatched = await completeVideo(videoId);
+      setUnsavedId(null);
+      const upcoming = STRENGTHENING_VIDEO_IDS.find(
+        (id) => !nextWatched.includes(id),
+      );
+      if (upcoming) openVideo(upcoming);
+    } catch {
+      setUnsavedId(videoId);
+    } finally {
+      setSaving(false);
     }
-    const upcoming = STRENGTHENING_VIDEO_IDS.find(
-      (id) => !nextWatched.includes(id),
-    );
-    if (upcoming) openVideo(upcoming);
   };
 
   return (
@@ -90,14 +88,6 @@ export function InstitutionStrengthening() {
           watchedCount={watchedCount}
           totalVideos={STRENGTHENING_VIDEOS.length}
           percent={percent}
-          pending={pending}
-          onSubmit={() => {
-            if (pending) return;
-            setPending(true);
-            void waitForPaint().then(() => {
-              updateProgress({ sealSubmitted: true });
-            });
-          }}
         />
 
         {!financeReady ? (
@@ -117,8 +107,28 @@ export function InstitutionStrengthening() {
                     src={STRENGTHENING_VIDEO_SRC}
                     title={`${selected.code}. ${selected.title}`}
                     completed={watched.includes(selected.id)}
-                    onCompleted={() => completeVideo(selected.id)}
+                    onCompleted={() => void handleCompleted(selected.id)}
                   />
+                  {unsavedId ? (
+                    <div
+                      role="alert"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-button-default bg-background-secondary-default p-4"
+                    >
+                      <p className="text-body-regular text-text-error-primary">
+                        No pudimos guardar el video que terminaste.
+                      </p>
+                      <Button
+                        size="small"
+                        leadingIcon={saving ? ButtonSpinner : undefined}
+                        aria-busy={saving || undefined}
+                        onClick={() => {
+                          if (!saving) void handleCompleted(unsavedId);
+                        }}
+                      >
+                        Reintentar
+                      </Button>
+                    </div>
+                  ) : null}
                   <div className="flex flex-col gap-1">
                     <h2 className="text-headline-semibold text-text-primary">
                       {selected.code}. {selected.title}

@@ -18,10 +18,8 @@ import { InstitutionWalletMovementsTable } from "@/components/institution/instit
 import { InstitutionWelcomeBanner } from "@/components/institution/institution-welcome-banner";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import { PanelHomeLoading } from "@/components/loading/panel-home-loading";
-import {
-  useCampaignStoreReady,
-  useInstitutionCampaigns,
-} from "@/hooks/use-campaign-store";
+import { LoadError } from "@/components/campaigns/load-error";
+import { useInstitutionCampaigns } from "@/hooks/use-campaigns";
 import { usePageReady } from "@/hooks/use-page-ready";
 import { isPublicCampaign } from "@/lib/campaigns";
 import { summarizeInstitutionCampaigns } from "@/lib/institution-campaigns";
@@ -29,9 +27,13 @@ import { listInstitutionWalletMovements } from "@/lib/institution-wallet";
 
 export function InstitutionHome() {
   const { ready, account } = useInstitutionSession();
-  const storeReady = useCampaignStoreReady();
-  const pageReady = usePageReady(ready && storeReady);
-  const institutionCampaigns = useInstitutionCampaigns(account?.id ?? "");
+  const {
+    campaigns: institutionCampaigns,
+    ready: campaignsReady,
+    error,
+    refetch,
+  } = useInstitutionCampaigns();
+  const pageReady = usePageReady(ready && campaignsReady);
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(
     null,
   );
@@ -106,6 +108,10 @@ export function InstitutionHome() {
         <InstitutionWelcomeBanner />
 
         {approved ? null : <InstitutionOnboarding />}
+
+        {error ? (
+          <LoadError message={error} onRetry={() => void refetch()} />
+        ) : null}
 
         {selectedCampaign ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-background-secondary-default px-4 py-3">

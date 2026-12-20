@@ -89,7 +89,7 @@ export function InstitutionCampaignGoalChart({
 
         return {
           id: milestone.id,
-          label: `Hito ${index + 1} · ${milestone.title}`,
+          label: `Entregable ${index + 1} · ${milestone.title}`,
           shortLabel: `${index + 1}. ${milestone.title}`,
           value: covered,
           share,
@@ -100,12 +100,12 @@ export function InstitutionCampaignGoalChart({
           hoverMeta:
             missing === 0 ? (
               <>
-                Meta del hito <CopAmount amount={milestone.amountCop} /> ·
+                Pago <CopAmount amount={milestone.amountCop} /> ·
                 Completamente cubierto
               </>
             ) : (
               <>
-                Meta del hito <CopAmount amount={milestone.amountCop} /> ·
+                Pago <CopAmount amount={milestone.amountCop} /> ·
                 Faltan <CopAmount amount={missing} />
               </>
             ),
@@ -122,7 +122,7 @@ export function InstitutionCampaignGoalChart({
 
   return (
     <StageBarsCard
-      title="Avance de la meta por hito"
+      title="Avance de la meta por entregable"
       headlineValue={campaign.raisedCop}
       formatValue={formatCurrencyCop}
       formatCompactValue={formatCompactCop}

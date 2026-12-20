@@ -11,11 +11,11 @@ import { StatusDot } from "@/components/base/badges/status-dot";
 
 export function InstitutionsHeroBento() {
   return (
-    <section aria-labelledby="institutions-hero-heading" className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
-      <div className="flex flex-col justify-between gap-6 rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-card sm:p-8 lg:col-span-8">
-        <div className="flex flex-col gap-4">
+    <section aria-labelledby="institutions-hero-heading" className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
+      <div className="flex min-w-0 flex-col justify-between gap-6 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card sm:p-8 lg:col-span-8">
+        <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border-button-default bg-background-secondary-default px-3 py-1 text-caption-1-semibold text-text-primary">
+            <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-border-button-default bg-background-secondary-default px-3 py-1 text-caption-1-semibold text-text-primary">
               <StatusDot color="green" />
               Alianza organizacional Renova
             </span>
@@ -26,7 +26,7 @@ export function InstitutionsHeroBento() {
 
           <h1
             id="institutions-hero-heading"
-            className="text-display-4-semibold text-text-primary sm:text-display-3-semibold"
+            className="text-display-4-semibold text-balance text-text-primary sm:text-display-3-semibold"
           >
             Acompañamos a tu organización para impulsar campañas ambientales de alto impacto
           </h1>
@@ -39,20 +39,30 @@ export function InstitutionsHeroBento() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          <ButtonLink href="/registro" variant="primary" leadingIcon={RiBuilding2Line}>
+        <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
+          <ButtonLink
+            href="/registro"
+            variant="primary"
+            leadingIcon={RiBuilding2Line}
+            className="w-full sm:w-auto"
+          >
             Postular mi organización
           </ButtonLink>
-          <ButtonLink href="/iniciar-sesion" variant="secondary" leadingIcon={RiLoginBoxLine}>
+          <ButtonLink
+            href="/iniciar-sesion"
+            variant="secondary"
+            leadingIcon={RiLoginBoxLine}
+            className="w-full sm:w-auto"
+          >
             Ya tengo cuenta
           </ButtonLink>
         </div>
       </div>
 
-      <aside className="flex flex-col justify-between gap-5 rounded-3xl border border-border-button-default bg-background-secondary-default p-6 shadow-card lg:col-span-4">
-        <div className="flex flex-col gap-4">
+      <aside className="flex min-w-0 flex-col justify-between gap-5 rounded-3xl border border-border-button-default bg-background-secondary-default p-5 shadow-card sm:p-6 lg:col-span-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="flex size-12 items-center justify-center rounded-2xl border border-border-button-default bg-background-primary-default p-2 shadow-2xs">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-border-button-default bg-background-primary-default p-2 shadow-2xs">
               <RenovaLogo variant="mark" size="sm" />
             </span>
             <Chip variant="caption" color="soft">
@@ -60,7 +70,7 @@ export function InstitutionsHeroBento() {
             </Chip>
           </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <h2 className="text-title-2-semibold text-text-primary">¿Qué es el Sello Renova?</h2>
             <p className="text-body-regular text-text-secondary">
               Es la distinción que acredita que tu organización completó la capacitación
@@ -69,14 +79,14 @@ export function InstitutionsHeroBento() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2.5 rounded-2xl border border-border-button-default bg-background-primary-default p-4">
-          <div className="flex items-center gap-2 text-body-medium text-text-primary">
-            <RiShieldCheckLine className="size-4 shrink-0 text-accent-600" aria-hidden />
-            <span>Visibilidad directa en la página inicial</span>
+        <div className="flex min-w-0 flex-col gap-2.5 rounded-2xl border border-border-button-default bg-background-primary-default p-4">
+          <div className="flex min-w-0 items-start gap-2 text-body-medium text-text-primary">
+            <RiShieldCheckLine className="mt-0.5 size-4 shrink-0 text-accent-600" aria-hidden />
+            <span className="min-w-0">Visibilidad directa en la página inicial</span>
           </div>
-          <div className="flex items-center gap-2 text-body-medium text-text-primary">
-            <RiCheckDoubleLine className="size-4 shrink-0 text-accent-600" aria-hidden />
-            <span>Confianza inmediata para cada donante</span>
+          <div className="flex min-w-0 items-start gap-2 text-body-medium text-text-primary">
+            <RiCheckDoubleLine className="mt-0.5 size-4 shrink-0 text-accent-600" aria-hidden />
+            <span className="min-w-0">Confianza inmediata para cada donante</span>
           </div>
         </div>
       </aside>

@@ -15,9 +15,9 @@ export function InstitutionAuthForm({ mode }: InstitutionAuthFormProps) {
   const isRegister = mode === "register";
 
   return (
-    <div className="flex w-full max-w-md flex-col border-none rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-none sm:p-8">
+    <div className="flex w-full max-w-md flex-col bg-background-full p-6 sm:p-8">
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-title-2-medium text-text-primary">
+        <h1 className="text-title-1-semibold text-text-primary">
           {isRegister
             ? "Registrar fundación u organización"
             : "Entrar a Renova"}
@@ -25,31 +25,31 @@ export function InstitutionAuthForm({ mode }: InstitutionAuthFormProps) {
         <p className="text-body-regular text-text-secondary">
           {isRegister
             ? "Inicia tu capacitación con Renova y obtén el Sello Renova para cargar campañas ambientales."
-            : "Usa tu correo para donar o para gestionar tu organización. Si es tu primera vez, creamos tu cuenta y tu billetera."}
+            : "Entra con tu correo o con tu wallet para donar. Si gestionas una organización, usa el correo con el que la registraste."}
         </p>
       </div>
 
       {isRegister ? <InstitutionRegisterForm /> : <InstitutionLoginForm />}
 
-      <p className="mt-6 text-center text-body-regular text-text-secondary">
-        {isRegister ? "¿Ya tienes cuenta?" : "¿Representas una organización?"}{" "}
-        <LinkButton
-          href={isRegister ? "/iniciar-sesion" : "/registro"}
-          variant="primary"
-          size="medium"
-        >
-          {isRegister ? "Iniciar sesión" : "Registrar organización"}
-        </LinkButton>
-      </p>
+      <div className="mt-7 flex flex-col items-center gap-2.5 border-t border-separator-border pt-5 text-center">
+        <p className="text-body-2-regular text-text-secondary">
+          {isRegister ? "¿Ya tienes cuenta?" : "¿Representas una organización?"}{" "}
+          <LinkButton
+            href={isRegister ? "/iniciar-sesion" : "/registro"}
+            variant="primary"
+            size="small"
+          >
+            {isRegister ? "Iniciar sesión" : "Registrar organización"}
+          </LinkButton>
+        </p>
 
-      <p className="mt-3 text-center">
         <Link
           href="/organizaciones"
-          className="rounded-sm text-body-medium text-text-secondary underline-offset-3 outline-none transition-colors duration-150 hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          className="rounded-sm text-body-2-medium text-text-secondary underline-offset-3 outline-none transition-colors duration-150 hover:text-text-primary hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring"
         >
           Volver a organizaciones
         </Link>
-      </p>
+      </div>
     </div>
   );
 }

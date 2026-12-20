@@ -8,9 +8,16 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { Group as AriaGroup, TextArea as AriaTextArea } from "react-aria-components";
-import type { TextAreaProps as AriaTextAreaProps } from "react-aria-components";
-import { HintText } from "@/components/base/input/hint-text";
+import {
+  FieldError as AriaFieldError,
+  Group as AriaGroup,
+  TextArea as AriaTextArea,
+} from "react-aria-components";
+import type {
+  FieldErrorProps as AriaFieldErrorProps,
+  TextAreaProps as AriaTextAreaProps,
+} from "react-aria-components";
+import { HintText, hintTextClassName } from "@/components/base/input/hint-text";
 import { Label } from "@/components/base/input/label";
 import {
   TextField,
@@ -73,27 +80,23 @@ export interface TextareaBaseProps
 const textareaStyles = sortCx({
   field: [
     "relative flex w-full flex-col",
-    "rounded-2lg",
-    "bg-background-primary-default text-foreground-icon-tertiary",
-    "ring-2 ring-inset ring-border-button-default",
-    "transition-[background-color,box-shadow,color] duration-[var(--input-transition-ms)] ease",
+    "rounded-2lg border",
+    "bg-background-primary-default text-foreground-icon-secondary",
+    "transition-[background-color,border-color,box-shadow,color] duration-[var(--input-transition-ms)] ease",
   ].join(" "),
 
-  // Matches Input's insets, so a stacked input and textarea share one edge:
-  // 8px shell + 4px on the control = 12px to the text (10px at `small`).
+  // Matches Input's horizontal inset so stacked inputs and textareas share one edge.
   fieldSize: {
-    medium: "p-2",
-    small: "px-1.5 py-2",
+    medium: "px-3 py-2.5",
+    small: "px-2.5 py-2",
   },
 
   textarea: [
-    "block w-full min-w-0 bg-transparent border-0 outline-none m-0 p-0 px-1",
+    "block w-full min-w-0 bg-transparent border-0 outline-none m-0 p-0",
     "font-sans text-body-regular text-text-primary",
-    "placeholder:text-text-tertiary",
-    "focus:placeholder:text-text-primary",
+    "placeholder:text-text-placeholder",
     "disabled:text-input-disabled-text disabled:placeholder:text-input-disabled-text",
     "disabled:cursor-not-allowed",
-    "aria-invalid:placeholder:text-text-error-placeholder",
   ].join(" "),
 
   resize: {
@@ -102,7 +105,7 @@ const textareaStyles = sortCx({
   },
 
   footer: "flex w-full items-start justify-between gap-3",
-  count: "ms-auto shrink-0 pt-px text-caption-1-medium text-text-tertiary tabular-nums",
+  count: "ms-auto shrink-0 pt-0.5 text-caption-1-regular text-text-secondary tabular-nums",
 });
 
 /** Fallback line box for `text-body-regular` (14/20) before styles resolve. */
@@ -165,22 +168,21 @@ export function TextareaBase({
         cx(
           textareaStyles.field,
           textareaStyles.fieldSize[size],
-          // Hover: idle, no focus, no disabled, no invalid
-          isHovered &&
-            !isFocusWithin &&
-            !isDisabled &&
-            !isInvalid &&
-            "ring-border-button-hover",
-          // Focus wins over hover
-          isFocusWithin &&
-            !isDisabled &&
-            !isInvalid &&
-            "ring-border-button-active",
-          // Disabled
-          isDisabled &&
-            "bg-input-disabled-background text-input-disabled-foreground",
-          // Invalid
-          isInvalid && "bg-background-tertiary-error text-foreground-icon-error",
+          isDisabled
+            ? "border-border-button-default bg-input-disabled-background text-input-disabled-foreground shadow-none"
+            : isInvalid
+              ? cx(
+                  "border-border-error-default text-foreground-icon-error shadow-2xs focus-within:ring-[3px] focus-within:ring-input-error-halo",
+                  isFocusWithin && "ring-[3px] ring-input-error-halo",
+                )
+              : cx(
+                  isFocusWithin
+                    ? "border-border-input-focus ring-[3px] ring-input-focus-halo"
+                    : isHovered
+                      ? "border-border-input-hover shadow-2xs"
+                      : "border-border-input-default shadow-2xs",
+                  "focus-within:border-border-input-focus focus-within:ring-[3px] focus-within:ring-input-focus-halo",
+                ),
           ctx.fieldClassName,
           fieldClassName,
         )
@@ -225,6 +227,10 @@ export interface TextareaProps
     > {
   label?: ReactNode;
   hint?: ReactNode;
+  /** Show `(opcional)` next to the label when not required. */
+  optional?: boolean;
+  /** Shown in place of `hint` while the field is invalid. */
+  errorMessage?: AriaFieldErrorProps["children"];
   /** Show an info icon next to the label. Replace with tooltip when Tooltip lands. */
   tooltip?: boolean | string;
   placeholder?: string;
@@ -237,6 +243,8 @@ export interface TextareaProps
 export function Textarea({
   label,
   hint,
+  optional,
+  errorMessage,
   tooltip,
   placeholder,
   rows,
@@ -282,6 +290,7 @@ export function Textarea({
           {label && (
             <Label
               isRequired={isRequired}
+              optional={optional}
               isInvalid={isInvalid}
               tooltip={tooltip}
             >
@@ -299,9 +308,15 @@ export function Textarea({
             maxLength={maxLength}
             fieldClassName={fieldClassName}
           />
-          {(hint || showCount) && (
+          {(hint || showCount || (isInvalid && errorMessage != null)) && (
             <div className={textareaStyles.footer}>
-              {hint && <HintText isInvalid={isInvalid}>{hint}</HintText>}
+              {isInvalid && errorMessage != null ? (
+                <AriaFieldError className={hintTextClassName(true)}>
+                  {errorMessage}
+                </AriaFieldError>
+              ) : hint ? (
+                <HintText isInvalid={isInvalid}>{hint}</HintText>
+              ) : null}
               {showCount && (
                 <span
                   className={cx(

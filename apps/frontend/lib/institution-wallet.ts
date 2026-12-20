@@ -2,7 +2,6 @@ import {
   formatCurrencyCop,
   sumAmountCop,
   type Campaign,
-  type CampaignMoneyItem,
 } from "@/lib/campaigns";
 
 export type WalletCurrency = "USDC" | "COP";
@@ -50,6 +49,7 @@ export interface InstitutionWalletMovement {
   campaignTitle: string;
   amountCop: number;
   occurredAt: string;
+  txHash: string | null;
 }
 
 export interface InstitutionWalletSummary {
@@ -73,65 +73,43 @@ export const WALLET_MOVEMENT_KIND_LABEL: Record<
   string
 > = {
   donation: "Donación",
-  milestone: "Pago de hito",
+  milestone: "Pago de entregable",
 };
 
-function addDays(isoDate: string, days: number): string {
-  const date = new Date(`${isoDate}T12:00:00`);
-  date.setDate(date.getDate() + days);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-function payableMilestones(campaign: Campaign): CampaignMoneyItem[] {
-  if (campaign.status === "completed") return campaign.paymentMilestones;
-  if (campaign.status === "awaiting_evidence") {
-    return campaign.paymentMilestones.slice(0, -1);
-  }
-  return [];
-}
-
-function paidMilestones(campaign: Campaign): CampaignMoneyItem[] {
-  const paid: CampaignMoneyItem[] = [];
-  let remaining = campaign.raisedCop;
-
-  for (const milestone of payableMilestones(campaign)) {
-    if (remaining < milestone.amountCop) break;
-    paid.push(milestone);
-    remaining -= milestone.amountCop;
-  }
-
-  return paid;
-}
-
 function campaignMovements(campaign: Campaign): InstitutionWalletMovement[] {
-  if (campaign.raisedCop <= 0) return [];
-
-  const donations: InstitutionWalletMovement[] = [
-    {
-      id: `${campaign.id}-donation`,
-      kind: "donation",
-      title: "Donación recibida",
-      campaignId: campaign.id,
-      campaignTitle: campaign.title,
-      amountCop: campaign.raisedCop,
-      occurredAt: campaign.createdAt,
-    },
-  ];
-
-  const payouts = paidMilestones(campaign).map((milestone, index) => ({
-    id: `${campaign.id}-${milestone.id}`,
-    kind: "milestone" as const,
-    title: "Pago de hito",
+  const donations = campaign.donations.map((donation) => ({
+    id: donation.id,
+    kind: "donation" as const,
+    title: "Donación recibida",
     campaignId: campaign.id,
     campaignTitle: campaign.title,
-    amountCop: milestone.amountCop,
-    occurredAt: addDays(campaign.createdAt, index + 1),
+    amountCop: donation.amountCop,
+    occurredAt: donation.confirmedAt,
+    txHash: donation.txHash,
   }));
-
+  const payouts = campaign.paymentMilestones.flatMap((milestone) =>
+    milestone.releasedAt
+      ? [
+          {
+            id: milestone.id,
+            kind: "milestone" as const,
+            title: milestone.title,
+            campaignId: campaign.id,
+            campaignTitle: campaign.title,
+            amountCop: milestone.amountCop,
+            occurredAt: milestone.releasedAt,
+            txHash: milestone.releaseTxHash,
+          },
+        ]
+      : [],
+  );
   return [...donations, ...payouts];
+}
+
+function releasedCop(campaign: Campaign): number {
+  return sumAmountCop(
+    campaign.paymentMilestones.filter((item) => item.status === "released"),
+  );
 }
 
 export function listInstitutionWalletMovements(
@@ -156,7 +134,7 @@ export function summarizeInstitutionWallet(
     0,
   );
   const availableCop = campaigns.reduce(
-    (sum, campaign) => sum + sumAmountCop(paidMilestones(campaign)),
+    (sum, campaign) => sum + releasedCop(campaign),
     0,
   );
 
@@ -173,6 +151,6 @@ export function summarizeInstitutionWallet(
 
 export function formatWalletMovementDate(value: string): string {
   return new Intl.DateTimeFormat("es-CO", { dateStyle: "medium" }).format(
-    new Date(`${value}T12:00:00`),
+    new Date(value),
   );
 }
