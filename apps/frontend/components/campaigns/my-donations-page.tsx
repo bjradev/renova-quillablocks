@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Chip, type ChipColor } from "@/components/base/badges/chip";
 import { Button, ButtonLink } from "@/components/base/buttons/button";
+import { DonationCertificateModal } from "@/components/campaigns/donation-certificate-modal";
 import { DonorLogin } from "@/components/campaigns/donor-login";
 import { LoadError } from "@/components/campaigns/load-error";
 import { TransactionLink } from "@/components/campaigns/transaction-link";
@@ -31,9 +32,11 @@ const STATUS: Record<
 function DonationItem({
   donation,
   onOpen,
+  onCertify,
 }: {
   donation: UserDonation;
   onOpen: () => void;
+  onCertify: () => void;
 }) {
   const { campaign } = donation;
   const paid = campaign.paymentMilestones.filter(
@@ -63,7 +66,7 @@ function DonationItem({
           {donation.txHash ? <TransactionLink hash={donation.txHash} /> : null}
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-4">
+      <div className="flex shrink-0 flex-wrap items-center gap-4">
         <p className="flex flex-col sm:items-end">
           <span className="text-title-2-semibold text-text-primary tabular-nums">
             {formatCurrencyCop(donation.amountCop)}
@@ -72,9 +75,24 @@ function DonationItem({
             {formatCurrencyUsdc(donation.amountUsdc)}
           </span>
         </p>
-        <Button variant="secondary" size="small" onClick={onOpen}>
-          Ver campaña
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {donation.certificate ? (
+            <ButtonLink
+              href={`/donaciones/certificado/${donation.id}`}
+              variant="secondary"
+              size="small"
+            >
+              Ver certificado
+            </ButtonLink>
+          ) : donation.status === "confirmed" ? (
+            <Button variant="secondary" size="small" onClick={onCertify}>
+              Pedir certificado
+            </Button>
+          ) : null}
+          <Button variant="secondary" size="small" onClick={onOpen}>
+            Ver campaña
+          </Button>
+        </div>
       </div>
     </li>
   );
@@ -85,6 +103,7 @@ export function MyDonationsPage() {
   const pageReady = usePageReady(ready);
   const query = useMyDonations();
   const [selected, setSelected] = useState<Campaign | null>(null);
+  const [certifying, setCertifying] = useState<string | null>(null);
   const donations = query.data ?? [];
 
   return (
@@ -130,12 +149,19 @@ export function MyDonationsPage() {
                 key={donation.id}
                 donation={donation}
                 onOpen={() => setSelected(donation.campaign)}
+                onCertify={() => setCertifying(donation.id)}
               />
             ))}
           </ul>
         )}
       </main>
       <SiteFooter />
+      {certifying ? (
+        <DonationCertificateModal
+          donationId={certifying}
+          onClose={() => setCertifying(null)}
+        />
+      ) : null}
       <CampaignDetailModal
         campaign={selected}
         onClose={() => setSelected(null)}
