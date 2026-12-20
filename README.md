@@ -2,9 +2,14 @@
 
 **De la capacitación al financiamiento: donaciones protegidas y verificables sobre Stellar.**
 
-Proyecto para el reto **Renova · Bloque Solidario** de QuillaBlocks y Reciclando Sonrisas (19 y 20 de diciembre de 2026). Lo construimos en dos días: es una propuesta funcional, no un producto en producción. Todo corre en la **testnet de Stellar**, y algunos contenidos de formación son de muestra (ver más abajo).
+Proyecto para el reto **Renova · Bloque Solidario** de QuillaBlocks y Reciclando Sonrisas (19 y 20 de diciembre de 2026). Lo construimos en dos días: es una propuesta funcional, no un producto en producción. Todo corre en la **testnet de Stellar**, y algunos contenidos de formación son de muestra.
 
-> Video demo: _(enlace)_
+## Demo
+
+- App: [https://renova-quillablocks.vercel.app/](https://renova-quillablocks.vercel.app/)
+- Código: [https://github.com/bjradev/renova-quillablocks](https://github.com/bjradev/renova-quillablocks)
+
+El frontend está en Vercel. El backend corre en el plan gratuito de Render ([https://renova-quillablocks.onrender.com](https://renova-quillablocks.onrender.com)). Si pasa 15 minutos sin tráfico, Render lo apaga; la siguiente petición tarda alrededor de 1 minuto en levantarlo.
 
 ## El problema
 
