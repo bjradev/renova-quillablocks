@@ -62,10 +62,20 @@ export function CampaignCard({
             <span />
           )}
 
-          <span className="inline-flex items-center gap-1 rounded-full border border-border-button-default bg-background-primary-default/90 px-2.5 py-1 text-caption-1-medium text-text-primary backdrop-blur-md tabular-nums">
-            <RiTimeLine className="size-3.5 text-foreground-icon-secondary" aria-hidden />
-            {campaign.daysLeft}d
-          </span>
+          {campaign.status === "active" ? (
+            <span className="inline-flex items-center gap-1 rounded-full border border-border-button-default bg-background-primary-default/90 px-2.5 py-1 text-caption-1-medium text-text-primary backdrop-blur-md tabular-nums">
+              <RiTimeLine className="size-3.5 text-foreground-icon-secondary" aria-hidden />
+              {campaign.daysLeft}d
+            </span>
+          ) : (
+            <Chip
+              variant="caption"
+              color="gray"
+              className="rounded-full px-2.5 shadow-xs"
+            >
+              Completada
+            </Chip>
+          )}
         </div>
 
         <div className="absolute inset-x-3 bottom-3 flex items-center">

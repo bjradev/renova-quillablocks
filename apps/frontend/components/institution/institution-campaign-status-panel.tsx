@@ -18,6 +18,7 @@ import {
   CampaignReviewHistory,
   InstitutionCampaignReviewForm,
 } from "@/components/institution/institution-campaign-review-form";
+import { fileToCampaignImage } from "@/lib/campaign-image";
 import { addCampaignEvidence, completeCampaign } from "@/lib/campaign-store";
 import { formatActivityDate, type Campaign } from "@/lib/campaigns";
 import { waitForPaint } from "@/lib/wait-for-paint";
@@ -40,13 +41,13 @@ export function InstitutionCampaignStatusPanel({
 
   async function runEvidenceAction(
     kind: "evidence" | "close",
-    action: () => void,
+    action: () => unknown | Promise<unknown>,
   ) {
     if (pending) return;
     setPending(kind);
     try {
       await waitForPaint();
-      action();
+      await action();
       setError(null);
     } catch (cause) {
       setError(
@@ -166,9 +167,21 @@ export function InstitutionCampaignStatusPanel({
         </div>
         <InstitutionCampaignFileUpload
           onUploadComplete={(file) => {
-            void runEvidenceAction("evidence", () =>
-              addCampaignEvidence(campaign.id, file),
-            );
+            void runEvidenceAction("evidence", async () => {
+              let previewUrl: string | undefined;
+              if (file.type.startsWith("image/")) {
+                try {
+                  previewUrl = await fileToCampaignImage(file);
+                } catch {
+                  previewUrl = undefined;
+                }
+              }
+              addCampaignEvidence(campaign.id, {
+                name: file.name,
+                size: file.size,
+                previewUrl,
+              });
+            });
           }}
         />
         {campaign.evidence.length > 0 ? (

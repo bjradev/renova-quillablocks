@@ -2,8 +2,9 @@ import {
   CAMPAIGN_DOCUMENT_KIND_LABEL,
   DEFAULT_CAMPAIGN_IMAGE,
   formatCampaignLocation,
-  isPublicCampaign,
+  isDonorVisibleCampaign,
   validateCampaignDraft,
+  validateDonationAmount,
   type Campaign,
   type CampaignDocument,
   type CampaignDocumentKind,
@@ -219,7 +220,7 @@ export function getCampaignStoreSnapshot() {
 }
 
 export function listPublicCampaigns(raw?: string | null): Campaign[] {
-  return allCampaigns(raw).filter(isPublicCampaign);
+  return allCampaigns(raw).filter(isDonorVisibleCampaign);
 }
 
 export function findInstitutionDraft(
@@ -309,14 +310,15 @@ export function submitCampaignForReview(
 }
 
 export function donateToCampaign(id: string, amountCop: number): Campaign {
-  if (!Number.isFinite(amountCop) || amountCop <= 0) {
-    throw new Error("El aporte debe ser mayor a cero.");
-  }
-
   const campaign = getCampaignById(id);
   if (!campaign) throw new Error("La campaña no existe.");
   if (campaign.status !== "active" || campaign.daysLeft <= 0) {
     throw new Error("Esta campaña ya no recibe donaciones.");
+  }
+
+  const amountError = validateDonationAmount(campaign, amountCop);
+  if (amountError) {
+    throw new Error(amountError);
   }
 
   const store = readStore();
@@ -359,7 +361,7 @@ export function markCampaignFinished(id: string): Campaign {
 
 export function addCampaignEvidence(
   id: string,
-  file: { name: string; size: number },
+  file: { name: string; size: number; previewUrl?: string },
 ): Campaign {
   const campaign = getCampaignById(id);
   if (!campaign) throw new Error("La campaña no existe.");
@@ -372,6 +374,7 @@ export function addCampaignEvidence(
     name: file.name,
     size: file.size,
     uploadedAt: new Date().toISOString(),
+    previewUrl: file.previewUrl,
   };
   const nextEvidence = [...campaign.evidence, evidence];
   const store = readStore();

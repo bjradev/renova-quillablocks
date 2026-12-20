@@ -1,27 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "boneyard-js/react";
-import { RiRefreshLine, RiSearchLine } from "@remixicon/react";
-import { Button } from "@/components/base/buttons/button";
-import { ButtonSpinner } from "@/components/base/spinner/spinner";
-import { SearchField } from "@/components/base/search-field/search-field";
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from "@/components/base/segmented-control/segmented-control";
+import { RiArrowRightLine } from "@remixicon/react";
+import { ButtonLink } from "@/components/base/buttons/button";
 import { CampaignBentoGrid } from "@/components/home/campaign-bento-grid";
 import { usePublicCampaigns } from "@/hooks/use-campaign-store";
 import { INITIAL_CAMPAIGNS } from "@/lib/campaign-seed";
 import { fetchCampaigns } from "@/lib/campaign-store";
-import {
-  getFundingPercentage,
-  type Campaign,
-  type CampaignSortOption,
-} from "@/lib/campaigns";
+import { isActiveCampaign, type Campaign } from "@/lib/campaigns";
 
 const NOOP = () => {};
+const HOME_CAMPAIGN_LIMIT = 6;
 
 function CampaignsFallback() {
   return (
@@ -33,9 +24,15 @@ function CampaignsFallback() {
       <div className="h-[280px] rounded-3xl border border-border-button-default bg-background-secondary-default" />
       <div className="h-[280px] rounded-3xl border border-border-button-default bg-background-secondary-default" />
       <div className="h-[280px] rounded-3xl border border-border-button-default bg-background-secondary-default" />
-      <div className="h-[280px] rounded-3xl border border-border-button-default bg-background-secondary-default" />
     </div>
   );
+}
+
+function previewCampaigns(campaigns: Campaign[]) {
+  return [...campaigns]
+    .filter(isActiveCampaign)
+    .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)))
+    .slice(0, HOME_CAMPAIGN_LIMIT);
 }
 
 export interface CampaignsSectionProps {
@@ -43,105 +40,39 @@ export interface CampaignsSectionProps {
 }
 
 export function CampaignsSection({ onSelectCampaign }: CampaignsSectionProps) {
-  const [query, setQuery] = useState("");
-  const [sortBy, setSortBy] = useState<CampaignSortOption>("featured");
   const liveCampaigns = usePublicCampaigns();
 
-  const { data, isPending, isFetching, refetch } = useQuery({
+  const { data, isPending, isFetching } = useQuery({
     queryKey: ["campaigns"],
     queryFn: fetchCampaigns,
   });
 
   const isLoading = isPending || isFetching;
-
-  const filteredCampaigns = useMemo(() => {
-    const source = data ? liveCampaigns : [];
-    const normalized = query.trim().toLowerCase();
-
-    const matched = normalized
-      ? source.filter(
-          (campaign) =>
-            campaign.title.toLowerCase().includes(normalized) ||
-            campaign.location.toLowerCase().includes(normalized) ||
-            campaign.institution.name.toLowerCase().includes(normalized),
-        )
-      : [...source];
-
-    if (sortBy === "recent") {
-      return matched.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    }
-
-    if (sortBy === "near-goal") {
-      return matched.sort(
-        (a, b) =>
-          getFundingPercentage(b.raisedCop, b.goalCop) -
-          getFundingPercentage(a.raisedCop, a.goalCop),
-      );
-    }
-
-    return matched.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
-  }, [data, liveCampaigns, query, sortBy]);
+  const activeCampaigns = useMemo(
+    () => previewCampaigns(data ? liveCampaigns : []),
+    [data, liveCampaigns],
+  );
+  const fixtureCampaigns = previewCampaigns(INITIAL_CAMPAIGNS);
 
   return (
     <section id="campanas" aria-labelledby="campaigns-heading" className="flex flex-col gap-5">
-      <div className="flex flex-col gap-4 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card sm:p-6">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-          <div className="flex flex-col gap-1">
-            <h2 id="campaigns-heading" className="text-title-2-semibold text-text-primary">
-              Campañas ambientales activas
-            </h2>
-            <p className="text-body-regular text-text-secondary">
-              Todas las campañas visibles fueron creadas por instituciones verificadas por
-              el equipo de Renova.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0 lg:flex-nowrap">
-            <SegmentedControl
-              aria-label="Ordenar campañas"
-              selectedKeys={[sortBy]}
-              onSelectionChange={(keys) => {
-                const next = Array.from(keys)[0] as CampaignSortOption | undefined;
-                if (next) setSortBy(next);
-              }}
-            >
-              <SegmentedControlItem id="featured">Destacadas</SegmentedControlItem>
-              <SegmentedControlItem id="recent">Más recientes</SegmentedControlItem>
-              <SegmentedControlItem id="near-goal">Cerca de meta</SegmentedControlItem>
-            </SegmentedControl>
-
-            <Button
-              variant="secondary"
-              size="small"
-              iconOnly
-              leadingIcon={isLoading ? ButtonSpinner : RiRefreshLine}
-              aria-label={isLoading ? "Recargando campañas" : "Recargar campañas"}
-              aria-busy={isLoading || undefined}
-              onClick={() => {
-                if (!isLoading) void refetch();
-              }}
-            />
-          </div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <h2 id="campaigns-heading" className="text-title-2-semibold text-text-primary">
+            Campañas ambientales activas
+          </h2>
+          <p className="text-body-regular text-text-secondary">
+            Solo campañas aprobadas por Renova que hoy reciben donaciones.
+          </p>
         </div>
-
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <SearchField
-            aria-label="Buscar campañas ambientales"
-            placeholder="Buscar por proyecto, ubicación o institución..."
-            value={query}
-            onChange={setQuery}
-            isLoading={isLoading}
-            className="sm:max-w-md"
-          />
-
-          <span className="text-caption-1-medium text-text-secondary tabular-nums">
-            {isLoading
-              ? "Cargando campañas verificadas..."
-              : `${filteredCampaigns.length} ${
-                  filteredCampaigns.length === 1 ? "campaña disponible" : "campañas disponibles"
-                }`}
-          </span>
-        </div>
+        <ButtonLink
+          href="/campanas"
+          variant="secondary"
+          trailingIcon={RiArrowRightLine}
+          className="w-fit"
+        >
+          Ver todas las campañas
+        </ButtonLink>
       </div>
 
       <Skeleton
@@ -153,34 +84,27 @@ export function CampaignsSection({ onSelectCampaign }: CampaignsSectionProps) {
         fallback={<CampaignsFallback />}
         fixture={
           <CampaignBentoGrid
-            campaigns={INITIAL_CAMPAIGNS}
+            campaigns={fixtureCampaigns}
             highlightFirst
             onSelectCampaign={NOOP}
           />
         }
       >
-        {filteredCampaigns.length > 0 ? (
+        {activeCampaigns.length > 0 ? (
           <CampaignBentoGrid
-            campaigns={filteredCampaigns}
-            highlightFirst={!query.trim() && sortBy === "featured"}
+            campaigns={activeCampaigns}
+            highlightFirst={activeCampaigns.length > 1}
             onSelectCampaign={onSelectCampaign}
           />
         ) : (
           <div className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-border-button-default bg-background-primary-default px-6 py-14 text-center shadow-card">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-background-secondary-default text-foreground-icon-secondary">
-              <RiSearchLine className="size-6" aria-hidden />
-            </span>
-            <div className="flex flex-col gap-1">
-              <h3 className="text-headline-semibold text-text-primary">
-                No encontramos campañas con ese criterio
-              </h3>
-              <p className="max-w-md text-body-regular text-text-secondary">
-                Intenta con otro nombre de proyecto, ubicación o institución aprobada.
-              </p>
-            </div>
-            <Button variant="secondary" size="small" onClick={() => setQuery("")}>
-              Limpiar búsqueda
-            </Button>
+            <h3 className="text-headline-semibold text-text-primary">
+              No hay campañas activas ahora
+            </h3>
+            <p className="max-w-md text-body-regular text-text-secondary">
+              Cuando Renova apruebe una nueva campaña, aparecerá aquí para recibir
+              donaciones.
+            </p>
           </div>
         )}
       </Skeleton>

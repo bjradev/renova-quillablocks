@@ -10,7 +10,7 @@ import { cx } from "@/utils/cx";
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const isHomePage = pathname === "/";
+  const isCampaignsPage = pathname === "/campanas";
   const isInstitutionsPage = pathname === "/instituciones";
 
   return (
@@ -30,11 +30,11 @@ export function SiteHeader() {
 
           <nav aria-label="Navegación principal" className="hidden items-center gap-1 md:flex">
             <Link
-              href="/#campanas"
+              href="/campanas"
               className={cx(
                 "rounded-2lg px-3 py-1.5 text-body-medium transition-colors duration-150",
                 "outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-                isHomePage
+                isCampaignsPage
                   ? "bg-background-secondary-default text-text-primary"
                   : "text-text-secondary hover:bg-background-secondary-default hover:text-text-primary",
               )}
@@ -58,7 +58,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2 sm:gap-2.5">
           <Link
-            href={isInstitutionsPage ? "/#campanas" : "/instituciones"}
+            href={isInstitutionsPage ? "/campanas" : "/instituciones"}
             className={cx(
               "inline-flex rounded-2lg px-2.5 py-1.5 text-caption-1-semibold text-text-secondary transition-colors duration-150 hover:bg-background-secondary-default hover:text-text-primary md:hidden",
               "outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",

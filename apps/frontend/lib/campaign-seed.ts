@@ -284,6 +284,77 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
     evidence: [],
     supportingDocuments: [],
   },
+  {
+    id: "restauracion-manglar-cerrada",
+    institutionId: "inst-caribe-vivo",
+    title: "Viveros comunitarios de mangle en Ciénaga Grande",
+    summary:
+      "Montaje de viveros comunitarios y siembra de mangle rojo con familias pescadoras para recuperar el borde hídrico.",
+    location: "Ciénaga Grande, Magdalena",
+    impactHighlight: "8,000 plántulas de mangle sembradas",
+    impactMilestones: [
+      "Viveros comunitarios instalados y en operación",
+      "8,000 plántulas de mangle rojo sembradas",
+      "Brigadas locales de mantenimiento hídrico",
+    ],
+    imageUrl:
+      "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Manglar y vegetación costera",
+    raisedCop: 96_000_000,
+    goalCop: 96_000_000,
+    donorsCount: 274,
+    daysLeft: 0,
+    createdAt: "2026-10-02",
+    institution: {
+      name: "Fundación Caribe Vivo",
+      initials: "CV",
+      avatarColor: "lime",
+      verifiedAt: "Sello Renova · Verificada 2026",
+    },
+    budgetItems: money("manglar-cerrada-budget", [
+      ["Viveros y plántulas de mangle rojo", 48_000_000],
+      ["Jornales de siembra comunitaria", 30_000_000],
+      ["Seguimiento y mantenimiento", 18_000_000],
+    ]),
+    deliverables: deliverables("manglar-cerrada-del", [
+      "Viveros comunitarios instalados y en operación",
+      "8,000 plántulas de mangle rojo sembradas",
+      "Brigadas locales de mantenimiento hídrico",
+    ]),
+    paymentMilestones: money("manglar-cerrada-pay", [
+      ["Viveros instalados", 48_000_000],
+      ["Siembra comunitaria", 30_000_000],
+      ["Cierre con evidencia de restauración", 18_000_000],
+    ]),
+    status: "completed",
+    evidence: [
+      {
+        id: "manglar-cerrada-ev-1",
+        name: "vivero-comunitario.jpg",
+        size: 842_000,
+        uploadedAt: "2026-11-18T14:20:00.000Z",
+        previewUrl:
+          "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80",
+      },
+      {
+        id: "manglar-cerrada-ev-2",
+        name: "siembra-mangle-rojo.jpg",
+        size: 910_400,
+        uploadedAt: "2026-11-18T14:24:00.000Z",
+        previewUrl:
+          "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=80",
+      },
+      {
+        id: "manglar-cerrada-ev-3",
+        name: "borde-hidrico-recuperado.jpg",
+        size: 768_200,
+        uploadedAt: "2026-11-18T14:28:00.000Z",
+        previewUrl:
+          "https://images.unsplash.com/photo-1437482078695-73f5ca6c96e2?auto=format&fit=crop&w=1200&q=80",
+      },
+    ],
+    supportingDocuments: [],
+  },
 ];
 
 export const SEED_CAMPAIGNS: Campaign[] = [

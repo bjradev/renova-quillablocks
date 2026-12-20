@@ -63,7 +63,7 @@ import { cx, sortCx } from "@/utils/cx";
 
 type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
 
-export type ModalSize = "sm" | "md" | "lg" | "xl";
+export type ModalSize = "sm" | "md" | "lg" | "xl" | "2xl";
 
 const styles = sortCx({
   overlay: "group/modal fixed inset-x-0 top-0 z-100 flex h-(--visual-viewport-height) items-center justify-center p-4 sm:p-6",
@@ -95,6 +95,7 @@ const styles = sortCx({
     md: "max-w-[480px]",
     lg: "max-w-[640px]",
     xl: "max-w-[800px]",
+    "2xl": "max-w-[980px]",
   },
   icon: {
     default: "bg-background-tertiary-default text-foreground-icon-secondary",

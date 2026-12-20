@@ -28,6 +28,9 @@ export function SiteFooter() {
             <Link href="/#campanas" className={footerLinkClass}>
               Campañas activas
             </Link>
+            <Link href="/campanas" className={footerLinkClass}>
+              Todas las campañas
+            </Link>
             <Link href="/#inicio" className={footerLinkClass}>
               Impacto ambiental
             </Link>

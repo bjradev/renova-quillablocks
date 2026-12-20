@@ -45,6 +45,7 @@ export interface CampaignEvidence {
   name: string;
   size: number;
   uploadedAt: string;
+  previewUrl?: string;
 }
 
 export interface CampaignDocument {
@@ -291,8 +292,48 @@ export function isPublicCampaign(campaign: Campaign): boolean {
   );
 }
 
+export function isActiveCampaign(campaign: Campaign): boolean {
+  return campaign.status === "active";
+}
+
+export function isDonorVisibleCampaign(campaign: Campaign): boolean {
+  if (campaign.status === "active" || campaign.status === "completed") {
+    return true;
+  }
+  return campaign.status === "awaiting_evidence" && campaign.evidence.length > 0;
+}
+
+export function getCampaignRemainingCop(campaign: Campaign): number {
+  return Math.max(0, campaign.goalCop - campaign.raisedCop);
+}
+
+export function validateDonationAmount(
+  campaign: Campaign,
+  amountCop: number,
+): string | null {
+  if (!Number.isFinite(amountCop) || amountCop <= 0) {
+    return "El aporte debe ser mayor a cero.";
+  }
+
+  const remainingCop = getCampaignRemainingCop(campaign);
+  if (remainingCop <= 0) {
+    return "Esta campaña ya completó su meta presupuestada.";
+  }
+
+  if (amountCop > remainingCop) {
+    const excessCop = amountCop - remainingCop;
+    return `Solo faltan ${formatCurrencyCop(remainingCop)} para completar la meta. Ese excedente de ${formatCurrencyCop(excessCop)} no fue presupuestado ni solicitado.`;
+  }
+
+  return null;
+}
+
 export function canDonateToCampaign(campaign: Campaign): boolean {
-  return campaign.status === "active" && campaign.daysLeft > 0;
+  return (
+    campaign.status === "active" &&
+    campaign.daysLeft > 0 &&
+    getCampaignRemainingCop(campaign) > 0
+  );
 }
 
 export function parseCopInput(value: string): number {
