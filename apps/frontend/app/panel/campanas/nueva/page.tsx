@@ -3,9 +3,15 @@ import { InstitutionCampaignForm } from "@/components/institution/institution-ca
 
 export const metadata: Metadata = {
   title: "Nueva campaña · Panel institucional · Renova",
-  description: "Carga meta, presupuesto, entregables e hitos de pago.",
+  description:
+    "Cuenta el proyecto, explica el dinero, sube los documentos y envíalo a revisión.",
 };
 
-export default function NewInstitutionCampaignPage() {
-  return <InstitutionCampaignForm />;
+export default async function NewInstitutionCampaignPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ draft?: string }>;
+}) {
+  const { draft } = await searchParams;
+  return <InstitutionCampaignForm draftId={draft} />;
 }

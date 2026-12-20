@@ -18,7 +18,7 @@ export function InstitutionAuthForm({ mode }: InstitutionAuthFormProps) {
   const isRegister = mode === "register";
 
   return (
-    <div className="flex w-full max-w-md flex-col border-none rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-xs sm:p-8">
+    <div className="flex w-full max-w-md flex-col border-none rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-none sm:p-8">
       <div className="flex flex-col gap-1.5">
         <h1 className="text-title-2-medium text-text-primary">
           {isRegister

@@ -8,6 +8,7 @@ import { Chip } from "@/components/base/badges/chip";
 import { ProgressBar } from "@/components/base/progress/progress";
 import { Select, SelectItem } from "@/components/base/select/select";
 import { InstitutionCampaignPointsChip } from "@/components/institution/institution-campaign-points-chip";
+import { InstitutionCampaignRowActions } from "@/components/institution/institution-campaign-row-actions";
 import {
   CAMPAIGN_STATUS_LABEL,
   campaignStatusColor,
@@ -19,9 +20,14 @@ import {
 
 const STATUS_FILTERS: Array<{ id: "all" | CampaignStatus; label: string }> = [
   { id: "all", label: "Todos los estados" },
+  { id: "draft", label: CAMPAIGN_STATUS_LABEL.draft },
+  { id: "in_review", label: CAMPAIGN_STATUS_LABEL.in_review },
+  { id: "changes_requested", label: CAMPAIGN_STATUS_LABEL.changes_requested },
   { id: "active", label: CAMPAIGN_STATUS_LABEL.active },
   { id: "awaiting_evidence", label: CAMPAIGN_STATUS_LABEL.awaiting_evidence },
   { id: "completed", label: CAMPAIGN_STATUS_LABEL.completed },
+  { id: "rejected", label: CAMPAIGN_STATUS_LABEL.rejected },
+  { id: "cancelled", label: CAMPAIGN_STATUS_LABEL.cancelled },
 ];
 
 export function InstitutionCampaignList({
@@ -48,7 +54,11 @@ export function InstitutionCampaignList({
         header: "Campaña",
         cell: ({ row }) => (
           <Link
-            href={`/panel/campanas/${row.original.id}`}
+            href={
+              row.original.status === "draft"
+                ? `/panel/campanas/nueva?draft=${row.original.id}`
+                : `/panel/campanas/${row.original.id}`
+            }
             className="flex min-w-0 flex-col gap-0.5"
           >
             <span className="text-body-medium text-text-primary">
@@ -128,6 +138,14 @@ export function InstitutionCampaignList({
           </Chip>
         ),
       },
+      {
+        id: "actions",
+        header: "Acciones",
+        enableSorting: false,
+        cell: ({ row }) => (
+          <InstitutionCampaignRowActions campaign={row.original} />
+        ),
+      },
     ],
     [],
   );
@@ -148,10 +166,10 @@ export function InstitutionCampaignList({
       }
       emptyMessage={
         campaigns.length === 0
-          ? "Aún no hay campañas publicadas."
+          ? "Aún no hay campañas. Crea la primera y envíala a revisión."
           : "Ninguna campaña coincide con los filtros."
       }
-      minWidthClassName="min-w-[880px]"
+      minWidthClassName="min-w-[960px]"
       filters={
         <Select
           aria-label="Filtrar por estado"

@@ -38,6 +38,14 @@ export interface FileUploadProps {
   /** Overrides the icon shown while a file uploads. */
   renderFileIcon?: (file: File) => ReactNode;
   className?: string;
+  dropLabel?: string;
+  selectLabel?: string;
+  uploadingLabel?: string;
+  completeLabel?: string;
+  uploadAriaLabel?: string;
+  chooseAriaLabel?: string;
+  unsupportedLabel?: (extensions: string) => string;
+  tooLargeLabel?: (maxSize: string) => string;
 }
 
 export function formatFileSize(bytes: number) {
@@ -122,6 +130,14 @@ export function FileUpload({
   maxBytes = DEFAULT_MAX_BYTES,
   renderFileIcon,
   className,
+  dropLabel = "Drag and drop to upload or",
+  selectLabel = "select",
+  uploadingLabel = "Uploading",
+  completeLabel = "Uploaded successfully!",
+  uploadAriaLabel = "Upload a file",
+  chooseAriaLabel = "Choose a file to upload",
+  unsupportedLabel = (extensions) => `Only ${extensions} files are supported`,
+  tooLargeLabel = (maxSize) => `That file is larger than ${maxSize}`,
 }: FileUploadProps) {
   const localize = useTemplateCopy();
   const [phase, setPhase] = useState<UploadPhase>("idle");
@@ -154,12 +170,16 @@ export function FileUpload({
   const startUpload = (nextFile: File) => {
     const extension = extensionFor(nextFile.name);
     if (!allowedExtensions.map((value) => value.toLowerCase()).includes(extension)) {
-      setRejection(`Only ${allowedExtensions.map((value) => value.toUpperCase()).join(", ")} files are supported`);
+      setRejection(
+        unsupportedLabel(
+          allowedExtensions.map((value) => value.toUpperCase()).join(", "),
+        ),
+      );
       timers.current.push(setTimeout(() => setRejection(null), 2600));
       return;
     }
     if (nextFile.size > maxBytes) {
-      setRejection(`That file is larger than ${formatFileSize(maxBytes)}`);
+      setRejection(tooLargeLabel(formatFileSize(maxBytes)));
       timers.current.push(setTimeout(() => setRejection(null), 2600));
       return;
     }
@@ -205,7 +225,7 @@ export function FileUpload({
       ref={boxRef}
       role="button"
       tabIndex={busy ? -1 : 0}
-      aria-label="Upload a file"
+      aria-label={uploadAriaLabel}
       onClick={() => !busy && inputRef.current?.click()}
       onKeyDown={(event) => {
         if (!busy && (event.key === "Enter" || event.key === " ")) {
@@ -235,7 +255,7 @@ export function FileUpload({
       <input
         ref={inputRef}
         type="file"
-        aria-label="Choose a file to upload"
+        aria-label={chooseAriaLabel}
         accept={allowedExtensions.map((extension) => `.${extension}`).join(",")}
         className="sr-only"
         tabIndex={-1}
@@ -323,7 +343,7 @@ export function FileUpload({
           >
             {rejection ?? (
               <>
-                Drag and drop to upload or <span className="text-accent-500">select</span>
+                {dropLabel} <span className="text-accent-500">{selectLabel}</span>
               </>
             )}
           </p>
@@ -353,7 +373,7 @@ export function FileUpload({
               staggerLine(uploadingLine),
             )}
           >
-            Uploading {file ? formatFileSize(file.size) : ""}
+            {uploadingLabel} {file ? formatFileSize(file.size) : ""}
             ...
           </p>
           <p
@@ -362,7 +382,7 @@ export function FileUpload({
               staggerLine(completeLine),
             )}
           >
-            Uploaded successfully!
+            {completeLabel}
           </p>
         </div>
       </div>

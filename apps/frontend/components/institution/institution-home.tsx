@@ -23,6 +23,7 @@ import {
   useInstitutionCampaigns,
 } from "@/hooks/use-campaign-store";
 import { usePageReady } from "@/hooks/use-page-ready";
+import { isPublicCampaign } from "@/lib/campaigns";
 import { summarizeInstitutionCampaigns } from "@/lib/institution-campaigns";
 import { listInstitutionWalletMovements } from "@/lib/institution-wallet";
 
@@ -59,14 +60,19 @@ export function InstitutionHome() {
     [campaigns, selectedCampaign],
   );
 
-  const summary = useMemo(
-    () => summarizeInstitutionCampaigns(visibleCampaigns),
+  const liveCampaigns = useMemo(
+    () => visibleCampaigns.filter(isPublicCampaign),
     [visibleCampaigns],
   );
 
+  const summary = useMemo(
+    () => summarizeInstitutionCampaigns(liveCampaigns),
+    [liveCampaigns],
+  );
+
   const movements = useMemo(
-    () => listInstitutionWalletMovements(Boolean(approved), visibleCampaigns),
-    [approved, visibleCampaigns],
+    () => listInstitutionWalletMovements(Boolean(approved), liveCampaigns),
+    [approved, liveCampaigns],
   );
 
   if (!account) return <PanelHomeLoading loading />;
@@ -134,9 +140,13 @@ export function InstitutionHome() {
 
         <StatCards stats={stats} columns={2} />
 
-        {approved && campaigns.length > 0 ? (
+        {approved && liveCampaigns.length > 0 ? (
           <InstitutionCampaignProgress
-            campaigns={campaigns}
+            campaigns={
+              selectedCampaign && isPublicCampaign(selectedCampaign)
+                ? [selectedCampaign]
+                : campaigns.filter(isPublicCampaign)
+            }
             selectedCampaignId={activeCampaignId}
             onSelectCampaign={toggleCampaign}
           />

@@ -28,7 +28,7 @@ export function InstitutionCampaigns() {
         <div className="flex flex-col gap-1">
           <h1 className="text-title-1-medium text-text-primary">Campañas</h1>
           <p className="text-body-regular text-text-secondary">
-            Carga y seguimiento de campañas ambientales.
+            Crea la solicitud, súbele los documentos y sigue la revisión.
           </p>
         </div>
         {approved ? (
@@ -42,7 +42,7 @@ export function InstitutionCampaigns() {
       ) : (
         <InstitutionLockedNotice
           title="Campañas bloqueadas"
-          description="Cuando Renova apruebe tu institución y otorgue el Sello Renova, podrás publicar campañas."
+          description="Cuando Renova apruebe tu institución y otorgue el Sello Renova, podrás crear campañas."
           href="/panel"
           action="Volver a la guía"
         />

@@ -1,5 +1,6 @@
 import {
   deliverables,
+  isPublicCampaign,
   money,
   type Campaign,
 } from "@/lib/campaigns";
@@ -51,6 +52,7 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
     ]),
     status: "active",
     evidence: [],
+    supportingDocuments: [],
   },
   {
     id: "corales-islas-rosario",
@@ -96,6 +98,7 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
     ]),
     status: "active",
     evidence: [],
+    supportingDocuments: [],
   },
   {
     id: "paramo-agua-andina",
@@ -141,6 +144,7 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
     ]),
     status: "active",
     evidence: [],
+    supportingDocuments: [],
   },
   {
     id: "energia-solar-escuelas-amazonas",
@@ -186,6 +190,7 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
     ]),
     status: "active",
     evidence: [],
+    supportingDocuments: [],
   },
   {
     id: "corredor-jaguar-sierra",
@@ -231,6 +236,7 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
     ]),
     status: "active",
     evidence: [],
+    supportingDocuments: [],
   },
   {
     id: "limpieza-rio-magdalena",
@@ -276,6 +282,7 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
     ]),
     status: "active",
     evidence: [],
+    supportingDocuments: [],
   },
 ];
 
@@ -284,11 +291,13 @@ export const SEED_CAMPAIGNS: Campaign[] = [
   ...INSTITUTION_SEED_CAMPAIGNS,
 ];
 
-const PUBLIC_RAISED_COP = SEED_CAMPAIGNS.reduce(
+const PUBLIC_SEED_CAMPAIGNS = SEED_CAMPAIGNS.filter(isPublicCampaign);
+
+const PUBLIC_RAISED_COP = PUBLIC_SEED_CAMPAIGNS.reduce(
   (sum, campaign) => sum + campaign.raisedCop,
   0,
 );
-const PUBLIC_DONORS = SEED_CAMPAIGNS.reduce(
+const PUBLIC_DONORS = PUBLIC_SEED_CAMPAIGNS.reduce(
   (sum, campaign) => sum + campaign.donorsCount,
   0,
 );

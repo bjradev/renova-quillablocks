@@ -102,7 +102,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     id: "campaign",
     title: "Primera campaña",
     description:
-      "Con la aprobación activa puedes cargar meta, presupuesto, entregables e hitos de pago.",
+      "Con la aprobación activa puedes contar el proyecto, explicar el dinero y enviarlo a revisión.",
   },
 ];
 

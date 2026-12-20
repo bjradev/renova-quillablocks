@@ -12,23 +12,35 @@ export interface MoneyField {
 
 export function InstitutionCampaignMoneyFields({
   title,
+  description,
   addLabel,
   itemLabel,
+  titlePlaceholder,
   items,
   goalCop,
   onChange,
 }: {
   title: string;
+  description?: string;
   addLabel: string;
   itemLabel: string;
+  titlePlaceholder: string;
   items: MoneyField[];
   goalCop: number;
   onChange: (items: MoneyField[]) => void;
 }) {
+  const totalCop = sumAmountCop(items);
+  const matchesGoal = goalCop > 0 && totalCop === goalCop;
+
   return (
     <section className="flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-headline-semibold text-text-primary">{title}</h2>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 className="text-headline-semibold text-text-primary">{title}</h2>
+          {description ? (
+            <p className="text-body-regular text-text-secondary">{description}</p>
+          ) : null}
+        </div>
         <Button
           type="button"
           variant="secondary"
@@ -43,7 +55,7 @@ export function InstitutionCampaignMoneyFields({
         <div key={`${itemLabel}-${index}`} className="grid gap-3 sm:grid-cols-[1fr_160px_auto]">
           <Input
             aria-label={`${itemLabel} ${index + 1}`}
-            placeholder={itemLabel}
+            placeholder={titlePlaceholder}
             value={item.title}
             onChange={(value) => {
               const next = [...items];
@@ -53,7 +65,7 @@ export function InstitutionCampaignMoneyFields({
           />
           <Input
             aria-label={`Monto de ${itemLabel.toLowerCase()} ${index + 1}`}
-            placeholder="Monto COP"
+            placeholder="Ej. 500000"
             inputMode="numeric"
             value={item.amountCop ? String(item.amountCop) : ""}
             onChange={(value) => {
@@ -73,8 +85,19 @@ export function InstitutionCampaignMoneyFields({
           />
         </div>
       ))}
-      <p className="text-caption-1-medium text-text-secondary tabular-nums">
-        {title} {formatCurrencyCop(sumAmountCop(items))} de {formatCurrencyCop(goalCop)}
+      <p
+        className={
+          matchesGoal
+            ? "text-caption-1-medium text-text-secondary tabular-nums"
+            : "text-caption-1-medium text-text-primary tabular-nums"
+        }
+      >
+        Van {formatCurrencyCop(totalCop)} de {formatCurrencyCop(goalCop)}
+        {goalCop > 0 && !matchesGoal
+          ? ". La suma debe coincidir con el dinero que necesitan."
+          : matchesGoal
+            ? ". La suma ya coincide."
+            : ""}
       </p>
     </section>
   );

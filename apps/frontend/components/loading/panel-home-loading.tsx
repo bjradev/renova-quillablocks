@@ -7,12 +7,14 @@ import { CopAmount } from "@/components/institution/cop-amount";
 import { InstitutionCampaignList } from "@/components/institution/institution-campaign-list";
 import { InstitutionCampaignProgress } from "@/components/institution/institution-campaign-progress";
 import { PageBones } from "@/components/loading/page-bones";
+import { isPublicCampaign } from "@/lib/campaigns";
 import { summarizeInstitutionCampaigns } from "@/lib/institution-campaigns";
 import { INSTITUTION_SEED_CAMPAIGNS } from "@/lib/institution-campaign-seed";
 
-const FIXTURE_SUMMARY = summarizeInstitutionCampaigns(
-  INSTITUTION_SEED_CAMPAIGNS,
-);
+const PUBLIC_FIXTURE_CAMPAIGNS =
+  INSTITUTION_SEED_CAMPAIGNS.filter(isPublicCampaign);
+
+const FIXTURE_SUMMARY = summarizeInstitutionCampaigns(PUBLIC_FIXTURE_CAMPAIGNS);
 
 const FIXTURE_STATS: Stat[] = [
   {
@@ -48,7 +50,7 @@ function PanelHomeFixture() {
         </div>
       </section>
       <StatCards stats={FIXTURE_STATS} columns={2} />
-      <InstitutionCampaignProgress campaigns={INSTITUTION_SEED_CAMPAIGNS} />
+      <InstitutionCampaignProgress campaigns={PUBLIC_FIXTURE_CAMPAIGNS} />
       <section className="flex flex-col gap-3">
         <h2 className="text-title-2-medium text-text-primary">Campañas</h2>
         <InstitutionCampaignList campaigns={INSTITUTION_SEED_CAMPAIGNS} />

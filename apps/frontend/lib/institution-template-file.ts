@@ -34,14 +34,55 @@ export function buildTemplateBlob(template: InstitutionTemplate) {
   return new Blob([buildPdf(template)], { type: "application/pdf" });
 }
 
-export function downloadInstitutionTemplate(template: InstitutionTemplate) {
-  const blob = buildTemplateBlob(template);
+function triggerDownload(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = getTemplateFileName(template);
+  link.download = fileName;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+export function downloadInstitutionTemplate(template: InstitutionTemplate) {
+  triggerDownload(buildTemplateBlob(template), getTemplateFileName(template));
+}
+
+export function downloadCampaignDocumentFile(options: {
+  fileName: string;
+  campaignTitle: string;
+  category: string;
+  details: string[];
+}) {
+  const ext = options.fileName.split(".").pop()?.toLowerCase() ?? "pdf";
+
+  if (ext === "csv") {
+    const csv = [
+      `# ${options.campaignTitle} · Renova`,
+      `# ${options.category}`,
+      "Campo,Detalle",
+      ...options.details.map((line, index) =>
+        [csvCell(`Dato ${index + 1}`), csvCell(line)].join(","),
+      ),
+      "",
+    ].join("\n");
+    triggerDownload(
+      new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }),
+      options.fileName,
+    );
+    return;
+  }
+
+  const lines = [
+    "Renova · Soporte de campaña",
+    options.campaignTitle,
+    `${options.category} · ${options.fileName}`,
+    "",
+    ...options.details,
+  ];
+  triggerDownload(
+    new Blob([buildPdfFromLines(lines)], { type: "application/pdf" }),
+    ext === "pdf" ? options.fileName : `${options.fileName}.pdf`,
+  );
 }
 
 function csvCell(value: string) {
@@ -124,7 +165,10 @@ function buildPdf(template: InstitutionTemplate) {
     "",
     ...template.fields.flatMap((field) => [field, " ", ""]),
   ];
+  return buildPdfFromLines(lines);
+}
 
+function buildPdfFromLines(lines: string[]) {
   const stream = [
     ...asciiBytes("BT\n72 740 Td\n"),
     ...pdfLine(lines[0] ?? "", 11, 18),

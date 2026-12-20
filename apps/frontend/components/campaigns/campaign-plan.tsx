@@ -1,5 +1,9 @@
+"use client";
+
 import { Chip } from "@/components/base/badges/chip";
+import { formatFileSize } from "@/components/base/file-upload/file-upload";
 import {
+  CAMPAIGN_DOCUMENT_KIND_LABEL,
   CAMPAIGN_STATUS_LABEL,
   campaignStatusColor,
   formatCurrencyCop,
@@ -66,6 +70,20 @@ export function CampaignPlan({ campaign }: { campaign: Campaign }) {
         </ol>
       </section>
 
+      {campaign.supportingDocuments.length > 0 ? (
+        <section className="flex flex-col gap-2 rounded-2xl border border-border-button-default bg-background-secondary-default p-4">
+          <h4 className="text-body-medium text-text-primary">Documentos de respaldo</h4>
+          <ul className="flex flex-col gap-1">
+            {campaign.supportingDocuments.map((item) => (
+              <li key={item.id} className="text-body-regular text-text-secondary">
+                {CAMPAIGN_DOCUMENT_KIND_LABEL[item.kind]}: {item.name} ·{" "}
+                {formatFileSize(item.size)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {campaign.evidence.length > 0 ? (
         <section className="flex flex-col gap-2 rounded-2xl border border-border-button-default bg-background-secondary-default p-4">
           <h4 className="text-body-medium text-text-primary">Evidencia</h4>
@@ -77,7 +95,7 @@ export function CampaignPlan({ campaign }: { campaign: Campaign }) {
             ))}
           </ul>
         </section>
-      ) : campaign.status !== "active" ? (
+      ) : campaign.status === "awaiting_evidence" ? (
         <p className="text-body-regular text-text-secondary">
           Esta campaña finalizó y debe cargar su evidencia.
         </p>

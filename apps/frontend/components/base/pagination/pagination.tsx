@@ -98,8 +98,8 @@ export function Pagination({
   onChange,
   siblingCount = 1,
   className,
-  previousLabel = "Previous",
-  nextLabel = "Next",
+  previousLabel = "Anterior",
+  nextLabel = "Siguiente",
   "aria-label": ariaLabel = "Pagination",
 }: PaginationProps) {
   const localize = useTemplateCopy();

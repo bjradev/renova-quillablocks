@@ -1,39 +1,57 @@
 "use client";
 
 import { useState } from "react";
-import { Button, ButtonLink } from "@/components/base/buttons/button";
-import { ButtonSpinner } from "@/components/base/spinner/spinner";
+import {
+  RiArrowLeftLine,
+  RiCalendarEventLine,
+  RiFlagLine,
+  RiGroupLine,
+  RiMapPinLine,
+  RiSparklingLine,
+  RiTimeLine,
+  RiWallet3Line,
+} from "@remixicon/react";
+import {
+  StatCards,
+  type Stat,
+} from "@/components/application/dashboard/stat-cards";
 import { Chip } from "@/components/base/badges/chip";
-import { ProgressBar } from "@/components/base/progress/progress";
-import { CampaignPlan } from "@/components/campaigns/campaign-plan";
+import { Button, ButtonLink } from "@/components/base/buttons/button";
+import { AlertDialog } from "@/components/base/modal/modal";
+import { ButtonSpinner } from "@/components/base/spinner/spinner";
+import { CopAmount } from "@/components/institution/cop-amount";
+import { InstitutionCampaignBudgetChart } from "@/components/institution/institution-campaign-budget-chart";
+import { InstitutionCampaignGoalChart } from "@/components/institution/institution-campaign-goal-chart";
+import { InstitutionCampaignPlanBreakdown } from "@/components/institution/institution-campaign-plan-breakdown";
 import { InstitutionCampaignPointsChip } from "@/components/institution/institution-campaign-points-chip";
+import { InstitutionCampaignStatusPanel } from "@/components/institution/institution-campaign-status-panel";
 import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import { PanelCampaignDetailLoading } from "@/components/loading/panel-campaign-detail-loading";
 import { useCampaign, useCampaignStoreReady } from "@/hooks/use-campaign-store";
 import { usePageReady } from "@/hooks/use-page-ready";
-import {
-  addCampaignEvidence,
-  completeCampaign,
-  markCampaignFinished,
-} from "@/lib/campaign-store";
+import { markCampaignFinished } from "@/lib/campaign-store";
 import {
   CAMPAIGN_STATUS_LABEL,
   campaignStatusColor,
+  formatActivityDate,
   formatCurrencyCop,
   getFundingPercentage,
 } from "@/lib/campaigns";
 import { waitForPaint } from "@/lib/wait-for-paint";
 
-export function InstitutionCampaignDetail({ campaignId }: { campaignId: string }) {
+export function InstitutionCampaignDetail({
+  campaignId,
+}: {
+  campaignId: string;
+}) {
   const { ready, account } = useInstitutionSession();
   const storeReady = useCampaignStoreReady();
   const pageReady = usePageReady(ready && storeReady);
   const campaign = useCampaign(campaignId);
+  const [finishDialogOpen, setFinishDialogOpen] = useState(false);
+  const [finishing, setFinishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState<"finish" | "close" | "evidence" | null>(
-    null,
-  );
 
   if (!account) return <PanelCampaignDetailLoading loading />;
 
@@ -68,106 +86,170 @@ export function InstitutionCampaignDetail({ campaignId }: { campaignId: string }
   }
 
   const progress = getFundingPercentage(campaign.raisedCop, campaign.goalCop);
+  const remainingCop = Math.max(0, campaign.goalCop - campaign.raisedCop);
 
-  async function run(kind: "finish" | "close" | "evidence", action: () => void) {
-    if (pending) return;
-    setPending(kind);
+  const stats: Stat[] = [
+    {
+      icon: RiWallet3Line,
+      label: "Recaudado",
+      value: <CopAmount amount={campaign.raisedCop} />,
+      delta: `${progress}% meta`,
+      deltaColor: progress > 0 ? "lime" : "neutral",
+    },
+    {
+      icon: RiFlagLine,
+      label: "Meta propuesta",
+      value: <CopAmount amount={campaign.goalCop} />,
+      delta: `${campaign.budgetItems.length} ${campaign.budgetItems.length === 1 ? "rubro" : "rubros"}`,
+      deltaColor: "neutral",
+    },
+    {
+      icon: RiGroupLine,
+      label: "Donantes",
+      value: campaign.donorsCount.toLocaleString("es-CO"),
+      delta:
+        remainingCop > 0
+          ? `Faltan ${formatCurrencyCop(remainingCop)}`
+          : "Meta cubierta",
+      deltaColor: remainingCop === 0 ? "lime" : "neutral",
+    },
+    {
+      icon: RiTimeLine,
+      label: "Plazo restante",
+      value: `${campaign.daysLeft} ${campaign.daysLeft === 1 ? "día" : "días"}`,
+      delta: `${campaign.paymentMilestones.length} hitos`,
+      deltaColor: "neutral",
+    },
+  ];
+
+  async function handleFinishCampaign() {
+    if (!campaign || finishing) return;
+    setFinishing(true);
     try {
       await waitForPaint();
-      action();
+      markCampaignFinished(campaign.id);
       setError(null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "No se pudo actualizar la campaña.");
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "No se pudo finalizar la campaña.",
+      );
+      throw cause;
     } finally {
-      setPending(null);
+      setFinishing(false);
     }
   }
 
   return (
     <PanelCampaignDetailLoading loading={false}>
-    <div className="flex w-full flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-title-1-medium text-text-primary">{campaign.title}</h1>
-          <p className="text-body-regular text-text-secondary">{campaign.location}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <InstitutionCampaignPointsChip raisedCop={campaign.raisedCop} />
-          <Chip variant="caption" color={campaignStatusColor(campaign.status)}>
-            {CAMPAIGN_STATUS_LABEL[campaign.status]}
-          </Chip>
-        </div>
-      </div>
-
-      <section className="flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5">
-        <ProgressBar
-          label="Avance de la meta"
-          value={progress}
-          size="lg"
-        />
-        <p className="text-body-medium text-text-primary tabular-nums">
-          {formatCurrencyCop(campaign.raisedCop)} de {formatCurrencyCop(campaign.goalCop)} ·{" "}
-          {campaign.donorsCount} donantes
-        </p>
-        <p className="text-body-regular text-text-secondary">{campaign.summary}</p>
-      </section>
-
-      <section className="rounded-3xl border border-border-button-default bg-background-primary-default p-5">
-        <CampaignPlan campaign={campaign} />
-      </section>
-
-      {campaign.status === "active" ? (
-        <Button
-          className="w-fit"
-          leadingIcon={pending === "finish" ? ButtonSpinner : undefined}
-          aria-busy={pending === "finish" || undefined}
-          onClick={() => void run("finish", () => markCampaignFinished(campaign.id))}
-        >
-          {pending === "finish" ? "Finalizando campaña" : "Finalizar campaña"}
-        </Button>
-      ) : null}
-
-      {campaign.status === "awaiting_evidence" ? (
-        <section className="flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5">
-          <h2 className="text-headline-semibold text-text-primary">
-            Carga la evidencia de cierre
-          </h2>
-          <p className="text-body-regular text-text-secondary">
-            Toda campaña finalizada debe cargar evidencia antes de cerrarse.
-          </p>
-          <input
-            type="file"
-            accept=".pdf,.jpg,.jpeg,.png"
-            aria-label="Cargar evidencia de la campaña"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (!file) return;
-              void run("evidence", () => addCampaignEvidence(campaign.id, file));
-            }}
-          />
-          <Button
-            className="w-fit"
-            disabled={campaign.evidence.length === 0}
-            leadingIcon={pending === "close" ? ButtonSpinner : undefined}
-            aria-busy={pending === "close" || undefined}
-            onClick={() => void run("close", () => completeCampaign(campaign.id))}
+      <div className="flex w-full flex-col gap-6">
+        {/* Top toolbar: back navigation + primary campaign action */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <ButtonLink
+            href="/panel/campanas"
+            variant="secondary"
+            size="small"
+            leadingIcon={RiArrowLeftLine}
           >
-            {pending === "close" ? "Cerrando campaña" : "Cerrar campaña"}
-          </Button>
-        </section>
-      ) : null}
+            Volver a campañas
+          </ButtonLink>
 
-      {error ? (
-        <p className="text-body-regular text-text-error-primary" role="alert">
-          {error}
-        </p>
-      ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            {campaign.status === "draft" ? (
+              <ButtonLink
+                href={`/panel/campanas/nueva?draft=${campaign.id}`}
+                size="small"
+              >
+                Continuar solicitud
+              </ButtonLink>
+            ) : null}
 
-      <ButtonLink href="/panel/campanas" variant="secondary" className="w-fit">
-        Volver a campañas
-      </ButtonLink>
-    </div>
+            {campaign.status === "active" ? (
+              <Button
+                size="small"
+                leadingIcon={finishing ? ButtonSpinner : undefined}
+                aria-busy={finishing || undefined}
+                onClick={() => setFinishDialogOpen(true)}
+              >
+                {finishing ? "Finalizando campaña" : "Finalizar campaña"}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Title, metadata & status */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <h1 className="text-title-1-medium text-text-primary">
+              {campaign.title}
+            </h1>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body-regular text-text-secondary">
+              <span className="inline-flex items-center gap-1.5">
+                <RiMapPinLine className="size-4 shrink-0" aria-hidden />
+                {campaign.location}
+              </span>
+              {campaign.activityDate ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <RiCalendarEventLine className="size-4 shrink-0" aria-hidden />
+                  Fecha prevista: {formatActivityDate(campaign.activityDate)}
+                </span>
+              ) : null}
+              {campaign.impactHighlight ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <RiSparklingLine className="size-4 shrink-0" aria-hidden />
+                  {campaign.impactHighlight}
+                </span>
+              ) : null}
+            </div>
+            {campaign.summary ? (
+              <p className="max-w-3xl text-body-regular text-text-secondary">
+                {campaign.summary}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+            <InstitutionCampaignPointsChip raisedCop={campaign.raisedCop} />
+            <Chip variant="caption" color={campaignStatusColor(campaign.status)}>
+              {CAMPAIGN_STATUS_LABEL[campaign.status]}
+            </Chip>
+          </div>
+        </div>
+
+        {/* Status reason, observations, appeal & documentation response */}
+        <InstitutionCampaignStatusPanel key={campaign.id} campaign={campaign} />
+
+        {/* Key metrics */}
+        <StatCards stats={stats} columns={4} />
+
+        {/* Goal progress by milestone */}
+        <InstitutionCampaignGoalChart campaign={campaign} />
+
+        {/* Budget distribution Sankey chart */}
+        <InstitutionCampaignBudgetChart campaign={campaign} />
+
+        {/* Milestones, deliverables & documents */}
+        <InstitutionCampaignPlanBreakdown campaign={campaign} />
+
+        {error ? (
+          <p className="text-body-regular text-text-error-primary" role="alert">
+            {error}
+          </p>
+        ) : null}
+
+        <AlertDialog
+          isOpen={finishDialogOpen}
+          onOpenChange={setFinishDialogOpen}
+          variant="default"
+          title="¿Finalizar esta campaña?"
+          description="La campaña dejará de recibir donaciones y pasará a estado de evidencia pendiente para liberar el cierre."
+          confirmLabel="Finalizar campaña"
+          pendingLabel="Finalizando campaña"
+          cancelLabel="Cancelar"
+          onConfirm={handleFinishCampaign}
+        />
+      </div>
     </PanelCampaignDetailLoading>
   );
 }

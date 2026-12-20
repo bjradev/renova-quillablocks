@@ -54,6 +54,10 @@ export interface DatePickerProps {
   isDisabled?: boolean;
   className?: string;
   "aria-label"?: string;
+  emptyLabel?: string;
+  cancelLabel?: string;
+  applyLabel?: string;
+  chipLabel?: string;
   /** Anchor the popover to an external element instead of DatePicker's own
    *  trigger button (which is hidden when this is provided). Pair with
    *  `isOpen`/`onOpenChange` for full external control. */
@@ -71,6 +75,10 @@ export function DatePicker({
   isDisabled,
   className,
   "aria-label": ariaLabel = "Date",
+  emptyLabel = "Select date",
+  cancelLabel = "Cancel",
+  applyLabel = "Apply",
+  chipLabel = "Date",
   triggerRef: externalTriggerRef,
   isOpen: controlledIsOpen,
   onOpenChange: controlledOnOpenChange,
@@ -141,7 +149,7 @@ export function DatePicker({
         >
           <RiCalendarLine className="size-5 shrink-0 text-foreground-icon-primary" aria-hidden />
           <span className="flex items-center justify-center whitespace-nowrap px-1 text-body-medium text-text-primary">
-            {committedValue ? formatTriggerDate(committedValue, locale) : "Select date"}
+            {committedValue ? formatTriggerDate(committedValue, locale) : emptyLabel}
           </span>
         </button>
       )}
@@ -177,7 +185,7 @@ export function DatePicker({
                         exit={{ opacity: 0, y: -12 }}
                         transition={{ duration: 0.25, ease: [0.34, 1.2, 0.64, 1] }}
                       >
-                        <DateChipInput date={pendingValue} label="Date" onCommit={setPendingValue} />
+                        <DateChipInput date={pendingValue} label={chipLabel} onCommit={setPendingValue} />
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -190,10 +198,10 @@ export function DatePicker({
                       setIsOpen(false);
                     }}
                   >
-                    Cancel
+                    {cancelLabel}
                   </Button>
                   <Button onClick={() => commit(pendingValue)} disabled={!pendingValue || outOfRange}>
-                    Apply
+                    {applyLabel}
                   </Button>
                 </div>
               </div>

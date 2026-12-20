@@ -1,0 +1,32 @@
+"use client";
+
+import { FileUpload } from "@/components/base/file-upload/file-upload";
+
+export function InstitutionCampaignFileUpload({
+  onUploadComplete,
+  allowedExtensions,
+  dropLabel = "Arrastra el archivo o",
+  selectLabel = "elígelo aquí",
+}: {
+  onUploadComplete: (file: File) => void;
+  allowedExtensions?: readonly string[];
+  dropLabel?: string;
+  selectLabel?: string;
+}) {
+  return (
+    <FileUpload
+      onUploadComplete={onUploadComplete}
+      allowedExtensions={allowedExtensions}
+      dropLabel={dropLabel}
+      selectLabel={selectLabel}
+      uploadingLabel="Subiendo"
+      completeLabel="Archivo listo"
+      uploadAriaLabel="Subir un archivo"
+      chooseAriaLabel="Elegir un archivo"
+      unsupportedLabel={(extensions) =>
+        `Solo se aceptan archivos ${extensions}`
+      }
+      tooLargeLabel={(maxSize) => `Ese archivo pesa más de ${maxSize}`}
+    />
+  );
+}

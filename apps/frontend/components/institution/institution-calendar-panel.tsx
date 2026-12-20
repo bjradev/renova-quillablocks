@@ -17,6 +17,7 @@ import { useInstitutionCampaigns } from "@/hooks/use-campaign-store";
 import {
   CAMPAIGN_STATUS_LABEL,
   campaignStatusColor,
+  isPublicCampaign,
   type Campaign,
 } from "@/lib/campaigns";
 
@@ -60,7 +61,10 @@ export function InstitutionCalendarPanel() {
   const now = today(getLocalTimeZone());
   const [selected, setSelected] = useState(now);
 
-  const campaigns = account?.status === "approved" ? institutionCampaigns : [];
+  const campaigns =
+    account?.status === "approved"
+      ? institutionCampaigns.filter(isPublicCampaign)
+      : [];
   const dayCampaigns = campaigns.filter((campaign) =>
     isCampaignOnDate(campaign, selected, now),
   );
