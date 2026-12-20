@@ -8,6 +8,21 @@ const nextConfig: NextConfig = {
         destination: "/organizaciones",
         permanent: true,
       },
+      {
+        source: "/revision",
+        destination: "/admin/campanas",
+        permanent: false,
+      },
+      {
+        source: "/admin/revision",
+        destination: "/admin/campanas",
+        permanent: false,
+      },
+      {
+        source: "/admin/revision/:id",
+        destination: "/admin/campanas/:id",
+        permanent: false,
+      },
     ];
   },
   agentRules: false,

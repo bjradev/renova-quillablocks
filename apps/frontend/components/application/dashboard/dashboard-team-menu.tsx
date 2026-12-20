@@ -156,11 +156,12 @@ export function DashboardTeamMenu({
   const languageSelector = useTemplateLanguageSelector();
   const direction = useDirection();
   const router = useRouter();
-  const { account, logout } = useInstitutionSession();
+  const { account, user, logout } = useInstitutionSession();
+  const isStaff = !account && Boolean(user?.isSuperAdmin);
   const [isOpen, setIsOpen] = useState(false);
-  const institutionName = account?.name ?? "Organización";
-  const institutionEmail = account?.email ?? "";
-  const institutionInitials = account?.initials ?? "IN";
+  const institutionName = account?.name ?? (isStaff ? "Equipo Renova" : "Organización");
+  const institutionEmail = account?.email ?? (isStaff ? user?.email : null) ?? "";
+  const institutionInitials = account?.initials ?? (isStaff ? "RN" : "IN");
   const isRow = variant === "row";
   // "right" placement assumes room to the sidebar's right (true in-flow on
   // desktop) — on mobile the sidebar can span the full viewport, so the

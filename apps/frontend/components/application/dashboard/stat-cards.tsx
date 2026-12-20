@@ -252,10 +252,10 @@ function PlainStatCard({ stat }: { stat: Stat }) {
       </span>
       <div className="flex w-full flex-col gap-0.5">
         <p className="w-full text-body-medium text-text-secondary">{stat.label}</p>
-        <div className="flex w-full flex-wrap items-center gap-2">
-          <p className="text-title-1-medium whitespace-nowrap text-text-primary">{stat.value}</p>
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2">
+          <p className="min-w-0 max-w-full break-words text-title-1-medium text-text-primary">{stat.value}</p>
           {stat.delta ? (
-            <Chip variant="bold" color={stat.deltaColor}>
+            <Chip variant="bold" color={stat.deltaColor} className="max-w-full whitespace-normal text-left">
               {stat.delta}
             </Chip>
           ) : null}

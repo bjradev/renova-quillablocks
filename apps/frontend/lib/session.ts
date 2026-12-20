@@ -128,6 +128,6 @@ export function toOnboardingProgress(
 
 /** A dónde entra cada cuenta. */
 export function getHomePath(user: UserSession): string {
-  if (user.isSuperAdmin) return "/revision";
+  if (user.isSuperAdmin) return "/admin";
   return user.institution ? "/panel" : "/campanas";
 }
