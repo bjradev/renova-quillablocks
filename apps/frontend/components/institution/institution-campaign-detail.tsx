@@ -25,6 +25,7 @@ import { InstitutionCampaignGoalChart } from "@/components/institution/instituti
 import { InstitutionCampaignPlanBreakdown } from "@/components/institution/institution-campaign-plan-breakdown";
 import { InstitutionCampaignPointsChip } from "@/components/institution/institution-campaign-points-chip";
 import { InstitutionCampaignStatusPanel } from "@/components/institution/institution-campaign-status-panel";
+import { InstagramCampaignButton } from "@/components/institution/instagram-campaign-button";
 import { InstitutionEscrowCard } from "@/components/institution/institution-escrow-card";
 import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
@@ -175,6 +176,7 @@ export function InstitutionCampaignDetail({
           </ButtonLink>
 
           <div className="flex flex-wrap items-center gap-2">
+            <InstagramCampaignButton campaign={campaign} />
             {campaign.status === "draft" ? (
               <ButtonLink
                 href={`/panel/campanas/nueva?draft=${campaign.id}`}
