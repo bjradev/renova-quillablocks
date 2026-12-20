@@ -12,6 +12,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { RiMenuLine } from "@remixicon/react";
 import { DashboardSidebar } from "@/components/application/dashboard/dashboard-sidebar";
 import { Button } from "@/components/base/buttons/button";
+import { ProductCredit } from "@/components/brand/product-credit";
 import { RenovaLogo } from "@/components/brand/renova-logo";
 import {
   getInstitutionNavKey,
@@ -163,6 +164,9 @@ export function InstitutionShell({ children }: { children: ReactNode }) {
               <div className="flex w-full flex-1 flex-col">{children}</div>
             </ViewTransition>
           </main>
+          <footer className="px-4 pb-4 sm:px-6 sm:pb-5">
+            <ProductCredit className="justify-center" />
+          </footer>
         </div>
 
         <aside className="sticky top-0 hidden h-screen w-[360px] shrink-0 p-3 lg:block">

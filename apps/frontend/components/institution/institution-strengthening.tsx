@@ -1,114 +1,146 @@
 "use client";
 
-import { useState } from "react";
-import { Button } from "@/components/base/buttons/button";
-import { ButtonSpinner } from "@/components/base/spinner/spinner";
-import { Chip } from "@/components/base/badges/chip";
+import { useState, useSyncExternalStore } from "react";
+import type { Key } from "react-aria-components";
 import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
+import { InstitutionStrengtheningCurriculum } from "@/components/institution/institution-strengthening-curriculum";
+import { InstitutionStrengtheningSeal } from "@/components/institution/institution-strengthening-seal";
+import { InstitutionVideoPlayer } from "@/components/institution/institution-video-player";
 import { PanelStrengtheningLoading } from "@/components/loading/panel-strengthening-loading";
 import { usePageReady } from "@/hooks/use-page-ready";
+import {
+  getStrengtheningVideo,
+  STRENGTHENING_VIDEO_IDS,
+  STRENGTHENING_VIDEO_SRC,
+  STRENGTHENING_VIDEOS,
+} from "@/lib/institution-strengthening";
+import {
+  areAllStrengtheningVideosWatched,
+  getStrengtheningWatchServerSnapshot,
+  getStrengtheningWatchSnapshot,
+  markStrengtheningVideoWatched,
+  subscribeStrengtheningWatch,
+} from "@/lib/institution-strengthening-progress";
 import { waitForPaint } from "@/lib/wait-for-paint";
-
-const STRENGTHENING_MODULES = [
-  {
-    title: "Marketing digital",
-    description: "Cómo presentar la causa y convocar donantes con claridad.",
-  },
-  {
-    title: "Formulación de proyectos",
-    description: "Meta, presupuesto, entregables e hitos de pago.",
-  },
-  {
-    title: "Contabilidad",
-    description: "Registro de ingresos, gastos y soportes de cada movimiento.",
-  },
-] as const;
 
 export function InstitutionStrengthening() {
   const { ready, account, session, updateProgress } = useInstitutionSession();
   const pageReady = usePageReady(ready);
   const [pending, setPending] = useState(false);
+  const [selectedId, setSelectedId] = useState(STRENGTHENING_VIDEO_IDS[0] ?? "v00");
+  const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(
+    () => new Set(["intro"]),
+  );
+  const watchedStored = useSyncExternalStore(
+    subscribeStrengtheningWatch,
+    () => getStrengtheningWatchSnapshot(account?.id ?? ""),
+    getStrengtheningWatchServerSnapshot,
+  );
+
+  const completed = Boolean(session?.progress.strengtheningCompleted);
+  const watched = completed ? STRENGTHENING_VIDEO_IDS : watchedStored;
+  const selected = getStrengtheningVideo(selectedId) ?? STRENGTHENING_VIDEOS[0];
+  const watchedCount = watched.length;
+  const percent = Math.round((watchedCount / STRENGTHENING_VIDEOS.length) * 100);
+
   if (!account || !session) return <PanelStrengtheningLoading loading />;
 
   const financeReady = session.progress.financePassed;
-  const completed = session.progress.strengtheningCompleted;
+  const approved = account.status === "approved";
+
+  const openVideo = (videoId: string) => {
+    setSelectedId(videoId);
+    const video = getStrengtheningVideo(videoId);
+    if (!video) return;
+    setExpandedKeys((current) => {
+      if (current.has(video.moduleId)) return current;
+      const next = new Set(current);
+      next.add(video.moduleId);
+      return next;
+    });
+  };
+
+  const completeVideo = (videoId: string) => {
+    const nextWatched = markStrengtheningVideoWatched(account.id, videoId);
+    if (session.progress.strengtheningCompleted) return;
+    if (areAllStrengtheningVideosWatched(nextWatched)) {
+      updateProgress({ strengtheningCompleted: true });
+    }
+    const upcoming = STRENGTHENING_VIDEO_IDS.find(
+      (id) => !nextWatched.includes(id),
+    );
+    if (upcoming) openVideo(upcoming);
+  };
 
   return (
     <PanelStrengtheningLoading loading={!pageReady}>
-    <div className="flex w-full flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-title-1-medium text-text-primary">Fortalecimiento</h1>
-        <p className="text-body-regular text-text-secondary">
-          Módulos de Renova para preparar a la institución antes de pedir fondos.
-        </p>
-      </div>
+      <div className="flex w-full min-w-0 flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-title-1-medium text-text-primary">Fortalecimiento</h1>
+          <p className="text-body-regular text-text-secondary">
+            Prepara tu organización para obtener el Sello Renova.
+          </p>
+        </div>
 
-      {!financeReady ? (
-        <InstitutionLockedNotice
-          title="Primero completa la evaluación de fondos"
-          description="El fortalecimiento se abre cuando demuestras conocimientos de finanzas y gestión de donaciones."
-          href="/panel"
-          action="Ir al onboarding"
+        <InstitutionStrengtheningSeal
+          approved={approved}
+          sealSubmitted={session.progress.sealSubmitted}
+          completed={completed}
+          watchedCount={watchedCount}
+          totalVideos={STRENGTHENING_VIDEOS.length}
+          percent={percent}
+          pending={pending}
+          onSubmit={() => {
+            if (pending) return;
+            setPending(true);
+            void waitForPaint().then(() => {
+              updateProgress({ sealSubmitted: true });
+            });
+          }}
         />
-      ) : (
-        <>
-          <ul className="flex flex-col gap-3">
-            {STRENGTHENING_MODULES.map((module) => (
-              <li
-                key={module.title}
-                className="rounded-3xl border border-border-button-default bg-background-primary-default p-5"
-              >
-                <div className="flex items-start justify-between gap-3">
+
+        {!financeReady ? (
+          <InstitutionLockedNotice
+            title="Primero completa la evaluación de fondos"
+            description="El fortalecimiento se abre cuando demuestras conocimientos de finanzas y gestión de donaciones."
+            href="/panel"
+            action="Ir al onboarding"
+          />
+        ) : (
+          <>
+            <div className="grid min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.85fr)]">
+              {selected ? (
+                <section className="flex min-w-0 flex-col gap-3">
+                  <InstitutionVideoPlayer
+                    key={selected.id}
+                    src={STRENGTHENING_VIDEO_SRC}
+                    title={`${selected.code}. ${selected.title}`}
+                    completed={watched.includes(selected.id)}
+                    onCompleted={() => completeVideo(selected.id)}
+                  />
                   <div className="flex flex-col gap-1">
                     <h2 className="text-headline-semibold text-text-primary">
-                      {module.title}
+                      {selected.code}. {selected.title}
                     </h2>
                     <p className="text-body-regular text-text-secondary">
-                      {module.description}
+                      {selected.summary}
                     </p>
                   </div>
-                  <Chip variant="caption" color={completed ? "lime" : "soft"}>
-                    {completed ? "Completado" : "Pendiente"}
-                  </Chip>
-                </div>
-              </li>
-            ))}
-          </ul>
-          {!completed ? (
-            <Button
-              className="w-fit"
-              leadingIcon={pending ? ButtonSpinner : undefined}
-              aria-busy={pending || undefined}
-              onClick={() => {
-                if (pending) return;
-                setPending(true);
-                void waitForPaint().then(() => {
-                  updateProgress({ strengtheningCompleted: true });
-                });
-              }}
-            >
-              {pending ? "Guardando avance" : "Marcar módulos como completados"}
-            </Button>
-          ) : account.status !== "approved" && !session.progress.sealSubmitted ? (
-            <Button
-              className="w-fit"
-              leadingIcon={pending ? ButtonSpinner : undefined}
-              aria-busy={pending || undefined}
-              onClick={() => {
-                if (pending) return;
-                setPending(true);
-                void waitForPaint().then(() => {
-                  updateProgress({ sealSubmitted: true });
-                });
-              }}
-            >
-              {pending ? "Enviando a revisión" : "Enviar a revisión del Sello Renova"}
-            </Button>
-          ) : null}
-        </>
-      )}
-    </div>
+                </section>
+              ) : null}
+
+              <InstitutionStrengtheningCurriculum
+                selectedId={selected?.id ?? "v00"}
+                watched={watched}
+                expandedKeys={expandedKeys}
+                onExpandedChange={setExpandedKeys}
+                onSelect={openVideo}
+              />
+            </div>
+          </>
+        )}
+      </div>
     </PanelStrengtheningLoading>
   );
 }

@@ -4,7 +4,7 @@ import { InstitutionStrengthening } from "@/components/institution/institution-s
 export const metadata: Metadata = {
   title: "Fortalecimiento · Panel institucional · Renova",
   description:
-    "Módulos de marketing digital, formulación de proyectos y contabilidad.",
+    "Ruta de microvideos para preparar a la organización antes de pedir fondos.",
 };
 
 export default function InstitutionStrengtheningPage() {

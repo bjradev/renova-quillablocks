@@ -1,23 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "@tanstack/react-form";
 import { RiLockPasswordLine, RiMailLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
-import { ButtonSpinner } from "@/components/base/spinner/spinner";
+import { ButtonSpinner, Spinner } from "@/components/base/spinner/spinner";
+import { RenovaLogo } from "@/components/brand/renova-logo";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import { getFieldError } from "@/lib/get-field-error";
 import { MOCK_INSTITUTION_ACCOUNTS } from "@/lib/mock-session";
 import { institutionLoginSchema } from "@/lib/schemas/institution-login-schema";
 import { waitForPaint } from "@/lib/wait-for-paint";
 
+const PANEL_ENTER_DELAY_MS = 2000;
+
 export function InstitutionLoginForm() {
   const router = useRouter();
   const { login } = useInstitutionSession();
   const [authError, setAuthError] = useState<string>();
   const [pending, setPending] = useState(false);
+  const [entering, setEntering] = useState(false);
+
+  useEffect(() => {
+    if (!entering) return;
+    const timer = window.setTimeout(() => {
+      router.push("/panel");
+    }, PANEL_ENTER_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [entering, router]);
 
   const form = useForm({
     defaultValues: {
@@ -36,12 +48,22 @@ export function InstitutionLoginForm() {
         setAuthError("Correo o contraseña incorrectos");
         return;
       }
-      router.push("/panel");
+      setEntering(true);
     },
   });
 
   return (
     <div className="mt-6 flex flex-col gap-4">
+      {entering ? (
+        <div
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-background-full"
+          role="status"
+          aria-live="polite"
+        >
+          <RenovaLogo variant="full" size="lg" />
+          <Spinner size="xl" aria-label="Cargando información" />
+        </div>
+      ) : null}
       <form
         noValidate
         className="flex flex-col gap-4"

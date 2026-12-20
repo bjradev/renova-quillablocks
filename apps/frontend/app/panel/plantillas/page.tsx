@@ -3,7 +3,8 @@ import { InstitutionTemplates } from "@/components/institution/institution-templ
 
 export const metadata: Metadata = {
   title: "Plantillas · Panel institucional · Renova",
-  description: "Plantillas para campañas, evidencias e informes de tu institución.",
+  description:
+    "Herramientas prácticas para planificar, gestionar y demostrar el impacto de tu institución.",
 };
 
 export default function InstitutionTemplatesPage() {

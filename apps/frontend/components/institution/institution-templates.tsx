@@ -2,6 +2,7 @@
 
 import { InstitutionLockedNotice } from "@/components/institution/institution-locked-notice";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
+import { InstitutionTemplateLibrary } from "@/components/institution/institution-template-library";
 import { PanelTemplatesLoading } from "@/components/loading/panel-templates-loading";
 import { usePageReady } from "@/hooks/use-page-ready";
 
@@ -12,29 +13,25 @@ export function InstitutionTemplates() {
 
   return (
     <PanelTemplatesLoading loading={!pageReady}>
-    <div className="flex w-full flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-title-1-medium text-text-primary">Plantillas</h1>
-        <p className="text-body-regular text-text-secondary">
-          Plantillas para estructurar campañas, evidencias e informes.
-        </p>
-      </div>
-      {account.status === "approved" ? (
-        <section className="rounded-3xl border border-border-button-default bg-background-primary-default p-5">
+      <div className="flex w-full flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-title-1-medium text-text-primary">Plantillas</h1>
           <p className="text-body-regular text-text-secondary">
-            Pronto vas a poder partir de plantillas de meta, presupuesto y hitos
-            de pago.
+            Herramientas prácticas para planificar, gestionar y demostrar tu
+            impacto.
           </p>
-        </section>
-      ) : (
-        <InstitutionLockedNotice
-          title="Plantillas bloqueadas"
-          description="Las plantillas se habilitan junto con las campañas, después de la aprobación."
-          href="/panel"
-          action="Ver estado de aprobación"
-        />
-      )}
-    </div>
+        </div>
+        {account.status === "approved" ? (
+          <InstitutionTemplateLibrary />
+        ) : (
+          <InstitutionLockedNotice
+            title="Plantillas bloqueadas"
+            description="Las plantillas se habilitan junto con las campañas, después de la aprobación."
+            href="/panel"
+            action="Ver estado de aprobación"
+          />
+        )}
+      </div>
     </PanelTemplatesLoading>
   );
 }

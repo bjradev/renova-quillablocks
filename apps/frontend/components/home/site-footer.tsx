@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProductCredit } from "@/components/brand/product-credit";
 import { RenovaLogo } from "@/components/brand/renova-logo";
 import { Divider } from "@/components/base/divider/divider";
 import { LinkButton } from "@/components/base/buttons/link-button";
@@ -52,6 +53,7 @@ export function SiteFooter() {
           <span>© {new Date().getFullYear()} Renova · Donaciones para el medio ambiente.</span>
           <span>Todas las campañas cuentan con capacitación y verificación Sello Renova.</span>
         </div>
+        <ProductCredit />
       </div>
     </footer>
   );
