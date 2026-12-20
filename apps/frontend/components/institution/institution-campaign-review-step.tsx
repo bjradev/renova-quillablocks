@@ -1,11 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { CopAmount } from "@/components/institution/cop-amount";
 import {
   CAMPAIGN_DOCUMENT_KIND_LABEL,
   formatActivityDate,
   formatCampaignLocation,
-  formatCurrencyCop,
   type CampaignDraft,
 } from "@/lib/campaigns";
 
@@ -66,7 +66,7 @@ export function InstitutionCampaignReviewStep({
       </ReviewBlock>
       <ReviewBlock title="El dinero">
         <p className="text-body-medium text-text-primary tabular-nums">
-          {formatCurrencyCop(draft.goalCop)} · {draft.daysLeft} días
+          <CopAmount amount={draft.goalCop} /> · {draft.daysLeft} días
         </p>
         <ul className="flex flex-col gap-1">
           {budgetItems.map((item, index) => (
@@ -76,7 +76,7 @@ export function InstitutionCampaignReviewStep({
             >
               <span>{item.title}</span>
               <span className="shrink-0 tabular-nums text-text-primary">
-                {formatCurrencyCop(item.amountCop)}
+                <CopAmount amount={item.amountCop} />
               </span>
             </li>
           ))}
@@ -100,7 +100,7 @@ export function InstitutionCampaignReviewStep({
                 {index + 1}. {item.title}
               </span>
               <span className="shrink-0 tabular-nums text-text-primary">
-                {formatCurrencyCop(item.amountCop)}
+                <CopAmount amount={item.amountCop} />
               </span>
             </li>
           ))}

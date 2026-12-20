@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { InstitutionCampaignDetail } from "@/components/institution/institution-campaign-detail";
 
 export const metadata: Metadata = {
-  title: "Detalle de campaña · Panel institucional · Renova",
+  title: "Detalle de campaña · Panel organizacional · Renova",
   description: "Seguimiento, hitos de pago y evidencia de la campaña.",
 };
 

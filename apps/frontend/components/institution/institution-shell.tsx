@@ -144,7 +144,7 @@ export function InstitutionShell({ children }: { children: ReactNode }) {
               }}
             />
             <p className="flex min-w-0 flex-1 items-center gap-1 text-body-medium text-text-primary">
-              <span className="truncate">{account?.name ?? "Institución"}</span>
+              <span className="truncate">{account?.name ?? "Organización"}</span>
               {account?.status === "approved" ? <InstitutionSeal /> : null}
             </p>
             <Button

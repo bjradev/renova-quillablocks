@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { InstitutionCampaignForm } from "@/components/institution/institution-campaign-form";
 
 export const metadata: Metadata = {
-  title: "Nueva campaña · Panel institucional · Renova",
+  title: "Nueva campaña · Panel organizacional · Renova",
   description:
     "Cuenta el proyecto, explica el dinero, sube los documentos y envíalo a revisión.",
 };

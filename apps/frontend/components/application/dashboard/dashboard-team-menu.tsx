@@ -158,7 +158,7 @@ export function DashboardTeamMenu({
   const router = useRouter();
   const { account, logout } = useInstitutionSession();
   const [isOpen, setIsOpen] = useState(false);
-  const institutionName = account?.name ?? "Institución";
+  const institutionName = account?.name ?? "Organización";
   const institutionEmail = account?.email ?? "";
   const institutionInitials = account?.initials ?? "IN";
   const isRow = variant === "row";
@@ -247,7 +247,7 @@ export function DashboardTeamMenu({
           "data-[exiting]:opacity-0 data-[exiting]:scale-95 data-[exiting]:blur-[2px]",
         )}
       >
-        <AriaDialog aria-label="Menú de la institución" className="flex flex-col gap-1 outline-none">
+        <AriaDialog aria-label="Menú de la organización" className="flex flex-col gap-1 outline-none">
           {/* Header */}
           <div className="flex w-full items-center gap-2 px-2 pt-1">
             <Avatar size="md" color="lime" initials={institutionInitials} />

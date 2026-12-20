@@ -5,6 +5,7 @@ import { RiArrowLeftRightLine, RiTimeLine } from "@remixicon/react";
 import { Button as AriaButton } from "react-aria-components";
 import { Chip } from "@/components/base/badges/chip";
 import { Tooltip, TooltipTrigger } from "@/components/base/tooltip/tooltip";
+import { CopAmount } from "@/components/institution/cop-amount";
 import { InstitutionWalletMovementRow } from "@/components/institution/institution-wallet-movement-row";
 import { useInstitutionSession } from "@/components/institution/institution-session-provider";
 import { useInstitutionCampaigns } from "@/hooks/use-campaign-store";
@@ -45,7 +46,11 @@ export function InstitutionWalletPanel() {
               key={currency}
               className="animate-number-fade text-display-4-semibold text-text-primary tabular-nums"
             >
-              {formatWalletAmount(wallet.availableCop, currency)}
+              {currency === "COP" ? (
+                <CopAmount amount={wallet.availableCop} />
+              ) : (
+                formatWalletAmount(wallet.availableCop, currency)
+              )}
             </p>
 
             <TooltipTrigger>
@@ -61,7 +66,13 @@ export function InstitutionWalletPanel() {
                 )}
               >
                 <span key={currency} className="animate-number-fade">
-                  {formatWalletEquivalent(wallet.availableCop, currency)}
+                  {currency === "USDC" ? (
+                    <>
+                      ≈ <CopAmount amount={wallet.availableCop} /> COP
+                    </>
+                  ) : (
+                    formatWalletEquivalent(wallet.availableCop, currency)
+                  )}
                 </span>
                 <RiArrowLeftRightLine
                   className="size-3.5 shrink-0 text-foreground-icon-tertiary"
@@ -84,7 +95,7 @@ export function InstitutionWalletPanel() {
           </>
         ) : (
           <p className="text-center text-body-regular text-text-secondary">
-            Cuando Renova apruebe tu institución, aquí verás el dinero de tus
+            Cuando Renova apruebe tu organización, aquí verás el dinero de tus
             campañas.
           </p>
         )}
@@ -113,13 +124,23 @@ export function InstitutionWalletPanel() {
                   key={`${currency}-primary`}
                   className="animate-number-fade text-body-medium text-text-primary tabular-nums"
                 >
-                  {formatWalletAmount(wallet.heldCop, currency)}
+                  {currency === "COP" ? (
+                    <CopAmount amount={wallet.heldCop} />
+                  ) : (
+                    formatWalletAmount(wallet.heldCop, currency)
+                  )}
                 </p>
                 <p
                   key={`${currency}-equiv`}
                   className="animate-number-fade text-caption-2-regular text-text-tertiary tabular-nums"
                 >
-                  {formatWalletEquivalent(wallet.heldCop, currency)}
+                  {currency === "USDC" ? (
+                    <>
+                      ≈ <CopAmount amount={wallet.heldCop} /> COP
+                    </>
+                  ) : (
+                    formatWalletEquivalent(wallet.heldCop, currency)
+                  )}
                 </p>
               </div>
             </div>

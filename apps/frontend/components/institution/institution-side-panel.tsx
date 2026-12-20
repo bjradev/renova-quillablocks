@@ -97,7 +97,7 @@ export function InstitutionSidePanel({
           />
           <div
             role="tablist"
-            aria-label="Panel de la institución"
+            aria-label="Panel de la organización"
             aria-orientation="horizontal"
             onKeyDown={onKeyDown}
             className="relative flex w-full items-center gap-0.5 p-0.5"

@@ -257,7 +257,7 @@ export function saveCampaignDraft(
   const current = campaignId ? getCampaignById(campaignId) : undefined;
   if (campaignId && !current) throw new Error("La campaña no existe.");
   if (current && current.institutionId !== institution.id) {
-    throw new Error("Esa campaña no pertenece a tu institución.");
+    throw new Error("Esa campaña no pertenece a tu organización.");
   }
   if (current && current.status !== "draft") {
     throw new Error("Solo un borrador se puede seguir editando.");
@@ -278,7 +278,7 @@ export function deleteCampaignDraft(
   const campaign = getCampaignById(campaignId);
   if (!campaign) throw new Error("La campaña no existe.");
   if (campaign.institutionId !== institutionId) {
-    throw new Error("Esa campaña no pertenece a tu institución.");
+    throw new Error("Esa campaña no pertenece a tu organización.");
   }
   if (campaign.status !== "draft") {
     throw new Error("Solo se puede eliminar un borrador.");

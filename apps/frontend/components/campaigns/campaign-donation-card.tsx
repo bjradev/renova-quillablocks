@@ -13,6 +13,7 @@ import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { ProgressBar } from "@/components/base/progress/progress";
 import { ButtonSpinner } from "@/components/base/spinner/spinner";
+import { CopAmount } from "@/components/institution/cop-amount";
 import { donateToCampaign } from "@/lib/campaign-store";
 import {
   canDonateToCampaign,
@@ -104,10 +105,10 @@ export function CampaignDonationCard({
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-col">
             <span className="text-title-2-semibold text-text-primary tabular-nums">
-              {formatCurrencyCop(campaign.raisedCop)}
+              <CopAmount amount={campaign.raisedCop} />
             </span>
             <span className="text-caption-1-regular text-text-secondary tabular-nums">
-              de {formatCurrencyCop(campaign.goalCop)}
+              de <CopAmount amount={campaign.goalCop} />
             </span>
           </div>
           <Chip
@@ -245,7 +246,12 @@ export function CampaignDonationCard({
                 placeholder={`Hasta ${remainingCop.toLocaleString("es-CO")}`}
                 value={customInput}
                 isInvalid={Boolean(visibleError)}
-                hint={`Faltan ${formatCurrencyCop(remainingCop)} para completar la meta.`}
+                hint={
+                  <>
+                    Faltan <CopAmount amount={remainingCop} /> para completar la
+                    meta.
+                  </>
+                }
                 errorMessage={visibleError ?? undefined}
                 onChange={(value) => {
                   const digits = parseCopInput(value);
@@ -267,7 +273,7 @@ export function CampaignDonationCard({
                   }}
                   className="w-fit cursor-pointer rounded-sm text-caption-1-semibold text-accent-600 underline-offset-3 hover:underline outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
                 >
-                  Ajustar al faltante ({formatCurrencyCop(remainingCop)})
+                  Ajustar al faltante (<CopAmount amount={remainingCop} />)
                 </button>
               ) : null}
             </div>

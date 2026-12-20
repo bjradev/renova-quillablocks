@@ -15,30 +15,23 @@ const optionalInstagram = z
     "Ingresa un usuario o URL de Instagram válido",
   );
 
-export const institutionRegisterSchema = z
-  .object({
-    institutionName: z
-      .string()
-      .min(1, "Ingresa el nombre de la fundación o institución"),
-    email: z.email("Ingresa un correo válido"),
-    password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
-    confirmPassword: z.string().min(1, "Confirma tu contraseña"),
-    phoneCountry: z
-      .string()
-      .regex(/^[A-Z]{2}$/, "Selecciona un país"),
-    phoneNumber: z
-      .string()
-      .min(1, "Ingresa un número de contacto")
-      .refine((value) => {
-        const digits = value.replace(/\D/g, "");
-        return digits.length >= 6 && digits.length <= 15;
-      }, "Ingresa un número de contacto válido"),
-    instagram: optionalInstagram,
-    website: optionalWebsite,
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    error: "Las contraseñas no coinciden",
-    path: ["confirmPassword"],
-  });
+export const institutionRegisterSchema = z.object({
+  institutionName: z
+    .string()
+    .min(1, "Ingresa el nombre de la fundación u organización"),
+  email: z.email("Ingresa un correo válido"),
+  phoneCountry: z
+    .string()
+    .regex(/^[A-Z]{2}$/, "Selecciona un país"),
+  phoneNumber: z
+    .string()
+    .min(1, "Ingresa un número de contacto")
+    .refine((value) => {
+      const digits = value.replace(/\D/g, "");
+      return digits.length >= 6 && digits.length <= 15;
+    }, "Ingresa un número de contacto válido"),
+  instagram: optionalInstagram,
+  website: optionalWebsite,
+});
 
 export type InstitutionRegisterValues = z.infer<typeof institutionRegisterSchema>;

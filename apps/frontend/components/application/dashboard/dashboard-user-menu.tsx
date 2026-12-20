@@ -41,12 +41,12 @@ export function AccountMenuContent({ onSelect }: { onSelect: () => void }) {
   return localize((
     <>
       <div className="flex w-full flex-col gap-1 pt-1">
-        <span className="px-2 text-body-medium text-text-secondary">Institución</span>
+        <span className="px-2 text-body-medium text-text-secondary">Organización</span>
         <div className="flex w-full items-center gap-2 rounded-2lg px-2 py-1.5">
           <Avatar size="xs" color="lime" initials={account?.initials ?? "IN"} />
           <span className="flex min-w-0 items-center gap-1">
             <span className="truncate text-body-medium text-text-primary">
-              {account?.name ?? "Institución"}
+              {account?.name ?? "Organización"}
             </span>
             {account?.status === "approved" ? <InstitutionSeal className="size-3.5" /> : null}
           </span>
@@ -98,7 +98,7 @@ export function DashboardUserMenu({
     () => window.matchMedia("(max-width: 639px)").matches,
     () => false,
   );
-  const name = account?.name ?? "Institución";
+  const name = account?.name ?? "Organización";
 
   return localize((
     <AriaDialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
@@ -141,7 +141,7 @@ export function DashboardUserMenu({
           "data-[exiting]:opacity-0 data-[exiting]:scale-95 data-[exiting]:blur-[2px]",
         )}
       >
-        <AriaDialog aria-label="Menú de la institución" className="flex flex-col outline-none">
+        <AriaDialog aria-label="Menú de la organización" className="flex flex-col outline-none">
           <AccountMenuContent onSelect={() => setIsOpen(false)} />
         </AriaDialog>
       </AriaPopover>

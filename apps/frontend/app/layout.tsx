@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import PollarClientProvider from "./pollar-client-provider";
 import QueryProvider from "./query-provider";
 import { InstitutionSessionProvider } from "@/components/institution/institution-session-provider";
 import "@/bones/registry";
@@ -10,7 +11,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 export const metadata: Metadata = {
   title: "Renova · Donaciones Ambientales Verificadas",
   description:
-    "Explora y apoya campañas ambientales publicadas por instituciones aprobadas por el equipo de Renova.",
+    "Explora y apoya campañas ambientales publicadas por organizaciones aprobadas por el equipo de Renova.",
   icons: {
     icon: "/standalone-renova.png",
     shortcut: "/standalone-renova.png",
@@ -23,7 +24,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es" className={inter.variable}>
       <body>
         <QueryProvider>
-          <InstitutionSessionProvider>{children}</InstitutionSessionProvider>
+          <PollarClientProvider>
+            <InstitutionSessionProvider>{children}</InstitutionSessionProvider>
+          </PollarClientProvider>
         </QueryProvider>
       </body>
     </html>

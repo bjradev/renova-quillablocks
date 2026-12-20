@@ -17,7 +17,7 @@ export function InstitutionsHeroBento() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-2 rounded-full border border-border-button-default bg-background-secondary-default px-3 py-1 text-caption-1-semibold text-text-primary">
               <StatusDot color="green" />
-              Alianza institucional Renova
+              Alianza organizacional Renova
             </span>
             <Chip variant="caption" color="lime">
               Sello Renova
@@ -28,7 +28,7 @@ export function InstitutionsHeroBento() {
             id="institutions-hero-heading"
             className="text-display-4-semibold text-text-primary sm:text-display-3-semibold"
           >
-            Acompañamos a tu institución para impulsar campañas ambientales de alto impacto
+            Acompañamos a tu organización para impulsar campañas ambientales de alto impacto
           </h1>
 
           <p className="max-w-2xl text-headline-regular text-text-secondary">
@@ -41,7 +41,7 @@ export function InstitutionsHeroBento() {
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <ButtonLink href="/registro" variant="primary" leadingIcon={RiBuilding2Line}>
-            Postular mi institución
+            Postular mi organización
           </ButtonLink>
           <ButtonLink href="/iniciar-sesion" variant="secondary" leadingIcon={RiLoginBoxLine}>
             Ya tengo cuenta

@@ -25,7 +25,7 @@ const QUESTIONS = [
     options: [
       {
         value: "mix",
-        title: "Mezclarlas con los gastos diarios de la institución",
+        title: "Mezclarlas con los gastos diarios de la organización",
       },
       {
         value: "separate",
@@ -63,7 +63,7 @@ const QUESTIONS = [
     options: [
       {
         value: "anytime",
-        title: "Cuando la institución lo necesite, sin reportar avance",
+        title: "Cuando la organización lo necesite, sin reportar avance",
       },
       {
         value: "milestone",

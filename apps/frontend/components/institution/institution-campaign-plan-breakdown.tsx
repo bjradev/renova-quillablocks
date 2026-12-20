@@ -8,6 +8,7 @@ import {
 } from "@remixicon/react";
 import { Chip } from "@/components/base/badges/chip";
 import { formatFileSize } from "@/components/base/file-upload/file-upload";
+import { CopAmount } from "@/components/institution/cop-amount";
 import { InstitutionFileCard } from "@/components/institution/institution-file-card";
 import {
   CAMPAIGN_DOCUMENT_KIND_LABEL,
@@ -65,7 +66,7 @@ export function InstitutionCampaignPlanBreakdown({
               </h2>
             </div>
             <span className="text-caption-1-medium text-text-tertiary tabular-nums">
-              Total {formatCurrencyCop(campaign.goalCop)}
+              Total <CopAmount amount={campaign.goalCop} />
             </span>
           </div>
 
@@ -97,7 +98,7 @@ export function InstitutionCampaignPlanBreakdown({
                     </div>
                   </div>
                   <span className="shrink-0 text-body-medium text-text-primary tabular-nums">
-                    {formatCurrencyCop(item.amountCop)}
+                    <CopAmount amount={item.amountCop} />
                   </span>
                 </li>
               );
@@ -177,7 +178,7 @@ export function InstitutionCampaignPlanBreakdown({
                             campaignTitle: campaign.title,
                             category,
                             details: [
-                              `Institución: ${campaign.institution.name}`,
+                              `Organización: ${campaign.institution.name}`,
                               `Ubicación: ${campaign.location}`,
                               `Meta total: ${formatCurrencyCop(campaign.goalCop)}`,
                               `Cargado: ${formatActivityDate(doc.uploadedAt.slice(0, 10))}`,
@@ -213,7 +214,7 @@ export function InstitutionCampaignPlanBreakdown({
                           campaignTitle: campaign.title,
                           category: "Evidencia de cierre",
                           details: [
-                            `Institución: ${campaign.institution.name}`,
+                            `Organización: ${campaign.institution.name}`,
                             `Ubicación: ${campaign.location}`,
                             `Recaudado: ${formatCurrencyCop(campaign.raisedCop)}`,
                             `Cargado: ${formatActivityDate(item.uploadedAt.slice(0, 10))}`,

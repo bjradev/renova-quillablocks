@@ -6,7 +6,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { InstitutionDataTable } from "@/components/application/data-table/institution-data-table";
 import { Chip } from "@/components/base/badges/chip";
 import { Select, SelectItem } from "@/components/base/select/select";
-import { formatCurrencyCop } from "@/lib/campaigns";
+import { CopAmount } from "@/components/institution/cop-amount";
 import {
   formatWalletMovementDate,
   WALLET_MOVEMENT_KIND_LABEL,
@@ -89,7 +89,7 @@ export function InstitutionWalletMovementsTable({
             color={row.original.kind === "donation" ? "lime" : "gray"}
           >
             {row.original.kind === "milestone" ? "−" : "+"}
-            {formatCurrencyCop(row.original.amountCop)}
+            <CopAmount amount={row.original.amountCop} />
           </Chip>
         ),
       },

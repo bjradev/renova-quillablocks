@@ -64,7 +64,7 @@ export type Stat = {
   icon: IconComponent;
   label: string;
   value: ReactNode;
-  delta: string;
+  delta: ReactNode;
   deltaColor: "lime" | "rose" | "neutral";
   /** Footer variant: icon tile tint (defaults to blue). */
   tone?: StatTone;

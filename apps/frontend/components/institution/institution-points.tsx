@@ -106,7 +106,7 @@ export function InstitutionPoints() {
       ) : (
         <InstitutionLockedNotice
           title="Puntos bloqueados"
-          description="Cuando Renova apruebe tu institución y otorgue el Sello Renova, podrás generar puntos con tus campañas y canjearlos."
+          description="Cuando Renova apruebe tu organización y otorgue el Sello Renova, podrás generar puntos con tus campañas y canjearlos."
           href="/panel"
           action="Volver a la guía"
         />

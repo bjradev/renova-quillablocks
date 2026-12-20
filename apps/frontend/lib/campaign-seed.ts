@@ -376,11 +376,7 @@ const PUBLIC_DONORS = PUBLIC_SEED_CAMPAIGNS.reduce(
 export const PLATFORM_IMPACT_METRICS = [
   {
     label: "Aportes entregados al planeta",
-    value: new Intl.NumberFormat("es-CO", {
-      style: "currency",
-      currency: "COP",
-      maximumFractionDigits: 0,
-    }).format(PUBLIC_RAISED_COP),
+    amountCop: PUBLIC_RAISED_COP,
     detail: "Trazabilidad directa en cada ecosistema",
   },
   {

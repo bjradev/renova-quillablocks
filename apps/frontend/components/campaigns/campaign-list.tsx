@@ -5,11 +5,8 @@ import { RiMapPin2Line, RiTimeLine, RiVerifiedBadgeFill } from "@remixicon/react
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Chip } from "@/components/base/badges/chip";
 import { ProgressBar } from "@/components/base/progress/progress";
-import {
-  formatCurrencyCop,
-  getFundingPercentage,
-  type Campaign,
-} from "@/lib/campaigns";
+import { CopAmount } from "@/components/institution/cop-amount";
+import { getFundingPercentage, type Campaign } from "@/lib/campaigns";
 
 export function CampaignList({
   campaigns,
@@ -77,9 +74,9 @@ export function CampaignList({
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-body-semibold text-text-primary tabular-nums">
-                      {formatCurrencyCop(campaign.raisedCop)}
+                      <CopAmount amount={campaign.raisedCop} />
                       <span className="ms-1.5 text-caption-1-regular text-text-secondary">
-                        de {formatCurrencyCop(campaign.goalCop)}
+                        de <CopAmount amount={campaign.goalCop} />
                       </span>
                     </span>
                     <span className="text-caption-1-semibold text-accent-600 tabular-nums">

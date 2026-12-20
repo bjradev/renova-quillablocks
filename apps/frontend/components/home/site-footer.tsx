@@ -37,12 +37,12 @@ export function SiteFooter() {
           </div>
 
           <div className="flex flex-col items-start gap-2.5">
-            <span className="text-body-semibold text-text-primary">Instituciones</span>
-            <Link href="/instituciones" className={footerLinkClass}>
+            <span className="text-body-semibold text-text-primary">Organizaciones</span>
+            <Link href="/organizaciones" className={footerLinkClass}>
               Cómo obtener el Sello Renova
             </Link>
             <LinkButton href="/registro" variant="secondary" size="small">
-              Postular institución
+              Postular organización
             </LinkButton>
             <LinkButton href="/iniciar-sesion" variant="secondary" size="small">
               Iniciar sesión

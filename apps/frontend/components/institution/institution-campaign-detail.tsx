@@ -35,7 +35,6 @@ import {
   CAMPAIGN_STATUS_LABEL,
   campaignStatusColor,
   formatActivityDate,
-  formatCurrencyCop,
   getFundingPercentage,
 } from "@/lib/campaigns";
 import { waitForPaint } from "@/lib/wait-for-paint";
@@ -60,7 +59,7 @@ export function InstitutionCampaignDetail({
       <PanelCampaignDetailLoading loading={!pageReady}>
         <InstitutionLockedNotice
           title="Campañas bloqueadas"
-          description="Cuando Renova apruebe tu institución y otorgue el Sello Renova, podrás publicar campañas."
+          description="Cuando Renova apruebe tu organización y otorgue el Sello Renova, podrás publicar campañas."
           href="/panel"
           action="Volver a la guía"
         />
@@ -75,7 +74,7 @@ export function InstitutionCampaignDetail({
       <PanelCampaignDetailLoading loading={false}>
         <div className="flex flex-col gap-3">
           <p className="text-body-regular text-text-secondary">
-            No encontramos esa campaña en tu institución.
+            No encontramos esa campaña en tu organización.
           </p>
           <ButtonLink href="/panel/campanas" variant="secondary" className="w-fit">
             Volver a campañas
@@ -109,7 +108,11 @@ export function InstitutionCampaignDetail({
       value: campaign.donorsCount.toLocaleString("es-CO"),
       delta:
         remainingCop > 0
-          ? `Faltan ${formatCurrencyCop(remainingCop)}`
+          ? (
+              <>
+                Faltan <CopAmount amount={remainingCop} />
+              </>
+            )
           : "Meta cubierta",
       deltaColor: remainingCop === 0 ? "lime" : "neutral",
     },

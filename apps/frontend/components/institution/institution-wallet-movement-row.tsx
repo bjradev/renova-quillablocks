@@ -2,6 +2,7 @@
 
 import { RiFlagLine, RiHandCoinLine } from "@remixicon/react";
 import { Chip } from "@/components/base/badges/chip";
+import { CopAmount } from "@/components/institution/cop-amount";
 import {
   formatWalletAmount,
   formatWalletMovementDate,
@@ -39,7 +40,11 @@ export function InstitutionWalletMovementRow({
         <Chip variant="subtle" color={incoming ? "lime" : "gray"}>
           <span key={currency} className="animate-number-fade tabular-nums">
             {incoming ? "+" : "−"}
-            {formatWalletAmount(movement.amountCop, currency)}
+            {currency === "COP" ? (
+              <CopAmount amount={movement.amountCop} />
+            ) : (
+              formatWalletAmount(movement.amountCop, currency)
+            )}
           </span>
         </Chip>
         <p className="text-caption-1-regular text-text-tertiary">

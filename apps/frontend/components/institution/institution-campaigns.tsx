@@ -42,7 +42,7 @@ export function InstitutionCampaigns() {
       ) : (
         <InstitutionLockedNotice
           title="Campañas bloqueadas"
-          description="Cuando Renova apruebe tu institución y otorgue el Sello Renova, podrás crear campañas."
+          description="Cuando Renova apruebe tu organización y otorgue el Sello Renova, podrás crear campañas."
           href="/panel"
           action="Volver a la guía"
         />

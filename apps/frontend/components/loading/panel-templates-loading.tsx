@@ -14,7 +14,7 @@ const FIXTURE_FILES = [
   "Ficha de proyecto.pdf",
   "Presupuesto de proyecto.csv",
   "Plan de hitos y desembolsos.csv",
-  "Perfil institucional.pdf",
+  "Perfil organizacional.pdf",
 ] as const;
 
 function PanelTemplatesFixture() {

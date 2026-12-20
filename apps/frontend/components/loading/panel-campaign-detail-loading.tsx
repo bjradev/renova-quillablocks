@@ -3,7 +3,8 @@
 import type { ReactNode } from "react";
 import { PageBones } from "@/components/loading/page-bones";
 import { INSTITUTION_SEED_CAMPAIGNS } from "@/lib/institution-campaign-seed";
-import { formatCurrencyCop, getFundingPercentage } from "@/lib/campaigns";
+import { CopAmount } from "@/components/institution/cop-amount";
+import { getFundingPercentage } from "@/lib/campaigns";
 
 function PanelCampaignDetailFixture() {
   const campaign = INSTITUTION_SEED_CAMPAIGNS[0];
@@ -18,7 +19,8 @@ function PanelCampaignDetailFixture() {
       <section className="flex flex-col gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5">
         <p className="text-body-medium text-text-primary">Avance de la meta · {progress}%</p>
         <p className="text-body-medium text-text-primary tabular-nums">
-          {formatCurrencyCop(campaign.raisedCop)} de {formatCurrencyCop(campaign.goalCop)} ·{" "}
+          <CopAmount amount={campaign.raisedCop} /> de{" "}
+          <CopAmount amount={campaign.goalCop} /> ·{" "}
           {campaign.donorsCount} donantes
         </p>
         <p className="text-body-regular text-text-secondary">{campaign.summary}</p>

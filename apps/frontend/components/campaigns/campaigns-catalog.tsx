@@ -115,7 +115,7 @@ export function CampaignsCatalog({
       <div className="flex flex-col gap-4 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card">
         <SearchField
           aria-label="Buscar campañas"
-          placeholder="Buscar por proyecto, ubicación o institución..."
+          placeholder="Buscar por proyecto, ubicación u organización..."
           value={query}
           onChange={(value) => {
             setQuery(value);

@@ -75,7 +75,7 @@ export function InstitutionCalendarPanel() {
     <DirectionProvider locale="es">
       <div className="flex h-full min-h-0 flex-col gap-4 overflow-hidden px-3 pt-3 pb-3">
         <p className="text-body-regular text-text-secondary">
-          Proyectos planteados de tu institución.
+          Proyectos planteados de tu organización.
         </p>
 
         <DateCalendar
@@ -94,7 +94,7 @@ export function InstitutionCalendarPanel() {
 
           {account.status !== "approved" ? (
             <p className="text-body-regular text-text-secondary">
-              Cuando Renova apruebe tu institución, aquí verás el calendario de
+              Cuando Renova apruebe tu organización, aquí verás el calendario de
               tus proyectos.
             </p>
           ) : dayCampaigns.length === 0 ? (

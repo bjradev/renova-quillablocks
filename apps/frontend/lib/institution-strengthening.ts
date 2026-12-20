@@ -33,7 +33,7 @@ export const STRENGTHENING_MODULES: StrengtheningModule[] = [
     objective: "Comunicar el propósito, generar confianza y conectar con donantes.",
     durationLabel: "14 min",
     activity: "Redactar la presentación de la organización y crear una publicación de la causa.",
-    deliverable: "Perfil institucional y primera pieza de comunicación.",
+    deliverable: "Perfil organizacional y primera pieza de comunicación.",
   },
   {
     id: "proyectos",

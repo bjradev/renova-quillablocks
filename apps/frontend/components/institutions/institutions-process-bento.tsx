@@ -27,7 +27,7 @@ const PROCESS_STEPS = [
     badge: "Verificación oficial",
     title: "Proceso de verificación “Sello Renova”",
     description:
-      "Nuestro equipo valida la documentación legal de la institución, su trayectoria en el sector medio ambiente y la trazabilidad del uso de fondos para otorgarte el Sello Renova.",
+      "Nuestro equipo valida la documentación legal de la organización, su trayectoria en el sector medio ambiente y la trazabilidad del uso de fondos para otorgarte el Sello Renova.",
     highlights: [
       "Revisión de personería jurídica y equipo responsable",
       "Validación técnica del alcance ecológico",
@@ -66,7 +66,7 @@ export function InstitutionsProcessBento() {
             Cómo funciona el camino hacia tu primera campaña
           </h2>
           <p className="max-w-2xl text-body-regular text-text-secondary">
-            Tres etapas claras diseñadas para acompañar a tu institución y garantizar a los
+            Tres etapas claras diseñadas para acompañar a tu organización y garantizar a los
             donantes que cada proyecto ambiental es legítimo y verificable.
           </p>
         </div>
@@ -156,7 +156,7 @@ export function InstitutionsProcessBento() {
               ¿Listos para obtener el Sello Renova?
             </h2>
             <p className="text-body-regular text-text-secondary">
-              Crea la cuenta de tu institución hoy. Coordinaremos tu capacitación inicial y
+              Crea la cuenta de tu organización hoy. Coordinaremos tu capacitación inicial y
               te guiaremos paso a paso hasta publicar tu primera campaña ambiental.
             </p>
           </div>
@@ -168,7 +168,7 @@ export function InstitutionsProcessBento() {
               trailingIcon={RiArrowRightLine}
               className="w-full"
             >
-              Crear cuenta de institución
+              Crear cuenta de organización
             </ButtonLink>
             <ButtonLink href="/iniciar-sesion" variant="secondary" className="w-full">
               Iniciar sesión en mi cuenta

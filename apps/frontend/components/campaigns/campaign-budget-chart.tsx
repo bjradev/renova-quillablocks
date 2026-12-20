@@ -12,6 +12,7 @@ import {
   StageBarsCard,
   type StageBarItem,
 } from "@/components/application/charts/stage-bars-card";
+import { CopAmount } from "@/components/institution/cop-amount";
 import { formatCurrencyCop, sumAmountCop, type Campaign } from "@/lib/campaigns";
 import { getCampaignColorPair } from "@/lib/institution-analytics";
 
@@ -45,7 +46,12 @@ export function CampaignBudgetChart({ campaign }: { campaign: Campaign }) {
         activeColor: pair.activeColor,
         icon: BUDGET_ICONS[index % BUDGET_ICONS.length],
         hoverDelta: `${share}% del fondo`,
-        hoverMeta: `${formatCurrencyCop(item.amountCop)} de ${formatCurrencyCop(budgetTotal)}`,
+        hoverMeta: (
+          <>
+            <CopAmount amount={item.amountCop} /> de{" "}
+            <CopAmount amount={budgetTotal} />
+          </>
+        ),
       };
     });
 

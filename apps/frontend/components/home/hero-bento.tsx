@@ -14,6 +14,7 @@ import { Button, ButtonLink } from "@/components/base/buttons/button";
 import { Chip } from "@/components/base/badges/chip";
 import { StatusDot } from "@/components/base/badges/status-dot";
 import { RenovaLogo } from "@/components/brand/renova-logo";
+import { CopAmount } from "@/components/institution/cop-amount";
 import { PLATFORM_IMPACT_METRICS } from "@/lib/campaign-seed";
 
 const DONOR_AVATARS = [
@@ -125,7 +126,7 @@ export function HeroBento() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
         {PLATFORM_IMPACT_METRICS.map((metric, index) => {
           const Icon =
             index === 0 ? RiEarthLine : index === 1 ? RiHeart3Line : RiShieldCheckLine;
@@ -140,7 +141,11 @@ export function HeroBento() {
                   {metric.label}
                 </span>
                 <span className="text-title-1-semibold text-text-primary tabular-nums">
-                  {metric.value}
+                  {"amountCop" in metric ? (
+                    <CopAmount amount={metric.amountCop} />
+                  ) : (
+                    metric.value
+                  )}
                 </span>
                 <span className="text-caption-1-regular text-text-tertiary">
                   {metric.detail}

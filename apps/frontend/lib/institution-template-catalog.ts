@@ -111,7 +111,7 @@ export const INSTITUTION_TEMPLATES: InstitutionTemplate[] = [
   },
   {
     id: "perfil-institucional",
-    title: "Perfil institucional",
+    title: "Perfil organizacional",
     utility: "Presentar la organización ante donantes y aliados.",
     category: "comunicacion",
     group: "Marketing y comunicación",
@@ -157,7 +157,7 @@ export const INSTITUTION_TEMPLATES: InstitutionTemplate[] = [
   {
     id: "propuesta-alianza",
     title: "Propuesta de alianza",
-    utility: "Presentar oportunidades de colaboración a empresas e instituciones.",
+    utility: "Presentar oportunidades de colaboración a empresas y organizaciones.",
     category: "comunicacion",
     group: "Marketing y comunicación",
     format: "pdf",

@@ -19,7 +19,6 @@ export interface MockInstitutionAccount {
   id: string;
   role: "institution";
   email: string;
-  password: string;
   name: string;
   initials: string;
   city: string;
@@ -46,7 +45,6 @@ export const MOCK_INSTITUTION_ACCOUNTS: MockInstitutionAccount[] = [
     id: "inst-manglar-vivo",
     role: "institution",
     email: "aprobada@renova.org",
-    password: "Renova123!",
     name: "Fundación Manglar Vivo",
     initials: "MV",
     city: "Ciénaga Grande, Magdalena",
@@ -61,7 +59,6 @@ export const MOCK_INSTITUTION_ACCOUNTS: MockInstitutionAccount[] = [
     id: "inst-rio-claro",
     role: "institution",
     email: "pendiente@renova.org",
-    password: "Renova123!",
     name: "Colectivo Río Claro",
     initials: "RC",
     city: "Riosucio, Chocó",
@@ -77,8 +74,8 @@ export const MOCK_INSTITUTION_ACCOUNTS: MockInstitutionAccount[] = [
 export const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     id: "account",
-    title: "Cuenta institucional",
-    description: "Tu institución ya está registrada en Renova.",
+    title: "Cuenta organizacional",
+    description: "Tu organización ya está registrada en Renova.",
   },
   {
     id: "finance",
@@ -105,17 +102,6 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
       "Con la aprobación activa puedes contar el proyecto, explicar el dinero y enviarlo a revisión.",
   },
 ];
-
-export function findMockInstitution(
-  email: string,
-  password: string,
-): MockInstitutionAccount | undefined {
-  const normalizedEmail = email.trim().toLowerCase();
-  return MOCK_INSTITUTION_ACCOUNTS.find(
-    (account) =>
-      account.email === normalizedEmail && account.password === password,
-  );
-}
 
 export function getMockInstitutionById(
   userId: string,

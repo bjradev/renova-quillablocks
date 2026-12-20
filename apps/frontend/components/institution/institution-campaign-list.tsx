@@ -8,11 +8,11 @@ import { Chip } from "@/components/base/badges/chip";
 import { ProgressBar } from "@/components/base/progress/progress";
 import { Select, SelectItem } from "@/components/base/select/select";
 import { InstitutionCampaignPointsChip } from "@/components/institution/institution-campaign-points-chip";
+import { CopAmount } from "@/components/institution/cop-amount";
 import { InstitutionCampaignRowActions } from "@/components/institution/institution-campaign-row-actions";
 import {
   CAMPAIGN_STATUS_LABEL,
   campaignStatusColor,
-  formatCurrencyCop,
   getFundingPercentage,
   type Campaign,
   type CampaignStatus,
@@ -76,10 +76,10 @@ export function InstitutionCampaignList({
         cell: ({ row }) => (
           <>
             <span className="text-body-medium text-text-primary tabular-nums">
-              {formatCurrencyCop(row.original.raisedCop)}
+              <CopAmount amount={row.original.raisedCop} />
             </span>
             <span className="block text-caption-1-medium text-text-secondary tabular-nums">
-              de {formatCurrencyCop(row.original.goalCop)}
+              de <CopAmount amount={row.original.goalCop} />
             </span>
           </>
         ),
@@ -152,7 +152,7 @@ export function InstitutionCampaignList({
 
   return (
     <InstitutionDataTable
-      ariaLabel="Campañas de la institución"
+      ariaLabel="Campañas de la organización"
       data={data}
       columns={columns}
       getRowId={(campaign) => campaign.id}

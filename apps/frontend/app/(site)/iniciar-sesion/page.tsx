@@ -4,7 +4,7 @@ import { InstitutionAuthPage } from "@/components/auth/institution-auth-page";
 export const metadata: Metadata = {
   title: "Iniciar sesión · Renova",
   description:
-    "Accede a tu cuenta institucional para gestionar campañas ambientales con Sello Renova.",
+    "Accede a tu cuenta organizacional para gestionar campañas ambientales con Sello Renova.",
 };
 
 export default function InstitutionLoginPage() {
