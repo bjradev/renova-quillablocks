@@ -87,6 +87,18 @@ export function CampaignTransparency({ campaign }: { campaign: Campaign }) {
                     <CopAmount amount={donation.amountCop} />
                   </span>{" "}
                   · {formatWalletMovementDate(donation.confirmedAt)}
+                  {donation.fromRenova ? (
+                    <>
+                      {" "}
+                      ·{" "}
+                      <Link
+                        href="/renova"
+                        className="rounded-sm text-body-2-medium text-accent-600 underline-offset-3 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+                      >
+                        Aporte de Renova
+                      </Link>
+                    </>
+                  ) : null}
                 </span>
                 <TransactionLink hash={donation.txHash} />
               </li>

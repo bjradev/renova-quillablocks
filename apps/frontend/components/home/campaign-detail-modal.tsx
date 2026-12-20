@@ -1,18 +1,18 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import {
-  RiLeafLine,
-  RiVerifiedBadgeFill,
-} from "@remixicon/react";
+import Link from "next/link";
+import { RiLeafLine } from "@remixicon/react";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Modal, ModalBody, ModalHeader } from "@/components/base/modal/modal";
 import { CampaignBudgetChart } from "@/components/campaigns/campaign-budget-chart";
 import { CampaignDonationCard } from "@/components/campaigns/campaign-donation-card";
 import { CampaignTransparency } from "@/components/campaigns/campaign-transparency";
 import { CampaignEvidenceCarousel } from "@/components/campaigns/campaign-evidence-carousel";
+import { InstitutionSeal } from "@/components/institution/institution-seal";
+import { InstitutionNotice } from "@/components/institutions/institution-notice";
 import { usePublicCampaigns } from "@/hooks/use-campaigns";
-import type { Campaign } from "@/lib/campaigns";
+import { getInstitutionHref, type Campaign } from "@/lib/campaigns";
 
 export interface CampaignDetailModalProps {
   campaign: Campaign | null;
@@ -89,16 +89,25 @@ export function CampaignDetailModal({
                         initials={current.institution.initials}
                       />
                       <span className="inline-flex min-w-0 items-center gap-1.5 text-body-semibold text-text-primary">
-                        <span className="truncate">{current.institution.name}</span>
-                        <RiVerifiedBadgeFill
-                          className="size-4 shrink-0 text-accent-600"
-                          aria-label="Sello Renova"
-                        />
+                        <Link
+                          href={getInstitutionHref(current.institution)}
+                          className="truncate rounded-sm underline-offset-3 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+                        >
+                          {current.institution.name}
+                        </Link>
+                        {current.institution.verifiedAt ? (
+                          <InstitutionSeal />
+                        ) : null}
                       </span>
                       <span className="hidden text-caption-1-regular text-text-tertiary sm:inline">
-                        · {current.institution.verifiedAt}
+                        · {current.institution.verifiedAt ?? "Sin sello vigente"}
                       </span>
                     </div>
+                    {current.institution.suspended ? (
+                      <InstitutionNotice>
+                        Renova suspendió temporalmente a esta organización.
+                      </InstitutionNotice>
+                    ) : null}
 
                     <p className="text-body-regular text-text-secondary">
                       {current.summary}

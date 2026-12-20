@@ -27,7 +27,16 @@ export function CampaignEvidenceCarousel({
       className="flex flex-col gap-2"
     >
       <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-border-button-default bg-background-secondary-default">
-        {current.previewUrl ? (
+        {current.previewUrl && current.mimeType?.startsWith("video/") ? (
+          <video
+            src={current.previewUrl}
+            controls
+            playsInline
+            className="size-full object-contain"
+          >
+            {current.name}
+          </video>
+        ) : current.previewUrl ? (
           <img
             src={current.previewUrl}
             alt={current.name}

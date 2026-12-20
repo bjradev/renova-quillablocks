@@ -47,6 +47,8 @@ const STEP_LABEL: Record<ChainStep, string> = {
 export interface CampaignDonationCardProps {
   campaign: Campaign;
   onClose: () => void;
+  /** La hace el equipo y se muestra a nombre de Renova. */
+  asRenova?: boolean;
   className?: string;
 }
 
@@ -58,6 +60,7 @@ function defaultPresetFor(remainingCop: number): number | null {
 export function CampaignDonationCard({
   campaign,
   onClose,
+  asRenova = false,
   className,
 }: CampaignDonationCardProps) {
   const remainingCop = getCampaignRemainingCop(campaign);
@@ -107,7 +110,7 @@ export function CampaignDonationCard({
     setSubmitError(null);
     try {
       const result = await run(() =>
-        prepareDonation(getClient(), campaign.id, activeAmount),
+        prepareDonation(getClient(), campaign.id, activeAmount, asRenova),
       );
       setConfirmed(result === "confirmed");
       setDonatedAmount(activeAmount);
@@ -195,10 +198,10 @@ export function CampaignDonationCard({
                   ? `Tus ${formatCurrencyCop(donatedAmount)} ya están en el fondo protegido de ${campaign.institution.name}.`
                   : `Enviamos tus ${formatCurrencyCop(donatedAmount)} y la red los está confirmando.`}{" "}
                 <Link
-                  href="/donaciones"
+                  href={asRenova ? "/renova" : "/donaciones"}
                   className="rounded-sm text-caption-1-semibold text-accent-600 underline-offset-3 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring"
                 >
-                  Ver mis donaciones
+                  {asRenova ? "Ver los aportes de Renova" : "Ver mis donaciones"}
                 </Link>
               </span>
             </div>

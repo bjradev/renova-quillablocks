@@ -42,11 +42,19 @@ export interface UserDonation {
   txHash: string | null;
   createdAt: string;
   confirmedAt: string | null;
+  /** Datos del titular: solo los recibe quien donó. */
+  certificate: {
+    number: number;
+    issuedAt: string;
+    holderName: string;
+    holderDocumentType: string;
+    holderDocumentNumber: string;
+  } | null;
   campaign: Campaign;
 }
 
 /** Lo que guarda la base. El resto se arma aquí para mostrarlo. */
-type StoredCampaign = Omit<
+export type StoredCampaign = Omit<
   Campaign,
   "institution" | "imageUrl" | "imageAlt" | "evidence"
 > & {
@@ -59,7 +67,7 @@ type StoredCampaign = Omit<
   })[];
 };
 
-function toCampaign(stored: StoredCampaign): Campaign {
+export function toCampaign(stored: StoredCampaign): Campaign {
   const title = stored.title || "Campaña sin título";
   return {
     ...stored,
@@ -74,7 +82,9 @@ function toCampaign(stored: StoredCampaign): Campaign {
     evidence: stored.evidence.map((item) => ({
       ...item,
       previewUrl:
-        item.isPublic && item.mimeType?.startsWith("image/")
+        item.isPublic &&
+        (item.mimeType?.startsWith("image/") ||
+          item.mimeType?.startsWith("video/"))
           ? `${API_URL}/files/evidence/${item.id}`
           : undefined,
     })),
@@ -199,12 +209,21 @@ export function prepareDonation(
   client: PollarClient,
   campaignId: string,
   amountCop: number,
+  asRenova = false,
 ) {
   return postToApi<PreparedTransaction>(
     client,
-    `/campaigns/${campaignId}/donations`,
+    `${asRenova ? "/admin" : ""}/campaigns/${campaignId}/donations`,
     { amountCop },
   );
+}
+
+export function issueDonationCertificate(
+  client: PollarClient,
+  donationId: string,
+  holder: { holderName: string; documentType: string; documentNumber: string },
+) {
+  return postToApi<null>(client, `/donations/${donationId}/certificate`, holder);
 }
 
 export type TransactionStatus = "pending" | "confirmed" | "failed";
@@ -260,4 +279,12 @@ export async function openStoredFile(client: PollarClient, id: string) {
   link.href = url;
   link.rel = "noopener";
   link.click();
+}
+
+/** Enlace temporal para ver el archivo sin descargarlo. */
+export function fetchFilePreview(client: PollarClient, id: string) {
+  return getFromApi<{ url: string; mimeType: string | null; name: string }>(
+    client,
+    `/files/${id}/preview`,
+  );
 }

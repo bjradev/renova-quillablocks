@@ -22,10 +22,14 @@ export type CampaignWizardStepId =
   | "review";
 
 export interface CampaignInstitution {
+  slug: string;
   name: string;
   initials: string;
   avatarColor: "lime" | "blue" | "neutral" | "pink";
-  verifiedAt: string;
+  /** Nulo cuando no tiene un Sello Renova vigente. */
+  verifiedAt: string | null;
+  /** Renova avisa que la suspendió por un tiempo. */
+  suspended: boolean;
 }
 
 export interface CampaignMoneyItem {
@@ -68,6 +72,8 @@ export interface CampaignDonation {
   amountUsdc: number;
   txHash: string;
   confirmedAt: string;
+  /** Las de Renova sí se muestran con su nombre. */
+  fromRenova: boolean;
 }
 
 export interface CampaignEvidence {
@@ -78,6 +84,7 @@ export interface CampaignEvidence {
   uploadedAt: string;
   /** Huella del archivo: lo único que llega a la blockchain. */
   sha256?: string | null;
+  mimeType?: string | null;
   previewUrl?: string;
 }
 
@@ -285,6 +292,11 @@ export function campaignToDraft(campaign: Campaign): CampaignDraft {
         size: item.size,
       })),
   };
+}
+
+/** Página pública de la organización. */
+export function getInstitutionHref({ slug }: { slug: string }): string {
+  return `/organizaciones/${slug}`;
 }
 
 export function getFundingPercentage(raisedCop: number, goalCop: number): number {

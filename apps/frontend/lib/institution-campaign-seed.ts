@@ -7,6 +7,8 @@ import {
 } from "@/lib/campaigns";
 
 const MANGROVE_INSTITUTION: CampaignInstitution = {
+  slug: "fundacion-manglar-vivo",
+  suspended: false,
   name: "Fundación Manglar Vivo",
   initials: "MV",
   avatarColor: "lime",

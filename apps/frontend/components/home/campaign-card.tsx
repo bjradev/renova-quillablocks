@@ -1,16 +1,21 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
 import {
   RiMapPin2Line,
   RiTimeLine,
-  RiVerifiedBadgeFill,
 } from "@remixicon/react";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Chip } from "@/components/base/badges/chip";
 import { ProgressBar } from "@/components/base/progress/progress";
 import { CopAmount } from "@/components/institution/cop-amount";
-import { getFundingPercentage, type Campaign } from "@/lib/campaigns";
+import { InstitutionSeal } from "@/components/institution/institution-seal";
+import {
+  getFundingPercentage,
+  getInstitutionHref,
+  type Campaign,
+} from "@/lib/campaigns";
 import { cx } from "@/utils/cx";
 
 export interface CampaignCardProps {
@@ -92,11 +97,16 @@ export function CampaignCard({
               initials={campaign.institution.initials}
             />
             <span className="inline-flex min-w-0 items-center gap-1 text-caption-1-semibold text-text-primary">
-              <span className="truncate">{campaign.institution.name}</span>
-              <RiVerifiedBadgeFill
-                className="size-3.5 shrink-0 text-accent-600"
-                aria-label="Sello Renova"
-              />
+              {/* Por encima del botón que abre toda la tarjeta. */}
+              <Link
+                href={getInstitutionHref(campaign.institution)}
+                className="relative z-10 truncate rounded-sm underline-offset-3 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              >
+                {campaign.institution.name}
+              </Link>
+              {campaign.institution.verifiedAt ? (
+                <InstitutionSeal className="size-3.5" />
+              ) : null}
             </span>
           </div>
 
