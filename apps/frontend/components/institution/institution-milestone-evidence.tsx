@@ -129,6 +129,7 @@ export function InstitutionMilestoneEvidence({
           <div className="flex flex-col gap-1.5">
             <Label isRequired>Archivos de soporte</Label>
             <InstitutionDocumentUpload
+              allowVideo
               files={files}
               onAdd={(file) => setFiles((current) => [...current, file])}
               onRemove={(id) =>

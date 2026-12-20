@@ -26,10 +26,13 @@ export function InstitutionDocumentUpload({
   files,
   onAdd,
   onRemove,
+  allowVideo = false,
 }: {
   files: StoredFile[];
   onAdd: (file: StoredFile) => void;
   onRemove: (id: string) => void;
+  /** Las evidencias de un hito pueden incluir un video. */
+  allowVideo?: boolean;
 }) {
   const { getClient } = usePollar();
   const [uploading, setUploading] = useState<string | null>(null);
@@ -52,7 +55,9 @@ export function InstitutionDocumentUpload({
   return (
     <div className="flex flex-col gap-2">
       <InstitutionCampaignFileUpload
-        allowedExtensions={DOCUMENT_EXTENSIONS}
+        allowedExtensions={
+          allowVideo ? [...DOCUMENT_EXTENSIONS, "mp4", "webm"] : DOCUMENT_EXTENSIONS
+        }
         onUploadComplete={(file) => void handleFile(file)}
       />
       {uploading ? (

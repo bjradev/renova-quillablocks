@@ -38,7 +38,7 @@ export function CampaignReviewHistory({
   return (
     <div className="flex flex-col gap-2 border-t border-separator-border pt-3">
       <p className="text-caption-1-semibold text-text-secondary">
-        Respuestas enviadas por tu organización
+        Respuestas de la organización
       </p>
       <ul className="flex flex-col gap-2">
         {responses.map((response) => (
