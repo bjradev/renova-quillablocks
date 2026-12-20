@@ -14,6 +14,8 @@ import { DATABASE, type DatabaseClient } from '../database/database.module.js';
 const FILES = 'campaign-files';
 const COVERS = 'campaign-images';
 const LINK_SECONDS = 60;
+/** El visor reproduce el archivo; un minuto no alcanza para un video. */
+const PREVIEW_SECONDS = 3600;
 
 /** Tipos aceptados, con la extensión que se guarda. */
 const DOCUMENT_TYPES: Record<string, string> = {
@@ -21,6 +23,8 @@ const DOCUMENT_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/webp': 'webp',
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
   'text/csv': 'csv',
   'application/vnd.ms-excel': 'xls',
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
@@ -89,19 +93,20 @@ export class FilesService {
     };
   }
 
-  /** Enlace temporal a un archivo de la propia organización. */
+  /** Enlace temporal: la organización abre los suyos y Renova, los que revisa. */
   async getPrivateLink(identity: PollarIdentity, id: string) {
-    const { institutionId } = await this.accounts.requireInstitution(identity);
-    const { data, error } = await this.db
-      .from('files')
-      .select('bucket, path, name')
-      .eq('id', id)
-      .eq('bucket', FILES)
-      .like('path', `${institutionId}/%`)
-      .maybeSingle();
-    if (error) throw this.unexpected('files', error.message);
-    if (!data) throw new NotFoundException('Ese archivo no existe.');
-    return { url: await this.sign(data.path, data.name) };
+    const file = await this.findPrivateFile(identity, id);
+    return { url: await this.sign(file.path, file.name) };
+  }
+
+  /** Enlace para ver el archivo en el navegador, sin forzar la descarga. */
+  async getPrivatePreview(identity: PollarIdentity, id: string) {
+    const file = await this.findPrivateFile(identity, id);
+    return {
+      url: await this.sign(file.path, undefined, PREVIEW_SECONDS),
+      mimeType: file.mime_type,
+      name: file.name,
+    };
   }
 
   /** Enlace a una evidencia que Renova ya marcó como pública. */
@@ -114,7 +119,7 @@ export class FilesService {
       .maybeSingle();
     if (error) throw this.unexpected('submission_files', error.message);
     if (!data) throw new NotFoundException('Esa evidencia no es pública.');
-    return this.sign(data.files.path);
+    return this.sign(data.files.path, undefined, PREVIEW_SECONDS);
   }
 
   private check(
@@ -138,10 +143,28 @@ export class FilesService {
     if (error) throw this.unexpected('storage', error.message);
   }
 
-  private async sign(path: string, download?: string) {
+  private async findPrivateFile(identity: PollarIdentity, id: string) {
+    const { isSuperAdmin, institution } =
+      await this.accounts.openSession(identity);
+    if (!isSuperAdmin && !institution) {
+      throw new NotFoundException('Ese archivo no existe.');
+    }
+    let query = this.db
+      .from('files')
+      .select('path, name, mime_type')
+      .eq('id', id)
+      .eq('bucket', FILES);
+    if (!isSuperAdmin) query = query.like('path', `${institution!.id}/%`);
+    const { data, error } = await query.maybeSingle();
+    if (error) throw this.unexpected('files', error.message);
+    if (!data) throw new NotFoundException('Ese archivo no existe.');
+    return data;
+  }
+
+  private async sign(path: string, download?: string, seconds = LINK_SECONDS) {
     const { data, error } = await this.db.storage
       .from(FILES)
-      .createSignedUrl(path, LINK_SECONDS, download ? { download } : undefined);
+      .createSignedUrl(path, seconds, download ? { download } : undefined);
     if (error) throw this.unexpected('storage', error.message);
     return data.signedUrl;
   }

@@ -20,7 +20,15 @@ const SWEEP_MS = 60_000;
 const SWEEP_WINDOW_MS = 2 * 60 * 60_000;
 const UNIQUE_VIOLATION = '23505';
 /** Pasado este tiempo, una transacción que no está en la red ya no va a entrar. */
-const EXPIRES_MS = { deploy: 10 * 60_000, other: 60 * 60_000 };
+const EXPIRES_MS: Record<Enums<'chain_transaction_kind'>, number> = {
+  deploy: 10 * 60_000,
+  approve: 10 * 60_000,
+  release: 10 * 60_000,
+  fund: 60 * 60_000,
+  submit_evidence: 60 * 60_000,
+  dispute: 60 * 60_000,
+  resolve: 60 * 60_000,
+};
 
 export interface PreparedTransaction {
   transactionId: string;
@@ -107,7 +115,7 @@ export class TransactionsService implements OnModuleInit, OnModuleDestroy {
     return { status: status === 'pending' ? ('failed' as const) : status };
   }
 
-  /** Devuelve el estado real de un despliegue que quedó pendiente. */
+  /** Devuelve el estado real de una firma que quedó pendiente. */
   async resolvePending(id: string) {
     const { data, error } = await this.db
       .from('chain_transactions')
@@ -150,9 +158,7 @@ export class TransactionsService implements OnModuleInit, OnModuleDestroy {
     if (transaction.status === 'failed' && !found?.successful) return 'failed';
     if (!found) {
       const age = Date.now() - new Date(transaction.created_at).getTime();
-      const limit =
-        transaction.kind === 'deploy' ? EXPIRES_MS.deploy : EXPIRES_MS.other;
-      if (age < limit) return 'pending';
+      if (age < EXPIRES_MS[transaction.kind]) return 'pending';
       await this.fail(transaction.id, 'No llegó a la red');
       return 'failed';
     }

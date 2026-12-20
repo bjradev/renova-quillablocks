@@ -75,6 +75,24 @@ export class TrustlessWorkService {
     });
   }
 
+  /** Renova acepta la evidencia de un entregable. Todavía no mueve dinero. */
+  approveMilestone(contractId: string, approver: string, index: number) {
+    return this.build('/escrow/multi-release/approve-milestone', {
+      contractId,
+      milestoneIndex: String(index),
+      approver,
+    });
+  }
+
+  /** Entrega a la organización el dinero de un entregable ya aprobado. */
+  releaseMilestone(contractId: string, releaseSigner: string, index: number) {
+    return this.build('/escrow/multi-release/release-milestone-funds', {
+      contractId,
+      milestoneIndex: String(index),
+      releaseSigner,
+    });
+  }
+
   /**
    * La wallet envía la transacción por su cuenta, no por Trustless Work: sin este aviso
    * su índice no conoce el escrow y rechaza fondearlo (`Escrow not found`).

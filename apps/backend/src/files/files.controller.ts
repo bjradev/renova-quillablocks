@@ -14,9 +14,9 @@ import { AuthGuard, Identity } from '../auth/auth.guard.js';
 import type { PollarIdentity } from '../auth/pollar.service.js';
 import { FilesService, type UploadedFileData } from './files.service.js';
 
-/** El mismo límite de los buckets. */
-const upload = () =>
-  FileInterceptor('file', { limits: { fileSize: 8 * 1024 * 1024, files: 1 } });
+/** El mismo límite de cada bucket. */
+const upload = (fileSize: number) =>
+  FileInterceptor('file', { limits: { fileSize, files: 1 } });
 
 @Controller('files')
 export class FilesController {
@@ -24,7 +24,7 @@ export class FilesController {
 
   @Post('documents')
   @UseGuards(AuthGuard)
-  @UseInterceptors(upload())
+  @UseInterceptors(upload(50 * 1024 * 1024))
   uploadDocument(
     @Identity() identity: PollarIdentity,
     @UploadedFile() file?: UploadedFileData,
@@ -34,7 +34,7 @@ export class FilesController {
 
   @Post('covers')
   @UseGuards(AuthGuard)
-  @UseInterceptors(upload())
+  @UseInterceptors(upload(8 * 1024 * 1024))
   uploadCover(
     @Identity() identity: PollarIdentity,
     @UploadedFile() file?: UploadedFileData,
@@ -49,6 +49,15 @@ export class FilesController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.files.getPrivateLink(identity, id);
+  }
+
+  @Get(':id/preview')
+  @UseGuards(AuthGuard)
+  getPreview(
+    @Identity() identity: PollarIdentity,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.files.getPrivatePreview(identity, id);
   }
 
   @Get('evidence/:id')

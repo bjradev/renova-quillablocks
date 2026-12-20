@@ -4,6 +4,7 @@ import {
   Inject,
   Injectable,
   Logger,
+  NotFoundException,
 } from '@nestjs/common';
 import { AccountsService } from '../accounts/accounts.service.js';
 import type { PollarIdentity } from '../auth/pollar.service.js';
@@ -62,6 +63,22 @@ export class CampaignsService {
   async getStats() {
     const { data, error } = await this.db.rpc('get_platform_stats');
     if (error) throw this.toException('get_platform_stats', error);
+    return data;
+  }
+
+  /** Lo que un donante puede saber de una organización antes de confiar en ella. */
+  async getPublicInstitution(slug: string) {
+    const { data, error } = await this.db.rpc('get_public_institution', {
+      p_slug: slug,
+    });
+    if (error) throw this.toException('get_public_institution', error);
+    if (!data) throw new NotFoundException('No encontramos esa organización.');
+    return data;
+  }
+
+  async listRenovaDonations() {
+    const { data, error } = await this.db.rpc('list_renova_donations');
+    if (error) throw this.toException('list_renova_donations', error);
     return data;
   }
 

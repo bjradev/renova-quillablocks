@@ -36,6 +36,16 @@ export class CampaignsController {
     return this.campaigns.getStats();
   }
 
+  @Get('institutions/:slug')
+  getInstitution(@Param('slug') slug: string) {
+    return this.campaigns.getPublicInstitution(slug);
+  }
+
+  @Get('renova/donations')
+  listRenovaDonations() {
+    return this.campaigns.listRenovaDonations();
+  }
+
   @Get('institution/campaigns')
   @UseGuards(AuthGuard)
   listMine(@Identity() identity: PollarIdentity) {
@@ -100,21 +110,6 @@ export class CampaignsController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.campaigns.finish(identity, id);
-  }
-
-  @Get('admin/campaigns')
-  @UseGuards(AuthGuard)
-  listReview(@Identity() identity: PollarIdentity) {
-    return this.campaigns.listReview(identity);
-  }
-
-  @Post('admin/campaigns/:id/approve')
-  @UseGuards(AuthGuard)
-  approve(
-    @Identity() identity: PollarIdentity,
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
-    return this.campaigns.approve(identity, id);
   }
 
   @Post('institution/campaigns/:id/milestones/:milestoneId/evidence')
